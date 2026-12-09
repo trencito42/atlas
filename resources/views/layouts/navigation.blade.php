@@ -197,6 +197,14 @@
                                         <span class="material-icons w-5 mr-3 text-orange-400">gavel</span>Appeals
                                     </a>
                                     @endif
+                                    <a href="{{ route('admin.modules.index') }}" class="block px-4 py-3 text-sm text-zinc-200 hover:bg-zinc-800/60 transition-colors uppercase">
+                                        <span class="material-icons w-5 mr-3 text-orange-400">extension</span>Modules
+                                    </a>
+                                    @foreach (app(\App\Platform\Extensions\ExtensionRegistry::class)->navItems('admin') as $item)
+                                    <a href="{{ route($item['route']) }}" class="block px-4 py-3 text-sm text-zinc-200 hover:bg-zinc-800/60 transition-colors uppercase">
+                                        <span class="material-icons w-5 mr-3 text-orange-400">{{ $item['icon'] ?? 'extension' }}</span>{{ $item['label'] }}
+                                    </a>
+                                    @endforeach
                                     <a href="{{ route('admin.badges.index') }}" class="block px-4 py-3 text-sm text-zinc-200 hover:bg-zinc-800/60 transition-colors uppercase">
                                         <span class="material-icons w-5 mr-3 text-orange-400">workspace_premium</span>Badges
                                     </a>
@@ -599,6 +607,9 @@
                             <span class="material-icons mr-3 text-lg w-5 text-orange-400">gavel</span>{{ __('Appeals') }}
                         </x-responsive-nav-link>
                         @endif
+                        <x-responsive-nav-link :href="route('admin.modules.index')" :active="request()->routeIs('admin.modules.*')" class="flex items-center px-3 py-3 rounded-xl">
+                            <span class="material-icons mr-3 text-lg w-5 text-orange-400">extension</span>{{ __('Modules') }}
+                        </x-responsive-nav-link>
                     </div>
                 @endrole
             @endauth

@@ -262,6 +262,11 @@ Route::middleware(['auth', 'admin.access'])->prefix('admin')->name('admin.')->gr
     Route::get('/notifications/create', [\App\Http\Controllers\Admin\AdminNotificationController::class, 'create'])->name('notifications.create');
     Route::post('/notifications', [\App\Http\Controllers\Admin\AdminNotificationController::class, 'store'])->name('notifications.store');
 
+    // Module manager (optional features)
+    Route::get('/modules', [\App\Http\Controllers\Admin\ModuleController::class, 'index'])->name('modules.index');
+    Route::post('/modules/{module}', [\App\Http\Controllers\Admin\ModuleController::class, 'update'])
+        ->where('module', '[a-z][a-z0-9_.]*')->name('modules.update');
+
     // Attachment management
     Route::prefix('attachments')->name('attachments.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\AttachmentController::class, 'index'])->name('index');

@@ -104,6 +104,15 @@ class SecurityRegressionTest extends TestCase
         ])->assertStatus(400);
     }
 
+    public function test_only_admins_can_change_modules(): void
+    {
+        $member = User::where('email', 'member@example.com')->firstOrFail();
+
+        $this->actingAs($member)->get('/admin/modules')->assertForbidden();
+        $this->actingAs($member)->post('/admin/modules/gaming.sourcebans', ['action' => 'enable'])->assertForbidden();
+        $this->assertDatabaseMissing('platform_modules', ['module_id' => 'gaming.sourcebans', 'state' => 'enabled']);
+    }
+
     public function test_user_search_requires_auth_and_returns_public_fields_only(): void
     {
         $this->getJson('/api/users/search?q=ad')->assertUnauthorized();
