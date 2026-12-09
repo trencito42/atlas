@@ -19,7 +19,7 @@ Read this first, then IMPLEMENTATION_STATUS.md and PRODUCT_IMPLEMENTATION_ROADMA
 
 ## Status: development paused (2026-12-09)
 
-The owner paused Atlas to focus on something else. The tree was left stable: last step finished, quality gates and the full suite green, committed locally (not pushed). Resume from step 1 below (forums).
+The owner paused Atlas to focus on something else. The tree was left stable: last step finished, quality gates and the full suite green, committed and pushed to `origin/main` at the owner's request. Resume from step 1 below (forums).
 
 ## Next steps, in order
 

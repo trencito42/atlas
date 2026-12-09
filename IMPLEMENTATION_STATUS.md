@@ -6,7 +6,7 @@ Every "done" item names its evidence. Anything without evidence is listed as not
 
 * Windows 11 with PHP 8.4.28 (Herd), MySQL 8.0 in Docker (`echo-mysql`, port 3307, local only), Node and npm.
 * Databases: `echo_dev` (manual testing) and `echo_test` (PHPUnit). No production database was touched.
-* Git: branch `main`, remote `github.com/trencito42/atlas`. `main` was pushed once at the owner's request (2026-12-09); later commits are local until the owner asks for a push.
+* Git: branch `main`, remote `github.com/trencito42/atlas`. `main` was pushed once at the owner's request (2026-12-09); pushed again after the members split (2026-12-09). Push only when the owner asks, after a secret scan.
 
 ## Done
 
