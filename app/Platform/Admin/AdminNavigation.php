@@ -43,7 +43,8 @@ class AdminNavigation
         ['section' => 'community', 'label' => 'Topics', 'route' => 'admin.topics', 'icon' => 'format_list_bulleted'],
         ['section' => 'community', 'label' => 'Posts', 'route' => 'admin.posts', 'icon' => 'reply'],
         ['section' => 'community', 'label' => 'Members', 'route' => 'admin.users.index', 'icon' => 'group', 'active' => 'admin.users.*', 'keywords' => 'users accounts ban'],
-        ['section' => 'community', 'label' => 'Groups & permissions', 'route' => 'admin.groups.index', 'icon' => 'badge', 'active' => 'admin.groups.*', 'keywords' => 'roles permissions'],
+        ['section' => 'community', 'label' => 'Groups', 'route' => 'admin.groups.index', 'icon' => 'badge', 'active' => 'admin.groups.*', 'keywords' => 'roles permissions'],
+        ['section' => 'community', 'label' => 'Permissions', 'route' => 'admin.permissions', 'icon' => 'admin_panel_settings', 'keywords' => 'roles access rights inheritance why can'],
         ['section' => 'community', 'label' => 'Appeals', 'route' => 'appeals.admin.index', 'icon' => 'gavel', 'active' => 'appeals.admin.*', 'keywords' => 'moderation unban'],
         ['section' => 'community', 'label' => 'Attachments', 'route' => 'admin.attachments.index', 'icon' => 'attach_file', 'active' => 'admin.attachments.*', 'keywords' => 'uploads files'],
         ['section' => 'community', 'label' => 'Chat rooms', 'route' => 'admin.chat.rooms.index', 'icon' => 'chat', 'active' => 'admin.chat.*'],
@@ -109,6 +110,18 @@ class AdminNavigation
     }
 
     /** Flat list for the global search. */
+    /** Where the "Admin CP" link should take this user: the dashboard for admins, else the first area they may use. */
+    public function homeUrl(?User $user): ?string
+    {
+        foreach ($this->tree($user) as $section) {
+            foreach ($section['items'] as $item) {
+                return $item['url'];
+            }
+        }
+
+        return null;
+    }
+
     public function searchIndex(?User $user): array
     {
         $out = [];
@@ -173,7 +186,7 @@ class AdminNavigation
                     return false;
                 }
             }
-            if ($middleware === 'admin.access' && ! ($user->hasRole('Admin') || $user->hasGroupPermission('access_admin_panel'))) {
+            if ($middleware === 'admin.access' && ! AdminCapabilities::allows($user, $route->getName())) {
                 return false;
             }
         }

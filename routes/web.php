@@ -13,10 +13,12 @@ use App\Http\Controllers\Admin\LicenseController;
 use App\Http\Controllers\Admin\MailLogController;
 use App\Http\Controllers\Admin\MaintenanceController;
 use App\Http\Controllers\Admin\ModuleController;
+use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\ServerManagementController;
 use App\Http\Controllers\Admin\SidebarWidgetController;
 use App\Http\Controllers\Admin\SystemHealthController;
 use App\Http\Controllers\Admin\ThemeController;
+use App\Http\Controllers\Admin\UpdatesController;
 use App\Http\Controllers\Admin\UrlShortenerController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Api\MinecraftLinkController;
@@ -322,10 +324,10 @@ Route::middleware(['auth', 'admin.access'])->prefix('admin')->name('admin.')->gr
     Route::get('/system/license', [LicenseController::class, 'show'])->name('license');
     Route::put('/system/license', [LicenseController::class, 'update'])->name('license.update');
     Route::delete('/system/license', [LicenseController::class, 'destroy'])->name('license.destroy');
-    Route::get('/system/updates', [\App\Http\Controllers\Admin\UpdatesController::class, 'index'])->name('updates');
-    Route::put('/system/updates/policy', [\App\Http\Controllers\Admin\UpdatesController::class, 'policy'])->name('updates.policy');
-    Route::post('/system/updates/{version}/apply', [\App\Http\Controllers\Admin\UpdatesController::class, 'apply'])->name('updates.apply')->where('version', '\d+\.\d+\.\d+');
-    Route::post('/system/updates/history/{update}/restore', [\App\Http\Controllers\Admin\UpdatesController::class, 'restore'])->name('updates.restore');
+    Route::get('/system/updates', [UpdatesController::class, 'index'])->name('updates');
+    Route::put('/system/updates/policy', [UpdatesController::class, 'policy'])->name('updates.policy');
+    Route::post('/system/updates/{version}/apply', [UpdatesController::class, 'apply'])->name('updates.apply')->where('version', '\d+\.\d+\.\d+');
+    Route::post('/system/updates/history/{update}/restore', [UpdatesController::class, 'restore'])->name('updates.restore');
 
     // Module manager (optional features)
     Route::get('/modules', [ModuleController::class, 'index'])->name('modules.index');
@@ -356,9 +358,12 @@ Route::middleware(['auth', 'admin.access'])->prefix('admin')->name('admin.')->gr
     Route::delete('/forums/{forum}', [AdminController::class, 'destroyForum'])->name('forums.destroy');
 
     // Group management
+    Route::post('/groups/bulk', [App\Http\Controllers\Admin\GroupController::class, 'bulk'])->name('groups.bulk');
     Route::resource('groups', App\Http\Controllers\Admin\GroupController::class);
     Route::post('/groups/{group}/members', [App\Http\Controllers\Admin\GroupController::class, 'addMember'])->name('groups.members.add');
     Route::delete('/groups/{group}/members/{user}', [App\Http\Controllers\Admin\GroupController::class, 'removeMember'])->name('groups.members.remove');
+    Route::get('/permissions', [PermissionController::class, 'index'])->name('permissions');
+    Route::put('/permissions', [PermissionController::class, 'update'])->name('permissions.update');
 
     // Achievement management
     Route::resource('achievements', AchievementController::class);
@@ -381,6 +386,7 @@ Route::middleware(['auth', 'admin.access'])->prefix('admin')->name('admin.')->gr
 
     // User management
     Route::get('/users/search', [AdminController::class, 'searchUsers'])->name('users.search');
+    Route::post('/users/bulk', [AdminController::class, 'bulkUsers'])->name('users.bulk');
     Route::post('/users/{user}/assign-role', [AdminController::class, 'assignRole'])->name('users.assign-role');
     Route::post('/users/{user}/remove-role', [AdminController::class, 'removeRole'])->name('users.remove-role');
     Route::post('/users/{user}/toggle-role', [AdminController::class, 'toggleRole'])->name('users.toggle-role');

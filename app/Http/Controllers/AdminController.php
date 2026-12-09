@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Admin\BulkMemberActionRequest;
 use App\Models\Forum;
 use App\Models\Group;
 use App\Models\Level;
@@ -10,12 +11,17 @@ use App\Models\Server;
 use App\Models\Setting;
 use App\Models\Topic;
 use App\Models\User;
+use App\Platform\Admin\Tables\TableQuery;
+use App\Services\AuditLogger;
+use App\Services\Members\MemberModeration;
 use App\Services\ServerQuery\QueryManager;
 use App\Support\Username;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -24,6 +30,7 @@ class AdminController extends Controller
 {
     public function __construct()
     {
+        // Every action here is Admin-only; AdminCapabilities documents which areas staff may use elsewhere.
         $this->middleware(['auth', 'role:Admin']);
     }
 
@@ -152,56 +159,19 @@ class AdminController extends Controller
 
     public function users(Request $request)
     {
-        $query = User::with(['roles', 'level', 'groups']);
-
-        // Search functionality
-        if ($request->filled('search')) {
-            $search = '%'.$request->search.'%';
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', $search)
-                    ->orWhere('email', 'like', $search);
-            });
-        }
-
-        // Role filter
-        if ($request->filled('role')) {
-            $role = $request->role;
-            $query->whereHas('roles', function ($q) use ($role) {
-                $q->where('name', $role);
-            });
-        }
-
-        // Email status filter
-        if ($request->filled('email_status')) {
-            if ($request->email_status === 'verified') {
-                $query->whereNotNull('email_verified_at');
-            } elseif ($request->email_status === 'unverified') {
-                $query->whereNull('email_verified_at');
-            }
-        }
-
-        // Ban status filter
-        if ($request->filled('ban_status')) {
-            if ($request->ban_status === 'banned') {
-                $query->whereNotNull('site_banned_at');
-            } elseif ($request->ban_status === 'active') {
-                $query->whereNull('site_banned_at');
-            }
-        }
-
-        // Sorting
-        $sortField = $request->filled('sort') ? $request->sort : 'created_at';
-        $sortOrder = $request->filled('order') ? $request->order : 'desc';
-
-        // Validate sort field for security
-        $allowedSortFields = ['name', 'email', 'created_at', 'total_xp', 'last_seen'];
-        if (! in_array($sortField, $allowedSortFields)) {
-            $sortField = 'created_at';
-        }
-
-        $query->orderBy($sortField, $sortOrder);
-
-        $users = $query->paginate(20)->appends($request->all());
+        $users = TableQuery::for(User::with(['roles', 'level', 'groups']), $request)
+            ->search(['name', 'email'])
+            ->filter('role', collect(['Admin', 'Moderator', 'Member'])->mapWithKeys(fn ($role) => [$role => fn ($q) => $q->whereHas('roles', fn ($r) => $r->where('name', $role))])->all())
+            ->filter('email_status', [
+                'verified' => fn ($q) => $q->whereNotNull('email_verified_at'),
+                'unverified' => fn ($q) => $q->whereNull('email_verified_at'),
+            ])
+            ->filter('ban_status', [
+                'banned' => fn ($q) => $q->whereNotNull('site_banned_at'),
+                'active' => fn ($q) => $q->whereNull('site_banned_at'),
+            ])
+            ->sort(['name', 'email', 'created_at', 'total_xp', 'last_seen'], 'created_at')
+            ->paginate(20);
 
         return view('admin.users.index', compact('users'));
     }
@@ -229,7 +199,6 @@ class AdminController extends Controller
 
     public function pingServer(Server $server)
     {
-        $this->middleware(['auth', 'role:Admin']);
         $qm = new QueryManager;
         $start = microtime(true);
         $data = $qm->query($server);
@@ -834,59 +803,55 @@ class AdminController extends Controller
         return back()->with('info', 'User status toggle functionality will be available in a future update.');
     }
 
-    public function banUser(Request $request, User $user)
+    public function banUser(Request $request, User $user, MemberModeration $moderation)
     {
-        $this->middleware(['auth', 'role:Admin']);
         $data = $request->validate([
             'reason' => 'nullable|string|max:255',
-            'until' => 'nullable|date',
+            'until' => 'nullable|date|after:now',
         ]);
-        $user->site_banned_at = now();
-        $user->site_banned_until = $data['until'] ?? null;
-        $user->site_ban_reason = $data['reason'] ?? null;
-        $user->site_banned_by = auth()->id();
-        $user->save();
-
-        // Optionally assign to "Banned" group if it exists
-        try {
-            $group = Group::where('name', 'Banned')->first();
-            if ($group && ! $user->groups()->where('group_id', $group->id)->exists()) {
-                $user->groups()->attach($group->id);
-            }
-        } catch (\Throwable $e) { /* ignore group assignment errors */
+        if (! $moderation->canBan($user, $request->user())) {
+            return back()->with('error', 'Administrators and your own account cannot be banned.');
         }
+        $moderation->ban($user, $request->user(), $data['reason'] ?? null, isset($data['until']) ? Carbon::parse($data['until']) : null);
+        AuditLogger::logAdmin('members.banned', 'users', $user->id, ['reason' => $data['reason'] ?? null], $request);
 
         return back()->with('success', "{$user->name} has been banned.");
     }
 
-    public function unbanUser(Request $request, User $user)
+    public function unbanUser(Request $request, User $user, MemberModeration $moderation)
     {
-        $this->middleware(['auth', 'role:Admin']);
-        $user->site_banned_at = null;
-        $user->site_banned_until = null;
-        $user->site_ban_reason = null;
-        $user->site_banned_by = null;
-
-        // Remove from "Banned" group if it exists
-        try {
-            $bannedGroup = Group::where('name', 'Banned')->first();
-            if ($bannedGroup) {
-                $user->groups()->detach($bannedGroup->id);
-            }
-        } catch (\Throwable $e) { /* ignore group removal errors */
-        }
-        $user->save();
-
-        // Optionally remove from "Banned" group
-        try {
-            $group = Group::where('name', 'Banned')->first();
-            if ($group) {
-                $user->groups()->detach($group->id);
-            }
-        } catch (\Throwable $e) { /* ignore */
-        }
+        $moderation->unban($user);
+        AuditLogger::logAdmin('members.unbanned', 'users', $user->id, [], $request);
 
         return back()->with('success', "{$user->name} has been unbanned.");
+    }
+
+    /** Members → select rows → action. */
+    public function bulkUsers(BulkMemberActionRequest $request, MemberModeration $moderation)
+    {
+        $actor = $request->user();
+        $action = $request->validated('action');
+        $done = 0;
+        $skipped = 0;
+
+        User::whereIn('id', $request->validated('ids'))->get()->each(function (User $user) use ($action, $actor, $moderation, &$done, &$skipped) {
+            match ($action) {
+                'verify' => $moderation->setVerified($user, true),
+                'unverify' => $moderation->setVerified($user, false),
+                'unban' => $moderation->unban($user),
+                'ban' => $moderation->canBan($user, $actor) ? $moderation->ban($user, $actor, 'Bulk action') : $skipped++,
+            };
+            $done++;
+        });
+        $done -= $skipped;
+        AuditLogger::logAdmin('members.bulk_'.$action, 'users', null, ['ids' => $request->validated('ids'), 'skipped' => $skipped], $request);
+
+        $message = BulkMemberActionRequest::ACTIONS[$action].": {$done} ".Str::plural('member', $done).'.';
+        if ($skipped) {
+            $message .= " {$skipped} skipped (administrators and your own account cannot be banned).";
+        }
+
+        return back()->with('success', $message);
     }
 
     /**

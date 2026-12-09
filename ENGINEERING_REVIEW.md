@@ -34,7 +34,7 @@ The numbers come from scripted scans of this repository. Re-run the commands in 
 
 | ID | Problem | Why | Fix | Status |
 |---|---|---|---|---|
-| A1 | `AdminController` (44 KB) handles users, groups, forums, settings and more | Untestable, merge conflicts, permission checks scattered | Split per admin area into `Admin\*Controller` with Form Requests and Policies, while building the new Admin CP | ⬜ Phase "Admin CP" |
+| A1 | `AdminController` (44 KB) handles users, groups, forums, settings and more | Untestable, merge conflicts, permission checks scattered | Split per admin area into `Admin\*Controller` with Form Requests and Policies, while building the new Admin CP | 🟡 Access is now per area (ADR-018); bulk member actions moved to `MemberModeration` + a Form Request; the controller itself is not split yet |
 | A2 | `User` model (44 KB) contains XP, levels, cosmetics and integrations | Every feature is coupled to the user model; module extraction is blocked | Move XP to a `gamification` ledger service; integrations to their modules; keep relations and accessors only | ⬜ Phase 5 |
 | A3 | Views of 170–300 KB contain queries, business rules and JS | N+1 risk, no reuse, impossible to theme | Rebuild as view components fed by controllers/view models during the frontend rebuild | ⬜ Phase "Frontend" |
 | A4 | Custom SPA router (`public/js/spa-router.js` + `HandleSPARequests`) cuts HTML with a regex | Breaks scripts and Alpine state on navigation; fragile; a second rendering path | Remove; use normal page loads with prefetch, and fetch only for genuinely partial UI | ✅ removed (middleware, JS and CSS) |

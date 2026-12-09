@@ -21,9 +21,9 @@ Read this first, then IMPLEMENTATION_STATUS.md and PRODUCT_IMPLEMENTATION_ROADMA
 
 Done since the last handoff: Laravel 13, settings hierarchy, Admin CP shell, themes, Playful Precision public layout, installer, licensing, updater (see IMPLEMENTATION_STATUS.md and ADR-012..017).
 
-1. Admin CP depth: permission editor that explains inheritance (spatie roles + legacy groups); a reusable searchable/filterable table with bulk actions; split `AdminController` into per-area controllers with Form Requests and Policies.
+1. Split `AdminController` into per-area controllers with Form Requests (start with members, then forums); move remaining legacy lists to `TableQuery` + `x-acp.bulk-bar`. Any new admin route is Admin-only until listed in `AdminCapabilities` (docs/PERMISSIONS.md).
 2. Restyle legacy admin pages to Admin CP components; replace the ~138 hard-coded hex colours in public views with tokens; skeleton and empty states.
-3. Throttle `UpdateLastSeen` writes (K7); database review with upgrade-safe migrations only.
+3. Database review with upgrade-safe migrations only (`last_seen` throttling is done).
 4. Extract `gaming.servers` and move `sb_*` attributes into the SourceBans module; continue extractions in roadmap order.
 5. Theme Editor (visual token editor writing a validated `theme.json` to `themes/`).
 6. Separate projects: licence server and customer portal; vendor release-feed tooling; marketing site (claims limited to IMPLEMENTATION_STATUS "Done").

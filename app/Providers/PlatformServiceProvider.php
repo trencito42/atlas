@@ -18,6 +18,8 @@ use App\Platform\Modules\ModuleRepository;
 use App\Platform\Settings\CommunitySettings;
 use App\Platform\Settings\SettingsRepository;
 use App\Platform\Themes\ThemeManager;
+use App\Platform\Updates\LaravelUpdateEnvironment;
+use App\Platform\Updates\UpdateEnvironment;
 use App\View\Composers\CommunityActivityComposer;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
@@ -41,7 +43,7 @@ class PlatformServiceProvider extends ServiceProvider
         $this->app->singleton(LicenceManager::class);
         $this->app->bindIf(Entitlements::class, LicensedEntitlements::class);
         $this->app->singleton(Installer::class);
-        $this->app->bindIf(\App\Platform\Updates\UpdateEnvironment::class, \App\Platform\Updates\LaravelUpdateEnvironment::class);
+        $this->app->bindIf(UpdateEnvironment::class, LaravelUpdateEnvironment::class);
         $this->app->singleton(ModuleManager::class);
         $this->app->singleton(SettingsRepository::class);
         $this->app->singleton(CommunitySettings::class);

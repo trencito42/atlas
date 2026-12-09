@@ -1,22 +1,8 @@
 <?php
 
 return [
-    // Define the permission hierarchy for UI grouping
-    'hierarchy' => [
-        'forum',
-        'category',
-        'moderation',
-        'user_features',
-        'profile',
-        'chat',
-        'status',
-        'social',
-        'servers',
-        'content',
-        'marketplace',
-        'admin',
-    ],
-
+    // Each list is a section of the permission editor (Admin → Permissions), in this order.
+    // "hierarchy" at the end holds group priorities, not permissions.
     'forum' => [
         'create_topics',
         'create_posts',
@@ -137,7 +123,6 @@ return [
         'grant_achievements',
         'assign_roles',
         'assign_groups',
-        'manage_users',
         'bypass_site_ban',
     ],
 

@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Forum;
 use App\Models\Group;
 use App\Models\User;
+use App\Platform\Admin\Tables\TableQuery;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Spatie\Permission\PermissionRegistrar;
 
 class GroupController extends Controller
@@ -18,11 +21,40 @@ class GroupController extends Controller
         $this->middleware(['auth', 'admin.access']);
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $groups = Group::withCount('users')->ordered()->paginate(20);
+        $groups = TableQuery::for(Group::withCount('users'), $request)
+            ->search(['name', 'description'])
+            ->filter('legend', [
+                'shown' => fn ($q) => $q->where('show_in_legend', true),
+                'hidden' => fn ($q) => $q->where('show_in_legend', false),
+            ])
+            ->filter('kind', [
+                'supporter' => fn ($q) => $q->where('is_supporter', true),
+                'staff' => fn ($q) => $q->whereJsonContains('permissions', 'access_admin_panel'),
+            ])
+            ->sort(['name', 'priority', 'users_count'], 'priority')
+            ->paginate(25);
 
         return view('admin.groups.index', compact('groups'));
+    }
+
+    /** Groups → select rows → action. */
+    public function bulk(Request $request)
+    {
+        $data = $request->validate([
+            'action' => ['required', Rule::in(['legend_show', 'legend_hide'])],
+            'ids' => ['required', 'array', 'min:1', 'max:200'],
+            'ids.*' => ['integer'],
+        ]);
+        $groups = Group::whereIn('id', $data['ids'])->get()
+            ->reject(fn (Group $g) => $g->name === 'Administrator' && ! $request->user()->hasRole('Admin'));
+        foreach ($groups as $group) {
+            $group->update(['show_in_legend' => $data['action'] === 'legend_show']);
+        }
+        AuditLogger::logAdmin('groups.bulk_'.$data['action'], 'groups', null, ['ids' => $groups->pluck('id')->all()], $request);
+
+        return back()->with('success', 'Updated '.$groups->count().' '.Str::plural('group', $groups->count()).'.');
     }
 
     public function create()
@@ -53,6 +85,8 @@ class GroupController extends Controller
             'avatar_frame_style' => ['nullable', 'string', 'max:255'],
             'perks' => ['nullable', 'array'],
         ]);
+
+        $this->assertCanGrant([], $validated['permissions'] ?? []);
 
         // Generate a unique slug from the name
         $slug = Str::slug($validated['name']);
@@ -89,6 +123,7 @@ class GroupController extends Controller
 
     public function edit(Group $group)
     {
+        $this->assertMayManage($group);
         $permissions = config('permissions');
         $forums = Forum::orderBy('name')->get();
         $members = $group->users()->orderBy('name')->paginate(20);
@@ -116,6 +151,8 @@ class GroupController extends Controller
             'avatar_frame_style' => ['nullable', 'string', 'max:255'],
             'perks' => ['nullable', 'array'],
         ]);
+        $this->assertMayManage($group);
+        $this->assertCanGrant((array) ($group->permissions ?? []), $validated['permissions'] ?? []);
 
         $group->update([
             'name' => $validated['name'],
@@ -140,6 +177,7 @@ class GroupController extends Controller
 
     public function destroy(Group $group)
     {
+        $this->assertMayManage($group);
         if ($this->isDefaultGroup($group->name)) {
             return back()->withErrors(['error' => 'Default groups cannot be deleted.']);
         }
@@ -153,6 +191,7 @@ class GroupController extends Controller
         $validated = $request->validate([
             'user_id' => ['required', 'integer', 'exists:users,id'],
         ]);
+        $this->assertMayManage($group);
         $user = User::findOrFail($validated['user_id']);
         $group->users()->syncWithoutDetaching([$user->id]);
         // Keep Spatie role in sync for default mapped groups
@@ -176,6 +215,7 @@ class GroupController extends Controller
 
     public function removeMember(Group $group, User $user)
     {
+        $this->assertMayManage($group);
         $group->users()->detach($user->id);
         // Keep Spatie role in sync for default mapped groups
         $map = ['Administrator' => 'Admin', 'Moderator' => 'Moderator', 'Member' => 'Member'];
@@ -194,6 +234,35 @@ class GroupController extends Controller
         }
 
         return back()->with('status', "{$user->name} removed from group");
+    }
+
+    /**
+     * Groups that carry the Admin role can only be changed by administrators:
+     * joining one makes the member an administrator.
+     */
+    protected function assertMayManage(Group $group): void
+    {
+        abort_if($group->name === 'Administrator' && ! auth()->user()->hasRole('Admin'), 403, 'Only administrators can change the Administrator group.');
+    }
+
+    /**
+     * Staff who are not administrators can only grant permissions they have themselves.
+     *
+     * @param  list<string>  $before
+     * @param  list<string>  $after
+     */
+    protected function assertCanGrant(array $before, array $after): void
+    {
+        $actor = auth()->user();
+        if ($actor->hasRole('Admin')) {
+            return;
+        }
+        $beyond = array_values(array_filter(array_diff($after, $before), fn ($p) => ! $actor->hasGroupPermission((string) $p)));
+        if ($beyond !== []) {
+            throw ValidationException::withMessages([
+                'permissions' => 'You can only grant permissions you have yourself: '.implode(', ', $beyond).'.',
+            ]);
+        }
     }
 
     protected function isDefaultGroup(string $name): bool

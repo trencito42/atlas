@@ -2,10 +2,15 @@
 
 namespace App\Http\Middleware;
 
+use App\Platform\Admin\AdminCapabilities;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
+/**
+ * Admin CP gate. Administrators pass; other staff need `access_admin_panel` and
+ * the permission AdminCapabilities maps to this route (unlisted routes are Admin-only).
+ */
 class EnsureAdminAccess
 {
     public function handle(Request $request, Closure $next)
@@ -15,11 +20,12 @@ class EnsureAdminAccess
             return redirect()->route('login');
         }
 
-        // Allow if user is Spatie 'Admin' role OR has admin panel permission via groups
-        if ($user->hasRole('Admin') || $user->hasGroupPermission('access_admin_panel')) {
+        if (AdminCapabilities::allows($user, $request->route()?->getName())) {
             return $next($request);
         }
 
-        throw new HttpException(403, 'Admin access required.');
+        throw new HttpException(403, AdminCapabilities::canEnter($user)
+            ? 'This part of the Admin CP needs a permission your group does not have.'
+            : 'Admin access required.');
     }
 }

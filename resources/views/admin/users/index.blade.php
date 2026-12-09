@@ -111,11 +111,13 @@
         </div>
 
         <!-- Users Table -->
+        <div x-data="acpBulk">
         <div class="bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full">
                     <thead class="bg-zinc-800">
                         <tr>
+                            <th class="w-10 pl-6 py-3"><input type="checkbox" @change="toggleAll($event)" :checked="allChecked()" class="rounded border-zinc-600" aria-label="Select all members on this page"></th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-zinc-300 uppercase tracking-wider">
                                 <div class="flex items-center gap-2">
                                     <span>User</span>
@@ -157,8 +159,9 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-zinc-800">
-                        @foreach($users as $user)
+                        @forelse($users as $user)
                         <tr class="hover:bg-zinc-800 transition-colors">
+                            <td class="pl-6 py-4"><input type="checkbox" data-bulk-item value="{{ $user->id }}" x-model="selected" class="rounded border-zinc-600" aria-label="Select {{ $user->name }}"></td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center">
                                     <img class="h-10 w-10 rounded-full" src="{{ $user->avatar_url }}" alt="{{ $user->name }}">
@@ -243,7 +246,7 @@
                                 <a href="{{ route('admin.users.edit', $user) }}" class="text-orange-400 hover:text-orange-300" title="Edit">
                                     <span class="material-icons">edit</span>
                                 </a>
-                                <button onclick="openUserActions({{ $user->id }}, '{{ $user->name }}', {{ $user->is_site_banned ? 'true' : 'false' }}, '{{ addslashes($user->member_title ?? '') }}', @json($user->user_permissions ?? []))"
+                                <button onclick="openUserActions({{ $user->id }}, @js($user->name), {{ $user->is_site_banned ? 'true' : 'false' }}, @js($user->member_title ?? ''), @json($user->user_permissions ?? []))"
                                         class="text-zinc-400 hover:text-white" title="Manage">
                                     <span class="material-icons">settings</span>
                                 </button>
@@ -258,10 +261,18 @@
                                 </a>
                             </td>
                         </tr>
-                        @endforeach
+                        @empty
+                        <tr><td colspan="11" class="px-6 py-12 text-center text-sm text-zinc-400">
+                            <span class="material-icons block text-3xl text-zinc-600">person_search</span>
+                            No members match these filters.
+                        </td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
+        </div>
+        <x-acp.bulk-bar id="members" :action="route('admin.users.bulk')" :actions="\App\Http\Requests\Admin\BulkMemberActionRequest::ACTIONS" noun="member"
+                        confirm="Apply this action to the selected members? Administrators and your own account are never banned." />
         </div>
 
         <!-- Results & Pagination -->

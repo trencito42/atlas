@@ -75,3 +75,12 @@ Short records of decisions taken while turning the legacy Echo code into Atlas. 
 **Decision:** the release feed is signed with the licence key ring and carries each package's SHA-256; packages are staged and path-checked before a backup, maintenance mode, copy, migrate and health check. Failures before files change are no-ops; copy failures restore files; post-migration failures stay in maintenance for a person to decide.
 **Rejected:** automatic database rollback (migrations may transform data; reversing them is not reliably safe).
 **Consequence:** minor and major releases always need an admin; patch/security can be auto-applied when the admin opts in.
+
+### ADR-018 — Admin CP access is deny-by-default per area
+**Context:** `admin.access` was a single gate for the whole Admin CP, so delegating any admin area meant delegating all of it (S27).
+**Decision:** `AdminCapabilities` maps route names to the group permission staff need; administrators pass everything, and routes not in the map are Admin-only. The middleware, the navigation and the "Admin CP" link all use the same map. Only administrators can change the Administrator group; staff can grant only permissions they hold.
+**Consequence:** a new admin page is safe by default and must be listed explicitly to be delegated. Staff who used to reach every area behind `admin.access` now reach only the areas their permissions allow.
+
+### ADR-019 — Admin lists share one query helper
+**Decision:** `TableQuery` (search, allow-listed filters, allow-listed sort and direction, query-string pagination) on the server and the `x-acp.bulk-bar` component with the `acpBulk` Alpine data on the client. Bulk actions post `ids[]` + `action` to a Form Request-validated endpoint that runs the same service code as single actions.
+**Consequence:** used by Members and Groups; other legacy lists move over as they are restyled.

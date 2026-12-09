@@ -33,6 +33,9 @@ Every "done" item names its evidence. Anything without evidence is listed as not
 | Installer | Web installer and `platform:install`; `platform:create-admin`; no default accounts; refuses to run twice | `InstallerTest`; `docs/INSTALLATION.md` |
 | Licensing | Ed25519-signed offline licences; separate use/updates/security/support/modules entitlements; expiry never disables anything; issuer tool kept out of distributions | `LicensingTest`; `docs/LICENSING.md`, `docs/RELEASE_POLICY.md` |
 | Updater | Signed release feed, SHA-256 verified packages, path checks, file and database backup, maintenance mode, migrations, health check, history log, file restore; automatic security/patch policy; majors need typed confirmation; no automatic database rollback | `UpdaterTest`; `docs/UPDATES.md`; browser check of the page |
+| Admin permissions | Per-area capabilities, deny by default (S27); immediate revocation (S28); permission matrix for all groups; "why can this member…" explanation with sources (group, personal, wildcard) | `AdminPermissionsTest`; `docs/PERMISSIONS.md`; browser check |
+| Admin lists | `TableQuery` (allow-listed search, filters, sort) and bulk-action bar; Members (verify, unverify, ban, unban) and Groups (legend) use it; empty states | `AdminTablesTest`; browser check |
+| Performance | `last_seen` written at most once a minute per member instead of on every request | `LastSeenTest` |
 
 Test suite: 106 tests (96 in the last full run, plus the 10 updater tests run separately), all passing; about 8 minutes on this machine. Pint and PHPStan (Larastan) clean.
 
@@ -42,7 +45,7 @@ Test suite: 106 tests (96 in the last full run, plus the 10 updater tests run se
 * **Licence server and customer portal:** not built (separate projects). Licences are issued with `tools/licence-issuer`; no online activation or revocation.
 * **Updater:** never run against a real release package or a real update server; no vendor release feed exists yet.
 * **Theme Editor and legacy pages:** no visual token editor yet; many legacy public pages are only token-mapped (about 138 hard-coded hex colours remain in views), not redesigned. Legacy admin pages render in the new Admin CP shell but keep their old markup.
-* **Admin CP gaps:** no permission editor with inheritance explanation, no generic searchable/bulk-action tables, `AdminController` is still a large controller without Form Requests/Policies.
+* **Admin CP gaps:** `AdminController` is still a large controller (Admin-only); only the new endpoints use Form Requests and services. Other legacy lists do not use `TableQuery` yet. Staff with `access_admin_panel` cannot use the Admin dashboard (it is Admin-only, as before).
 * **Payments:** PayPal IPN is hardened but still legacy IPN and untested against the PayPal sandbox. Do not enable live payments.
 * **Pterodactyl:** experimental code, not an integration.
 * **Content:** `public/images/elitegames-social-card.jpg` is referenced but not shipped; the game weapon images may be third-party art; privacy, rules and help pages contain the legacy community's text.

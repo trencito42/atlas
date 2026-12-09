@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Platform\Permissions\PermissionResolver;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -50,9 +51,15 @@ class Group extends Model
         'bypass_virus_scan' => 'boolean',
     ];
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => PermissionResolver::flush());
+        static::deleted(fn () => PermissionResolver::flush());
+    }
+
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'group_user')->withTimestamps();
+        return $this->belongsToMany(User::class, 'group_user')->using(GroupMembership::class)->withTimestamps();
     }
 
     public function scopeOrdered($query)

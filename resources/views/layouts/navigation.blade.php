@@ -83,8 +83,8 @@
                 
                     {{-- Administration lives in the Admin CP; the public nav only links to it. --}}
                     @auth
-                        @if (auth()->user()->hasRole('Admin') || auth()->user()->hasGroupPermission('access_admin_panel'))
-                            <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center px-2 pt-1 text-sm font-bold uppercase text-zinc-400 transition-colors hover:text-white">
+                        @if ($acpHome = app(\App\Platform\Admin\AdminNavigation::class)->homeUrl(auth()->user()))
+                            <a href="{{ $acpHome }}" class="inline-flex items-center px-2 pt-1 text-sm font-bold uppercase text-zinc-400 transition-colors hover:text-white">
                                 <span class="material-icons mr-1 text-base" aria-hidden="true">admin_panel_settings</span>{{ __('Admin CP') }}
                             </a>
                         @endif
@@ -331,10 +331,10 @@
                     </x-responsive-nav-link>
                 </div>
 
-                @if (auth()->user()->hasRole('Admin') || auth()->user()->hasGroupPermission('access_admin_panel'))
+                @if ($acpHome = app(\App\Platform\Admin\AdminNavigation::class)->homeUrl(auth()->user()))
                     <div class="mb-6 space-y-1">
                         <div class="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">Administration</div>
-                        <x-responsive-nav-link :href="route('admin.dashboard')" class="flex items-center rounded-xl px-3 py-3">
+                        <x-responsive-nav-link :href="$acpHome" class="flex items-center rounded-xl px-3 py-3">
                             <span class="material-icons mr-3 w-5 text-lg text-orange-400" aria-hidden="true">admin_panel_settings</span>{{ __('Open Admin CP') }}
                         </x-responsive-nav-link>
                     </div>

@@ -93,6 +93,14 @@ Alpine.data('acpSearch', (items) => ({
     },
 }));
 
+/* ---------- Bulk selection for tables (see components/acp/bulk-bar) ---------- */
+Alpine.data('acpBulk', () => ({
+    selected: [],
+    boxes() { return [...this.$root.querySelectorAll('input[data-bulk-item]:not(:disabled)')]; },
+    allChecked() { const n = this.boxes().length; return n > 0 && this.selected.length === n; },
+    toggleAll(event) { this.selected = event.target.checked ? this.boxes().map((b) => b.value) : []; },
+}));
+
 window.Alpine = Alpine;
 Alpine.start();
 

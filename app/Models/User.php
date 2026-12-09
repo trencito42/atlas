@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Notifications\LevelUnlocked;
 use App\Notifications\SubscriptionActivated;
 use App\Notifications\SubscriptionCancelled;
+use App\Platform\Permissions\PermissionResolver;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -567,12 +568,23 @@ class User extends Authenticatable implements MustVerifyEmail
         return true;
     }
 
+    protected static function booted(): void
+    {
+        static::saved(function (User $user) {
+            if ($user->wasChanged('user_permissions')) {
+                PermissionResolver::flush();
+            }
+        });
+    }
+
     /**
      * Groups (many-to-many)
+     *
+     * @return BelongsToMany<Group, $this, GroupMembership>
      */
     public function groups(): BelongsToMany
     {
-        return $this->belongsToMany(Group::class, 'group_user')->withTimestamps();
+        return $this->belongsToMany(Group::class, 'group_user')->using(GroupMembership::class)->withTimestamps();
     }
 
     /**
@@ -623,8 +635,9 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function hasGroupPermission(string $permission): bool
     {
-        // Cache the user's permissions for 15 minutes to avoid repeated database queries
-        $cacheKey = "user_permissions_{$this->id}";
+        // Cached for 15 minutes; the key carries the permissions generation, which changes whenever a
+        // group, a group membership or personal permissions change, so revocations apply immediately.
+        $cacheKey = 'user_permissions_'.$this->id.'_v'.PermissionResolver::version();
         $allPermissions = Cache::remember($cacheKey, 900, function () {
             $permissions = [];
 
