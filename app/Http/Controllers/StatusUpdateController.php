@@ -6,10 +6,13 @@ use App\Models\StatusUpdate;
 use App\Models\StatusUpdateLike;
 use App\Models\StatusUpdateReply;
 use App\Models\StatusUpdateReplyLike;
+use App\Models\User;
 use App\Notifications\Mentioned;
 use App\Notifications\StatusUpdateLiked;
 use App\Notifications\StatusUpdateReplied;
 use App\Services\AuditLogger;
+use App\Services\ContentFilterService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -29,7 +32,7 @@ class StatusUpdateController extends Controller
         if (empty($names)) {
             return;
         }
-        $users = \App\Models\User::whereIn('name', $names)->get();
+        $users = User::whereIn('name', $names)->get();
         foreach ($users as $u) {
             $notify($u);
         }
@@ -46,7 +49,7 @@ class StatusUpdateController extends Controller
         try {
             $canBypass = auth()->check() && auth()->user()->hasGroupPermission('bypass_language_filter');
             if (! $canBypass) {
-                $filter = app(\App\Services\ContentFilterService::class);
+                $filter = app(ContentFilterService::class);
                 if ($bad = $filter->findInText($data['content'])) {
                     return back()->withErrors(['content' => "Your status contains a banned word: '{$bad}'. Please revise your content."])->withInput();
                 }
@@ -180,7 +183,7 @@ class StatusUpdateController extends Controller
         try {
             $canBypass = auth()->check() && auth()->user()->hasGroupPermission('bypass_language_filter');
             if (! $canBypass) {
-                $filter = app(\App\Services\ContentFilterService::class);
+                $filter = app(ContentFilterService::class);
                 if ($bad = $filter->findInText($data['content'])) {
                     return back()->withErrors(['content' => "Your reply contains a banned word: '{$bad}'. Please revise your content."])->withInput();
                 }
@@ -281,7 +284,7 @@ class StatusUpdateController extends Controller
     /**
      * Toggle like status for a status update reply
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function likeReply(StatusUpdateReply $reply, Request $request)
     {
@@ -353,7 +356,7 @@ class StatusUpdateController extends Controller
     /**
      * Unlike a status update reply
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function unlikeReply(StatusUpdateReply $reply, Request $request)
     {

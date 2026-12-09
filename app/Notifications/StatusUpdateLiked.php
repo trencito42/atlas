@@ -6,6 +6,7 @@ use App\Models\StatusUpdate;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 
 class StatusUpdateLiked extends Notification
 {
@@ -39,7 +40,7 @@ class StatusUpdateLiked extends Notification
 
         if ($this->isReply && $this->reply) {
             $data['reply_id'] = $this->reply->id;
-            $shortContent = \Illuminate\Support\Str::limit(strip_tags($this->reply->content), 50);
+            $shortContent = Str::limit(strip_tags($this->reply->content), 50);
             $data['message'] = $this->by->name.' liked your reply: "'.$shortContent.'"';
         }
 

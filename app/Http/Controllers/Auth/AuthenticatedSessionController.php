@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Providers\RouteServiceProvider;
 use App\Services\AuditLogger;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,7 +33,7 @@ class AuthenticatedSessionController extends Controller
 
         // If the user must verify their email and hasn't, redirect to verification notice without logging out
         $user = Auth::user();
-        if ($user && $user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail()) {
+        if ($user && $user instanceof MustVerifyEmail && ! $user->hasVerifiedEmail()) {
             // Log this auth attempt
             AuditLogger::logAuth('login_unverified', $request);
 

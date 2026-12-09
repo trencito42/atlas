@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\UserSubscription;
 use App\Notifications\SubscriptionActivated;
 use App\Notifications\SubscriptionGifted;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class AdminSubscriptionController extends Controller
@@ -141,7 +142,7 @@ class AdminSubscriptionController extends Controller
 
             // Only proceed if any relevant field changed
             if ($originalGroupId != $newGroupId || $originalBadgeId != $newBadgeId || $originalXpMult != $newXpMult) {
-                $activeSubs = \App\Models\UserSubscription::with(['user'])
+                $activeSubs = UserSubscription::with(['user'])
                     ->where('plan_id', $plan->id)
                     ->where('status', 'active')
                     ->where('expires_at', '>', now())
@@ -256,7 +257,7 @@ class AdminSubscriptionController extends Controller
      */
     public function transactions(Request $request)
     {
-        $query = \App\Models\SubscriptionTransaction::with(['user', 'subscription.plan']);
+        $query = SubscriptionTransaction::with(['user', 'subscription.plan']);
 
         // Apply search filter
         if ($request->filled('search')) {
@@ -306,7 +307,7 @@ class AdminSubscriptionController extends Controller
         $subscription->save();
 
         // Create a transaction record for this manual extension
-        \App\Models\SubscriptionTransaction::create([
+        SubscriptionTransaction::create([
             'user_id' => $subscription->user_id,
             'subscription_id' => $subscription->id,
             'transaction_id' => 'MANUAL-'.uniqid(),
@@ -338,7 +339,7 @@ class AdminSubscriptionController extends Controller
 
         if ($success) {
             // Create a transaction record for this administrative cancellation
-            \App\Models\SubscriptionTransaction::create([
+            SubscriptionTransaction::create([
                 'user_id' => $subscription->user_id,
                 'subscription_id' => $subscription->id,
                 'transaction_id' => 'ADMIN-CANCEL-'.uniqid(),
@@ -392,7 +393,7 @@ class AdminSubscriptionController extends Controller
         $activeSubscription = $user->activeSubscriptions()->first();
         if ($activeSubscription) {
             // Extend existing subscription
-            $currentExpiresAt = \Carbon\Carbon::parse($activeSubscription->expires_at);
+            $currentExpiresAt = Carbon::parse($activeSubscription->expires_at);
             $newExpiresAt = $currentExpiresAt->addDays($durationDays);
 
             $activeSubscription->update([

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Post;
 use App\Models\PostLike;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -32,8 +33,8 @@ class PostLikeController extends Controller
             $post->increment('like_count');
             // Reputation: +1 to post owner
             if ($post->user_id) {
-                \App\Models\User::where('id', $post->user_id)->increment('reputation');
-                $owner = \App\Models\User::find($post->user_id);
+                User::where('id', $post->user_id)->increment('reputation');
+                $owner = User::find($post->user_id);
                 if ($owner) {
                     $owner->addActivityXp(config('xp.per_like_received', 2));
                     $owner->assignLevel();
@@ -59,8 +60,8 @@ class PostLikeController extends Controller
             $post->decrement('like_count');
             // Reputation: -1 to post owner
             if ($post->user_id) {
-                \App\Models\User::where('id', $post->user_id)->decrement('reputation');
-                $owner = \App\Models\User::find($post->user_id);
+                User::where('id', $post->user_id)->decrement('reputation');
+                $owner = User::find($post->user_id);
                 if ($owner) {
                     $owner->addActivityXp(-1 * config('xp.per_like_received', 2));
                     $owner->assignLevel();

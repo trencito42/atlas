@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Level;
 use Illuminate\Database\Seeder;
 
 class LevelSeeder extends Seeder
@@ -11,7 +12,7 @@ class LevelSeeder extends Seeder
      */
     public function run(): void
     {
-        \App\Models\Level::create([
+        Level::create([
             'name' => 'Newcomer',
             'min_xp' => 0,
             'max_xp' => 20,
@@ -21,7 +22,7 @@ class LevelSeeder extends Seeder
             'is_default' => true,
         ]);
 
-        \App\Models\Level::create([
+        Level::create([
             'name' => 'Member',
             'min_xp' => 25,
             'max_xp' => 120,
@@ -30,7 +31,7 @@ class LevelSeeder extends Seeder
             'sort_order' => 2,
         ]);
 
-        \App\Models\Level::create([
+        Level::create([
             'name' => 'Regular',
             'min_xp' => 125,
             'max_xp' => 495,
@@ -39,7 +40,7 @@ class LevelSeeder extends Seeder
             'sort_order' => 3,
         ]);
 
-        \App\Models\Level::create([
+        Level::create([
             'name' => 'Veteran',
             'min_xp' => 500,
             'max_xp' => 2495,
@@ -48,7 +49,7 @@ class LevelSeeder extends Seeder
             'sort_order' => 4,
         ]);
 
-        \App\Models\Level::create([
+        Level::create([
             'name' => 'Expert',
             'min_xp' => 2500,
             'max_xp' => 4995,
@@ -57,7 +58,7 @@ class LevelSeeder extends Seeder
             'sort_order' => 5,
         ]);
 
-        \App\Models\Level::create([
+        Level::create([
             'name' => 'Legend',
             'min_xp' => 5000,
             'max_xp' => null,

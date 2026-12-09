@@ -30,6 +30,6 @@ class UnbanAppeal extends Model
 
     public function server(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\Server::class);
+        return $this->belongsTo(Server::class);
     }
 }

@@ -7,7 +7,9 @@ use App\Models\Forum;
 use App\Models\Group;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Spatie\Permission\PermissionRegistrar;
 
 class GroupController extends Controller
 {
@@ -53,12 +55,12 @@ class GroupController extends Controller
         ]);
 
         // Generate a unique slug from the name
-        $slug = \Illuminate\Support\Str::slug($validated['name']);
+        $slug = Str::slug($validated['name']);
         $originalSlug = $slug;
         $counter = 1;
 
         // Ensure unique slug
-        while (\App\Models\Group::where('slug', $slug)->exists()) {
+        while (Group::where('slug', $slug)->exists()) {
             $slug = $originalSlug.'-'.$counter;
             $counter++;
         }
@@ -165,7 +167,7 @@ class GroupController extends Controller
             $user->enforceSingleHighestGroup();
         }
         try {
-            app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
         } catch (\Throwable $e) {
         }
 
@@ -187,7 +189,7 @@ class GroupController extends Controller
             $user->enforceSingleHighestGroup();
         }
         try {
-            app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
         } catch (\Throwable $e) {
         }
 

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
 @section('title', 'Chat Room Management - Admin Panel - ' . config('product.community.name'))
 

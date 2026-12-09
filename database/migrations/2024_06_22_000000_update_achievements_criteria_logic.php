@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Achievement;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Schema;
 
@@ -18,7 +19,7 @@ return new class extends Migration
 
         // Update existing achievements to use the new multi-criteria format
         // This preserves backward compatibility
-        $achievements = \App\Models\Achievement::where('type', 'automatic')->get();
+        $achievements = Achievement::where('type', 'automatic')->get();
 
         foreach ($achievements as $achievement) {
             if (! is_array($achievement->criteria) || empty($achievement->criteria)) {
@@ -47,7 +48,7 @@ return new class extends Migration
     public function down(): void
     {
         // Revert achievements to use the single-criteria format
-        $achievements = \App\Models\Achievement::where('type', 'automatic')->get();
+        $achievements = Achievement::where('type', 'automatic')->get();
 
         foreach ($achievements as $achievement) {
             if (! is_array($achievement->criteria) || empty($achievement->criteria)) {

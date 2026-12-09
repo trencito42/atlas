@@ -260,8 +260,8 @@ class Cs2PluginRepository
                 $row = DB::connection($conn)->table($tbl)
                     ->select(['steam_id', 'kills', 'deaths', 'playtime_seconds'])
                     ->where('steam_id', $steam64)
-                    ->orWhere('steam_id', \App\Support\SteamIdConverter::toSteam2($steam64))
-                    ->orWhere('steam_id', \App\Support\SteamIdConverter::toSteam3($steam64))
+                    ->orWhere('steam_id', SteamIdConverter::toSteam2($steam64))
+                    ->orWhere('steam_id', SteamIdConverter::toSteam3($steam64))
                     ->orderByDesc('kills')
                     ->first();
                 if ($row) {

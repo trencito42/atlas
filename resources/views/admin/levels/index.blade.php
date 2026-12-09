@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
 @section('title', 'Level Management - Admin Panel - ' . config('product.community.name'))
 @section('description', 'Manage user levels and progression system in the ' . config('product.community.name') . ' admin panel.')

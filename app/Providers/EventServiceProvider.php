@@ -2,9 +2,18 @@
 
 namespace App\Providers;
 
+use App\Events\UserActivityEvent;
+use App\Listeners\BroadcastNotification;
+use App\Listeners\CheckAutoAchievements;
+use App\Listeners\CheckAutoAchievementsOnLogin;
+use App\Listeners\LogSentMessage;
+use App\Listeners\SyncGroupsFromRolesOnLogin;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
+use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Event;
 use SocialiteProviders\Manager\SocialiteWasCalled;
 
@@ -20,25 +29,25 @@ class EventServiceProvider extends ServiceProvider
             SendEmailVerificationNotification::class,
         ],
 
-        \Illuminate\Auth\Events\Login::class => [
-            \App\Listeners\SyncGroupsFromRolesOnLogin::class,
-            \App\Listeners\CheckAutoAchievementsOnLogin::class,
+        Login::class => [
+            SyncGroupsFromRolesOnLogin::class,
+            CheckAutoAchievementsOnLogin::class,
         ],
 
         SocialiteWasCalled::class => [
             'SocialiteProviders\\Steam\\SteamExtendSocialite@handle',
         ],
 
-        \App\Events\UserActivityEvent::class => [
-            \App\Listeners\CheckAutoAchievements::class,
+        UserActivityEvent::class => [
+            CheckAutoAchievements::class,
         ],
 
-        \Illuminate\Mail\Events\MessageSent::class => [
-            \App\Listeners\LogSentMessage::class,
+        MessageSent::class => [
+            LogSentMessage::class,
         ],
 
-        \Illuminate\Notifications\Events\NotificationSent::class => [
-            \App\Listeners\BroadcastNotification::class,
+        NotificationSent::class => [
+            BroadcastNotification::class,
         ],
     ];
 

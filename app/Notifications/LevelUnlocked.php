@@ -44,7 +44,7 @@ class LevelUnlocked extends Notification
      * Get the model associated with the notification.
      * Required by BroadcastNotification listener
      *
-     * @return \App\Models\Level
+     * @return Level
      */
     public function getModel()
     {

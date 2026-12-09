@@ -2,8 +2,11 @@
 
 namespace App\Console;
 
+use App\Jobs\PingServersJob;
+use App\Platform\Health\HealthChecker;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use Illuminate\Support\Facades\Cache;
 
 class Kernel extends ConsoleKernel
 {
@@ -12,8 +15,12 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
+        // Heartbeat for Admin → System health (proves cron runs schedule:run).
+        $schedule->call(fn () => Cache::forever(HealthChecker::SCHEDULER_HEARTBEAT, time()))
+            ->name('platform-heartbeat')->everyMinute();
+
         // Ping servers every minute; direct call avoids queue worker requirement
-        $schedule->call([new \App\Jobs\PingServersJob, 'handle'])
+        $schedule->call([new PingServersJob, 'handle'])
             ->name('ping-servers')
             ->everyMinute()
             ->withoutOverlapping();

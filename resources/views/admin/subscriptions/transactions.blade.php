@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
 @section('title', 'Subscription Transactions')
 @section('description', 'View and manage subscription payment transactions.')

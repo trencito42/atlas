@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
 @section('title', 'URL Details - ' . $shortenedUrl->short_keyword)
 @section('meta_description', 'View details for shortened URL')

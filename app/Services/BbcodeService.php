@@ -2,6 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\Forum;
+use App\Models\Post;
+use App\Models\Server;
+use App\Models\Topic;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use JBBCode\CodeDefinitionBuilder;
 use JBBCode\DefaultCodeDefinitionSet;
@@ -255,15 +261,15 @@ class BbcodeService
                 // /topics/{id}
                 if (preg_match('#^/topics/(\d+)$#', rtrim($path, '/'), $m)) {
                     $topicId = (int) $m[1];
-                    $topic = \App\Models\Topic::select('id', 'title', 'forum_id', 'user_id')
+                    $topic = Topic::select('id', 'title', 'forum_id', 'user_id')
                         ->with('forum')
                         ->find($topicId);
                     if ($topic) {
-                        if (auth()->guest() || (auth()->check() && ! \Illuminate\Support\Facades\Gate::denies('access-forum', $topic->forum))) {
+                        if (auth()->guest() || (auth()->check() && ! Gate::denies('access-forum', $topic->forum))) {
                             // Post anchor?
                             $excerpt = '';
                             if ($fragment && preg_match('#^post-(\d+)$#', $fragment, $pm)) {
-                                $post = \App\Models\Post::select('id', 'content', 'user_id', 'topic_id')
+                                $post = Post::select('id', 'content', 'user_id', 'topic_id')
                                     ->with('user')
                                     ->where('topic_id', $topic->id)
                                     ->find($pm[1]);
@@ -286,7 +292,7 @@ class BbcodeService
                 // /servers/{id}
                 elseif (preg_match('#^/servers/(\d+)$#', rtrim($path, '/'), $m)) {
                     $serverId = (int) $m[1];
-                    $server = \App\Models\Server::with('latestStat')->find($serverId);
+                    $server = Server::with('latestStat')->find($serverId);
                     if ($server) {
                         $stat = $server->latestStat;
                         $isOnline = $stat && $stat->is_online;
@@ -341,10 +347,10 @@ class BbcodeService
                 // /forums/{id}
                 elseif (preg_match('#^/forums/(\d+)$#', rtrim($path, '/'), $m)) {
                     $forumId = (int) $m[1];
-                    $forum = \App\Models\Forum::select('id', 'name', 'description')
+                    $forum = Forum::select('id', 'name', 'description')
                         ->find($forumId);
                     if ($forum) {
-                        if (auth()->guest() || (auth()->check() && ! \Illuminate\Support\Facades\Gate::denies('access-forum', $forum))) {
+                        if (auth()->guest() || (auth()->check() && ! Gate::denies('access-forum', $forum))) {
                             $html = '<div class="bb-forum-link inline-block max-w-full align-middle">'
                                 .'<a href="'.e($url).'" class="text-emerald-400 hover:text-emerald-300 font-medium underline flex items-center gap-1">'
                                 .'<i class="material-icons !text-sm">folder</i> '.e($forum->name).'</a>'
@@ -357,7 +363,7 @@ class BbcodeService
                 elseif (preg_match('#^/profile/([^/]+)$#', rtrim($path, '/'), $m)) {
                     try {
                         $username = urldecode($m[1]);
-                        $user = \App\Models\User::select('id', 'name', 'bio', 'steam_id', 'steam_username', 'minecraft_uuid', 'minecraft_username', 'avatar', 'steam_avatar')
+                        $user = User::select('id', 'name', 'bio', 'steam_id', 'steam_username', 'minecraft_uuid', 'minecraft_username', 'avatar', 'steam_avatar')
                             ->where('name', $username)
                             ->first();
                         if ($user) {
@@ -423,7 +429,7 @@ class BbcodeService
         $plain = strip_tags($text);
         $plain = preg_replace('/\s+/', ' ', $plain);
 
-        return \Illuminate\Support\Str::limit(trim($plain), $limit);
+        return Str::limit(trim($plain), $limit);
     }
 
     private static function createProfileCard($url, $user)

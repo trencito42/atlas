@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Server;
+use App\Models\User;
 use App\Services\ServerQuery\QueryManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -54,7 +55,7 @@ class ServerPlayersController extends Controller
                             // Simplified user lookup without complex matching
                             $user = null;
                             try {
-                                $user = \App\Models\User::select('id', 'name', 'avatar')
+                                $user = User::select('id', 'name', 'avatar')
                                     ->where('name', $playerName)
                                     ->orWhere('steam_username', $playerName)
                                     ->orWhere('minecraft_username', $playerName)

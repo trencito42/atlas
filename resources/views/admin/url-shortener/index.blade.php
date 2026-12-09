@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
 @section('title', 'URL Shortener - Admin')
 @section('meta_description', 'Manage shortened URLs in the admin panel')

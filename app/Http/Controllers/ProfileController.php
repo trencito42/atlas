@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Setting;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ class ProfileController extends Controller
 
         // Member title permission and requirement
         $postsCount = $user->posts()->count();
-        $postsRequired = (int) (\App\Models\Setting::where('key', 'membertitle_posts_required')->value('value') ?? 0);
+        $postsRequired = (int) (Setting::where('key', 'membertitle_posts_required')->value('value') ?? 0);
         $canEditMemberTitle = $user->hasGroupPermission('can_edit_membertitle') && $postsCount >= $postsRequired;
 
         return view('profile.edit', [
@@ -55,7 +56,7 @@ class ProfileController extends Controller
 
                 // Member Title (respect permission and post requirement)
                 $postsCount = $user->posts()->count();
-                $postsRequired = (int) (\App\Models\Setting::where('key', 'membertitle_posts_required')->value('value') ?? 0);
+                $postsRequired = (int) (Setting::where('key', 'membertitle_posts_required')->value('value') ?? 0);
                 $canEditMemberTitle = $user->hasGroupPermission('can_edit_membertitle') && $postsCount >= $postsRequired;
                 if ($canEditMemberTitle && array_key_exists('member_title', $validated)) {
                     $updates['member_title'] = $validated['member_title'];

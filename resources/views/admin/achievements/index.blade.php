@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
 @section('title', 'Achievements Management - Admin Panel - ' . config('product.community.name'))
 @section('description', 'Manage achievements for ' . config('product.community.name') . ' users.')

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Auth;
 
 class StatusUpdateReply extends Model
 {
@@ -43,11 +44,11 @@ class StatusUpdateReply extends Model
      */
     public function getIsLikedByMeAttribute(): bool
     {
-        if (! \Illuminate\Support\Facades\Auth::check()) {
+        if (! Auth::check()) {
             return false;
         }
 
-        return $this->likes()->where('user_id', \Illuminate\Support\Facades\Auth::id())->exists();
+        return $this->likes()->where('user_id', Auth::id())->exists();
     }
 
     /**

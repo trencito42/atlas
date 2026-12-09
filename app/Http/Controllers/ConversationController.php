@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Attachment;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
 use App\Notifications\ConversationMessageReceived;
+use App\Notifications\ConversationParticipantAdded;
+use App\Notifications\Mentioned;
+use App\Services\ContentFilterService;
 use Illuminate\Http\Request;
 
 class ConversationController extends Controller
@@ -93,7 +97,7 @@ class ConversationController extends Controller
         try {
             $canBypass = auth()->check() && auth()->user()->hasGroupPermission('bypass_language_filter');
             if (! $canBypass) {
-                $filter = app(\App\Services\ContentFilterService::class);
+                $filter = app(ContentFilterService::class);
                 $off = $filter->findInFields([
                     'subject' => $validated['subject'],
                     'content' => $validated['content'],
@@ -144,7 +148,7 @@ class ConversationController extends Controller
                                     'url' => route('conversations.show', $existingConversation).'#message-'.$message->id,
                                 ];
                                 try {
-                                    $mu->notify(new \App\Notifications\Mentioned('conversation', $ctx));
+                                    $mu->notify(new Mentioned('conversation', $ctx));
                                 } catch (\Throwable $e) { /* ignore */
                                 }
                             }
@@ -202,7 +206,7 @@ class ConversationController extends Controller
                                 'url' => route('conversations.show', $conversation).'#message-'.$message->id,
                             ];
                             try {
-                                $mu->notify(new \App\Notifications\Mentioned('conversation', $ctx));
+                                $mu->notify(new Mentioned('conversation', $ctx));
                             } catch (\Throwable $e) { /* ignore */
                             }
                         }
@@ -239,7 +243,7 @@ class ConversationController extends Controller
         try {
             $canBypass = auth()->check() && auth()->user()->hasGroupPermission('bypass_language_filter');
             if (! $canBypass) {
-                $filter = app(\App\Services\ContentFilterService::class);
+                $filter = app(ContentFilterService::class);
                 if ($bad = $filter->findInText($validated['content'])) {
                     return back()->withErrors(['content' => "Your message contains a banned word: '{$bad}'. Please revise."])->withInput();
                 }
@@ -257,7 +261,7 @@ class ConversationController extends Controller
         if ($request->hasFile('attachments') && auth()->user()->canUploadAttachments()) {
             foreach ($request->file('attachments') as $file) {
                 if ($file->isValid()) {
-                    $attachment = \App\Models\Attachment::createFromUpload($file, $message, auth()->user());
+                    $attachment = Attachment::createFromUpload($file, $message, auth()->user());
                     if (! $attachment) {
                         return back()->withErrors(['attachments' => 'Failed to upload one or more attachments.'])->withInput();
                     }
@@ -282,7 +286,7 @@ class ConversationController extends Controller
                                 'url' => route('conversations.show', $conversation).'#message-'.$message->id,
                             ];
                             try {
-                                $mu->notify(new \App\Notifications\Mentioned('conversation', $ctx));
+                                $mu->notify(new Mentioned('conversation', $ctx));
                             } catch (\Throwable $e) { /* ignore */
                             }
                         }
@@ -402,11 +406,11 @@ class ConversationController extends Controller
         }
 
         // Add user to conversation
-        $user = \App\Models\User::find($validated['user_id']);
+        $user = User::find($validated['user_id']);
         $conversation->participants()->attach($validated['user_id'], ['last_read_at' => null]);
 
         // Create system message that user was added
-        $message = \App\Models\Message::create([
+        $message = Message::create([
             'conversation_id' => $conversation->id,
             'user_id' => auth()->id(),
             'content' => '[i]added '.$user->name.' to the conversation[/i]',
@@ -417,7 +421,7 @@ class ConversationController extends Controller
         // Notify the added user if they have notification preference enabled
         if ($user && ($user->notify_pm_participants ?? true)) {
             try {
-                $user->notify(new \App\Notifications\ConversationParticipantAdded(
+                $user->notify(new ConversationParticipantAdded(
                     $conversation,
                     auth()->user()
                 ));
@@ -444,7 +448,7 @@ class ConversationController extends Controller
     /**
      * Remove a participant from the conversation
      */
-    public function removeParticipant(Request $request, Conversation $conversation, \App\Models\User $user)
+    public function removeParticipant(Request $request, Conversation $conversation, User $user)
     {
         // Use the policy to check permission
         if (! auth()->user()->can('removeParticipant', [$conversation, $user])) {
@@ -465,7 +469,7 @@ class ConversationController extends Controller
         $conversation->participantsAll()->updateExistingPivot($user->id, ['left_at' => now()]);
 
         // Create system message that user was removed
-        $message = \App\Models\Message::create([
+        $message = Message::create([
             'conversation_id' => $conversation->id,
             'user_id' => auth()->id(),
             'content' => '[i]removed '.$user->name.' from the conversation[/i]',

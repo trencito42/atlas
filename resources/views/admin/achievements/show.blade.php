@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
 @section('title', $achievement->name . ' - Achievement Details - Admin - ' . config('product.community.name'))
 @section('description', 'View details for the ' . $achievement->name . ' achievement.')

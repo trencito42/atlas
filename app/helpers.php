@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Setting;
+
 if (! function_exists('setting')) {
     function setting($key, $default = null)
     {
@@ -7,7 +9,7 @@ if (! function_exists('setting')) {
 
         if ($settings === null) {
             $settings = cache()->rememberForever('settings', function () {
-                return \App\Models\Setting::all()->pluck('value', 'key')->toArray();
+                return Setting::all()->pluck('value', 'key')->toArray();
             });
         }
 

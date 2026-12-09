@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Group;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DefaultGroupsSeeder extends Seeder
 {
@@ -74,7 +75,7 @@ class DefaultGroupsSeeder extends Seeder
 
         foreach ($defaults as $g) {
             Group::updateOrCreate(['name' => $g['name']], [
-                'slug' => \Illuminate\Support\Str::slug($g['name']),
+                'slug' => Str::slug($g['name']),
                 'color' => $g['color'],
                 'priority' => $g['priority'],
                 'description' => $g['description'],

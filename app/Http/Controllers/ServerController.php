@@ -2,11 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Forum;
+use App\Models\Post;
 use App\Models\Server;
 use App\Models\ServerStat;
+use App\Models\Setting;
+use App\Models\Topic;
+use App\Models\User;
+use App\Platform\Extensions\ExtensionRegistry;
+use App\Services\Cs16Plugin\Cs16PluginRepository;
+use App\Services\Plan\MinecraftPlanService;
+use App\Services\ServerQuery\QueryManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ServerController extends Controller
 {
@@ -107,7 +117,7 @@ class ServerController extends Controller
     public function store(Request $request)
     {
         $this->authorize('create', Server::class);
-        $data = $request->validate(app(\App\Platform\Extensions\ExtensionRegistry::class)->collect('server.form.rules') + [
+        $data = $request->validate(app(ExtensionRegistry::class)->collect('server.form.rules') + [
             'name' => 'required|string|max:255',
             'ip' => 'required|ip',
             'port' => 'required|integer|min:1|max:65535',
@@ -132,7 +142,7 @@ class ServerController extends Controller
 
         // Save important topics setting if provided
         if (! empty($request->input('important_topics'))) {
-            \App\Models\Setting::updateOrCreate(
+            Setting::updateOrCreate(
                 ['key' => 'server_'.$server->id.'_important_topics'],
                 ['value' => trim($request->input('important_topics'))]
             );
@@ -146,7 +156,7 @@ class ServerController extends Controller
         ];
 
         foreach ($forumCategories as $category) {
-            \App\Models\Forum::create([
+            Forum::create([
                 'name' => $category,
                 'description' => $category.' forum for '.$server->name,
                 'server_id' => $server->id,
@@ -163,7 +173,7 @@ class ServerController extends Controller
         }]);
 
         // Live query for current status/players (fresh)
-        $live = (new \App\Services\ServerQuery\QueryManager)->query($server);
+        $live = (new QueryManager)->query($server);
 
         // Get top players from CS 1.6 stats if available
         $cs16TopPlayers = [];
@@ -171,7 +181,7 @@ class ServerController extends Controller
         $cs16TopMaps = [];
         if ($server->game_type === 'cs16') {
             try {
-                $cs16repo = new \App\Services\Cs16Plugin\Cs16PluginRepository;
+                $cs16repo = new Cs16PluginRepository;
                 if ($cs16repo->isConfigured($server)) {
                     $cs16TopPlayers = $cs16repo->getTopPlayers($server, 10);
                     $cs16ServerStats = $cs16repo->getServerStats($server);
@@ -180,7 +190,7 @@ class ServerController extends Controller
                     $cs16TopMaps = $server->getMostPlayedMaps(4);
                 }
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::error('Failed to fetch CS16 stats', ['error' => $e->getMessage()]);
+                Log::error('Failed to fetch CS16 stats', ['error' => $e->getMessage()]);
             }
         }
 
@@ -233,7 +243,7 @@ class ServerController extends Controller
             $allNames = array_values(array_unique(array_merge($displayNames, $originalNames)));
 
             if (! empty($allNames)) {
-                $users = \App\Models\User::query()
+                $users = User::query()
                     ->whereIn('steam_username', $allNames)
                     ->orWhereIn('minecraft_username', $allNames)
                     ->orWhereIn('name', $allNames)
@@ -304,20 +314,20 @@ class ServerController extends Controller
                 if (! empty($pd['user'])) {
                     $uid = $pd['user']->id;
                     // Short TTL so presence clears quickly when user leaves (2 minutes)
-                    \Illuminate\Support\Facades\Cache::put('user:'.$uid.':playing_on_server', $server->id, 120);
+                    Cache::put('user:'.$uid.':playing_on_server', $server->id, 120);
                     $ids[] = $uid;
                 }
             }
             // Clear users previously marked on this server but no longer present now
-            $prev = \Illuminate\Support\Facades\Cache::get('server:'.$server->id.':playing_user_ids', []);
+            $prev = Cache::get('server:'.$server->id.':playing_user_ids', []);
             $current = array_values(array_unique($ids));
             $toClear = array_diff($prev, $current);
             foreach ($toClear as $uid) {
-                if (\Illuminate\Support\Facades\Cache::get('user:'.$uid.':playing_on_server') === $server->id) {
-                    \Illuminate\Support\Facades\Cache::forget('user:'.$uid.':playing_on_server');
+                if (Cache::get('user:'.$uid.':playing_on_server') === $server->id) {
+                    Cache::forget('user:'.$uid.':playing_on_server');
                 }
             }
-            \Illuminate\Support\Facades\Cache::put('server:'.$server->id.':playing_user_ids', $current, 120);
+            Cache::put('server:'.$server->id.':playing_user_ids', $current, 120);
         } catch (\Throwable $e) {
             // ignore cache failures
         }
@@ -334,7 +344,7 @@ class ServerController extends Controller
                 }
             }
             if (! $latest || $stale) {
-                \App\Models\ServerStat::create([
+                ServerStat::create([
                     'server_id' => $server->id,
                     'players' => $live['players'] ?? 0,
                     'max_players' => $live['max_players'] ?? 0,
@@ -355,26 +365,26 @@ class ServerController extends Controller
         // Important topics defined by admins for this server
         $importantTopics = [];
         try {
-            $raw = (string) (\App\Models\Setting::where('key', 'server_'.$server->id.'_important_topics')->value('value') ?? '');
+            $raw = (string) (Setting::where('key', 'server_'.$server->id.'_important_topics')->value('value') ?? '');
             $ids = array_values(array_filter(array_map('intval', array_filter(array_map('trim', explode(',', $raw))))));
             if (! empty($ids)) {
-                $importantTopics = \App\Models\Topic::whereIn('id', $ids)->latest('updated_at')->limit(8)->get();
+                $importantTopics = Topic::whereIn('id', $ids)->latest('updated_at')->limit(8)->get();
             }
         } catch (\Throwable $e) {
             $importantTopics = [];
         }
 
         // Server-specific forums for this server page
-        $forums = \App\Models\Forum::where('server_id', $server->id)
+        $forums = Forum::where('server_id', $server->id)
             ->withCount(['topics'])
             ->orderBy('name')
             ->get();
 
         // Recent activity: latest topics/posts related to this server's forums
         $forumIds = $forums->pluck('id');
-        $recentTopics = \App\Models\Topic::whereIn('forum_id', $forumIds)
+        $recentTopics = Topic::whereIn('forum_id', $forumIds)
             ->latest('updated_at')->take(5)->get(['id', 'title', 'updated_at']);
-        $recentPosts = \App\Models\Post::whereHas('topic', fn ($q) => $q->whereIn('forum_id', $forumIds))
+        $recentPosts = Post::whereHas('topic', fn ($q) => $q->whereIn('forum_id', $forumIds))
             ->latest('created_at')->take(5)->get(['id', 'created_at']);
         $recentActivity = [];
         foreach ($recentTopics as $t) {
@@ -398,7 +408,7 @@ class ServerController extends Controller
 
         // Server-ban list and staff come from modules (e.g. gaming.sourcebans).
         $cs2TopPlayers = [];
-        $moduleData = app(\App\Platform\Extensions\ExtensionRegistry::class)->collect('server.show', $server);
+        $moduleData = app(ExtensionRegistry::class)->collect('server.show', $server);
         $cs2Bans = $moduleData['cs2Bans'] ?? [];
         $cs2Staff = $moduleData['cs2Staff'] ?? [];
 
@@ -411,12 +421,12 @@ class ServerController extends Controller
         $planStats = [];
         if ($server->game_type === 'minecraft') {
             try {
-                $planService = new \App\Services\Plan\MinecraftPlanService($server);
+                $planService = new MinecraftPlanService($server);
                 $planData = $planService->getServerAnalytics();
                 $planCards = $planService->getDashboardCards();
                 $planStats = $planService->getPlayerStats();
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::error('Failed to fetch Plan analytics', ['error' => $e->getMessage()]);
+                Log::error('Failed to fetch Plan analytics', ['error' => $e->getMessage()]);
             }
         }
 
@@ -453,7 +463,7 @@ class ServerController extends Controller
     public function update(Request $request, Server $server)
     {
         $this->authorize('update', $server);
-        $data = $request->validate(app(\App\Platform\Extensions\ExtensionRegistry::class)->collect('server.form.rules') + [
+        $data = $request->validate(app(ExtensionRegistry::class)->collect('server.form.rules') + [
             'name' => 'required|string|max:255',
             'ip' => 'required|ip',
             'port' => 'required|integer|min:1|max:65535',
@@ -497,7 +507,7 @@ class ServerController extends Controller
         $server->update($data);
         // Save important topics setting if provided (can also be empty to clear)
         if ($request->has('important_topics')) {
-            \App\Models\Setting::updateOrCreate(
+            Setting::updateOrCreate(
                 ['key' => 'server_'.$server->id.'_important_topics'],
                 ['value' => trim((string) $request->input('important_topics'))]
             );

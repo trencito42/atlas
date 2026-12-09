@@ -3,12 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Events\UserActivityEvent;
+use App\Models\Attachment;
 use App\Models\Post;
 use App\Models\Topic;
+use App\Models\User;
 use App\Notifications\Mentioned;
 use App\Notifications\TopicReplied;
 use App\Services\AuditLogger;
+use App\Services\ContentFilterService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class PostController extends Controller
 {
@@ -25,7 +29,7 @@ class PostController extends Controller
         }
 
         // Check if user has access to the forum
-        if (auth()->check() && \Illuminate\Support\Facades\Gate::denies('access-forum', $topic->forum)) {
+        if (auth()->check() && Gate::denies('access-forum', $topic->forum)) {
             abort(404);
         }
 
@@ -85,7 +89,7 @@ class PostController extends Controller
         try {
             $canBypass = auth()->check() && auth()->user()->hasGroupPermission('bypass_language_filter');
             if (! $canBypass) {
-                $filter = app(\App\Services\ContentFilterService::class);
+                $filter = app(ContentFilterService::class);
                 if ($bad = $filter->findInText($validated['content'])) {
                     return back()->withErrors(['content' => "Your post contains a banned word: '{$bad}'. Please revise your content."])->withInput();
                 }
@@ -103,7 +107,7 @@ class PostController extends Controller
         if ($request->hasFile('attachments') && auth()->user()->canUploadAttachments()) {
             foreach ($request->file('attachments') as $file) {
                 if ($file->isValid()) {
-                    $attachment = \App\Models\Attachment::createFromUpload($file, $post, auth()->user());
+                    $attachment = Attachment::createFromUpload($file, $post, auth()->user());
                     if (! $attachment) {
                         return back()->withErrors(['attachments' => 'Failed to upload one or more attachments.'])->withInput();
                     }
@@ -140,7 +144,7 @@ class PostController extends Controller
             if (preg_match_all('/@([A-Za-z0-9_\.\-]{2,32})/', $validated['content'], $m)) {
                 $names = array_unique($m[1] ?? []);
                 if (! empty($names)) {
-                    $mentioned = \App\Models\User::whereIn('name', $names)->get();
+                    $mentioned = User::whereIn('name', $names)->get();
                     foreach ($mentioned as $mu) {
                         if ($mu->id !== auth()->id() && ($mu->notify_mentions ?? true)) {
                             $ctx = [
@@ -197,7 +201,7 @@ class PostController extends Controller
 
         // Language filter: banned words check
         try {
-            $filter = app(\App\Services\ContentFilterService::class);
+            $filter = app(ContentFilterService::class);
             if ($bad = $filter->findInText($validated['content'])) {
                 return back()->withErrors(['content' => "Your post contains a banned word: '{$bad}'. Please revise your content."])->withInput();
             }

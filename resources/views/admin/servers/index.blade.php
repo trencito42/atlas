@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
 @section('title', 'Server Management - Admin Panel - ' . config('product.community.name'))
 @section('description', 'Manage and monitor all game servers in the ' . config('product.community.name') . ' admin panel.')

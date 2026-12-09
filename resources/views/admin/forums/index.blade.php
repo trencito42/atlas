@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
 @section('title', 'Forum Management - Admin Panel - ' . config('product.community.name'))
 @section('description', 'Manage and organize forums and categories in the ' . config('product.community.name') . ' admin panel.')

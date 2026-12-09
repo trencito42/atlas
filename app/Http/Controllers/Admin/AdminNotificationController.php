@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\SiteNotification;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -46,7 +47,7 @@ class AdminNotificationController extends Controller
         return redirect()->route('admin.notifications.index')->with('success', 'Notifications sent successfully.');
     }
 
-    private function getUsersForSendTo(string $sendTo): \Illuminate\Database\Eloquent\Collection
+    private function getUsersForSendTo(string $sendTo): Collection
     {
         return match ($sendTo) {
             'all' => User::all(),

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
 @section('title', 'Create New Subscription Plan')
 @section('description', 'Create a new subscription plan for premium features.')

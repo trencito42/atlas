@@ -16,14 +16,14 @@ class ChatMessageLiked extends Notification
     /**
      * The chat message that was liked
      *
-     * @var \App\Models\ChatMessage
+     * @var ChatMessage
      */
     protected $message;
 
     /**
      * The user who liked the message
      *
-     * @var \App\Models\User
+     * @var User
      */
     protected $liker;
 

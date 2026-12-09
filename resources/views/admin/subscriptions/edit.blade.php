@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
 @section('title', 'Edit Subscription Plan - ' . $plan->name)
 @section('description', 'Edit subscription plan details and features.')

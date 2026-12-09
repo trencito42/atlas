@@ -3,14 +3,19 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Group;
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use App\Services\AuditLogger;
+use App\Services\Security\TurnstileVerifier;
+use App\Support\Username;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
@@ -26,14 +31,14 @@ class RegisteredUserController extends Controller
     /**
      * Handle an incoming registration request.
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
-    public function store(Request $request, \App\Services\Security\TurnstileVerifier $turnstile): RedirectResponse
+    public function store(Request $request, TurnstileVerifier $turnstile): RedirectResponse
     {
         $request->validate([
-            'name' => \App\Support\Username::rules(),
+            'name' => Username::rules(),
             'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::min(8)],
+            'password' => ['required', 'confirmed', Password::min(8)],
             'cf-turnstile-response' => ['nullable', 'string', 'max:2048'],
         ]);
 
@@ -56,7 +61,7 @@ class RegisteredUserController extends Controller
             }
 
             // Attach the Member group if it exists
-            $memberGroup = \App\Models\Group::where('name', 'Member')->first();
+            $memberGroup = Group::where('name', 'Member')->first();
             if ($memberGroup) {
                 $user->groups()->sync([$memberGroup->id]);
             }

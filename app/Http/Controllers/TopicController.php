@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Events\UserActivityEvent;
+use App\Models\Attachment;
 use App\Models\Forum;
 use App\Models\Post;
 use App\Models\Topic;
+use App\Models\User;
+use App\Notifications\Mentioned;
 use App\Services\AuditLogger;
+use App\Services\ContentFilterService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -144,7 +148,7 @@ class TopicController extends Controller
             $user = auth()->user();
             $canBypass = $user && $user->hasGroupPermission('bypass_language_filter');
             if (! $canBypass) {
-                $filter = app(\App\Services\ContentFilterService::class);
+                $filter = app(ContentFilterService::class);
                 $off = $filter->findInFields([
                     'title' => $validated['title'],
                     'content' => $validated['content'],
@@ -185,7 +189,7 @@ class TopicController extends Controller
         if ($request->hasFile('attachments') && auth()->user()->canUploadAttachments()) {
             foreach ($request->file('attachments') as $file) {
                 if ($file->isValid()) {
-                    $attachment = \App\Models\Attachment::createFromUpload($file, $firstPost, auth()->user());
+                    $attachment = Attachment::createFromUpload($file, $firstPost, auth()->user());
                     if (! $attachment) {
                         return back()->withErrors(['attachments' => 'Failed to upload one or more attachments.'])->withInput();
                     }
@@ -212,7 +216,7 @@ class TopicController extends Controller
                 if (preg_match_all('/@([A-Za-z0-9_\.\-]{2,32})/', $validated['content'], $m)) {
                     $names = array_unique($m[1] ?? []);
                     if (! empty($names)) {
-                        $users = \App\Models\User::whereIn('name', $names)->get();
+                        $users = User::whereIn('name', $names)->get();
                         foreach ($users as $u) {
                             if ($u->id !== $actor->id && ($u->notify_mentions ?? true)) {
                                 $ctx = [
@@ -223,7 +227,7 @@ class TopicController extends Controller
                                     'url' => route('topics.show', $topic).'#post-'.$firstPost->id,
                                 ];
                                 try {
-                                    $u->notify(new \App\Notifications\Mentioned('topic', $ctx));
+                                    $u->notify(new Mentioned('topic', $ctx));
                                 } catch (\Throwable $e) { /* ignore */
                                 }
                             }

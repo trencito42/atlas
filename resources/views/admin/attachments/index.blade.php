@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
 @section('title', 'Attachments - Admin Panel - ' . config('product.community.name'))
 

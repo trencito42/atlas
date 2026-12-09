@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Badge;
 use App\Models\Post;
 use App\Models\Topic;
 
@@ -39,7 +40,7 @@ class BestAnswerController extends Controller
                     }
                 }
                 // Optional: badge assignment hook
-                if (class_exists(\App\Models\Badge::class) && method_exists($answerAuthor, 'giveBadgeIfNotHas')) {
+                if (class_exists(Badge::class) && method_exists($answerAuthor, 'giveBadgeIfNotHas')) {
                     try {
                         $answerAuthor->giveBadgeIfNotHas('helpful');
                     } catch (\Throwable $e) { /* swallow */

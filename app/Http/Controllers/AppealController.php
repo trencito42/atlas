@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\AppealApproved;
+use App\Models\Server;
 use App\Models\UnbanAppeal;
+use App\Notifications\AppealStatusChanged;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -27,7 +30,7 @@ class AppealController extends Controller
         $sb_bid = $request->query('bid');
 
         // Get list of servers for server ban appeals
-        $servers = \App\Models\Server::orderBy('name')->get(['id', 'name']);
+        $servers = Server::orderBy('name')->get(['id', 'name']);
 
         return view('appeals.create', compact('sb_bid', 'user', 'servers'));
     }
@@ -105,14 +108,14 @@ class AppealController extends Controller
                 }
 
                 // Modules lift the bans they manage (e.g. gaming.sourcebans).
-                event(new \App\Events\AppealApproved($appeal, Auth::user()));
+                event(new AppealApproved($appeal, Auth::user()));
 
                 // Send notification to the user
-                $user->notify(new \App\Notifications\AppealStatusChanged($appeal));
+                $user->notify(new AppealStatusChanged($appeal));
             }
         } elseif ($data['status'] === 'denied' && $appeal->user) {
             // Send notification about denied appeal
-            $appeal->user->notify(new \App\Notifications\AppealStatusChanged($appeal));
+            $appeal->user->notify(new AppealStatusChanged($appeal));
         }
 
         return redirect()->route('appeals.admin.index')->with('status', 'Appeal updated.');

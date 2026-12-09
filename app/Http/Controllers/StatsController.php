@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Forum;
 use App\Models\Post;
 use App\Models\Server;
+use App\Models\ServerStat;
 use App\Models\Topic;
 use App\Models\User;
 
@@ -17,7 +18,7 @@ class StatsController extends Controller
             'posts' => Post::count(),
             'topics' => Topic::count(),
             'servers' => Server::count(),
-            'servers_online' => \App\Models\ServerStat::where('is_online', true)
+            'servers_online' => ServerStat::where('is_online', true)
                 ->where('queried_at', '>=', now()->subHour())->distinct('server_id')->count('server_id'),
         ];
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Attachment;
+use App\Models\Message;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -288,7 +289,7 @@ class AttachmentController extends Controller
         }
 
         // For messages in conversations, check if user is participant
-        if ($attachable instanceof \App\Models\Message) {
+        if ($attachable instanceof Message) {
             return $attachable->conversation->participants()->where('users.id', $user->id)->exists();
         }
 
@@ -303,7 +304,7 @@ class AttachmentController extends Controller
         $target = $attachment ? $attachment->attachable : $attachable;
 
         // For private messages, check if user is participant
-        if ($target instanceof \App\Models\Message) {
+        if ($target instanceof Message) {
             return $target->conversation->participants()->where('users.id', $user->id)->exists();
         }
 

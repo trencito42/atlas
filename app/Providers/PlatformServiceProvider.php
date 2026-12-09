@@ -2,13 +2,18 @@
 
 namespace App\Providers;
 
+use App\Console\Commands\Platform\ModuleLifecycleCommand;
+use App\Console\Commands\Platform\ModuleListCommand;
 use App\Platform\Extensions\ExtensionRegistry;
 use App\Platform\Modules\AllowAllEntitlements;
 use App\Platform\Modules\Entitlements;
 use App\Platform\Modules\ModuleManager;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Modules\ModuleRepository;
+use App\Platform\Settings\CommunitySettings;
+use App\Platform\Settings\SettingsRepository;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -27,8 +32,8 @@ class PlatformServiceProvider extends ServiceProvider
         $this->app->singleton(ExtensionRegistry::class);
         $this->app->bindIf(Entitlements::class, AllowAllEntitlements::class);
         $this->app->singleton(ModuleManager::class);
-        $this->app->singleton(\App\Platform\Settings\SettingsRepository::class);
-        $this->app->singleton(\App\Platform\Settings\CommunitySettings::class);
+        $this->app->singleton(SettingsRepository::class);
+        $this->app->singleton(CommunitySettings::class);
 
         // Register providers of enabled modules. Composer's PSR-4 entry
         // ("Modules\\" => "modules/") autoloads their classes.
@@ -48,9 +53,9 @@ class PlatformServiceProvider extends ServiceProvider
         $registry = $this->app->make(ModuleRegistry::class);
 
         // Customer identity from the database overrides the config defaults.
-        $community = $this->app->make(\App\Platform\Settings\CommunitySettings::class);
+        $community = $this->app->make(CommunitySettings::class);
         $community->applyToConfig();
-        \Illuminate\Support\Facades\View::share('community', $community);
+        View::share('community', $community);
 
         // Keep schemas of installed modules under `php artisan migrate`.
         $this->loadMigrationsFrom($registry->migrationPaths());
@@ -63,8 +68,8 @@ class PlatformServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([
-                \App\Console\Commands\Platform\ModuleListCommand::class,
-                \App\Console\Commands\Platform\ModuleLifecycleCommand::class,
+                ModuleListCommand::class,
+                ModuleLifecycleCommand::class,
             ]);
         }
     }

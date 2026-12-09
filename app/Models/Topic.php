@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
 
 class Topic extends Model
 {
@@ -83,7 +84,7 @@ class Topic extends Model
 
     public static function generateUniqueSlug($title, $excludeId = null)
     {
-        $slug = \Illuminate\Support\Str::slug($title);
+        $slug = Str::slug($title);
         $originalSlug = $slug;
         $counter = 1;
 

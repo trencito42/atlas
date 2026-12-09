@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Http\Controllers\PostController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TopicController;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Http\Request;
@@ -65,13 +68,13 @@ class RouteServiceProvider extends ServiceProvider
                 // The dashboard route is defined in web.php
 
                 // Forum posting and topic creation routes
-                Route::post('/topics', [\App\Http\Controllers\TopicController::class, 'store'])->name('topics.store');
-                Route::post('/posts', [\App\Http\Controllers\PostController::class, 'store'])->name('posts.store');
+                Route::post('/topics', [TopicController::class, 'store'])->name('topics.store');
+                Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
 
                 // Profile routes
-                Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
-                Route::patch('/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
-                Route::delete('/profile', [\App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
+                Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+                Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+                Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
                 // Other protected features
                 // Add here any other routes that should require authentication and email verification

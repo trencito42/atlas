@@ -3,7 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Server;
+use App\Models\ServerPresence;
+use App\Models\StatusUpdate;
+use App\Models\StatusUpdateLike;
 use App\Models\User;
+use App\Platform\Extensions\ExtensionRegistry;
+use App\Services\Cs16Plugin\Cs16PluginRepository;
+use App\Services\Cs2Plugin\Cs2PluginRepository;
+use App\Services\Plan\PlanDatabaseService;
+use App\Services\SteamWebApiService;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class ProfilePublicController extends Controller
 {
@@ -34,17 +44,17 @@ class ProfilePublicController extends Controller
         $user->setRelation('recentPosts', $user->posts()->with('topic')->latest()->take(5)->get());
 
         // Game-server ban history contributed by modules (e.g. gaming.sourcebans)
-        $banHistory = app(\App\Platform\Extensions\ExtensionRegistry::class)->collect('profile.public', $user)['banHistory'] ?? [];
+        $banHistory = app(ExtensionRegistry::class)->collect('profile.public', $user)['banHistory'] ?? [];
 
         // CS2 aggregated stats
         $cs2Stats = [];
         $cs2Servers = Server::where('game_type', 'cs2')->get();
         if (! empty($user->steam_id)) {
             try {
-                $csrepo = new \App\Services\Cs2Plugin\Cs2PluginRepository;
+                $csrepo = new Cs2PluginRepository;
                 $cs2Stats = $csrepo->aggregateUserStats((string) $user->steam_id, $cs2Servers);
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::error('Failed to fetch CS2 stats', ['error' => $e->getMessage()]);
+                Log::error('Failed to fetch CS2 stats', ['error' => $e->getMessage()]);
             }
         }
 
@@ -55,7 +65,7 @@ class ProfilePublicController extends Controller
 
         if (! empty($user->steam_id)) {
             try {
-                $cs16repo = new \App\Services\Cs16Plugin\Cs16PluginRepository;
+                $cs16repo = new Cs16PluginRepository;
                 $cs16Stats = $cs16repo->aggregateUserStats((string) $user->steam_id, $cs16Servers);
 
                 // Get server-specific stats
@@ -69,7 +79,7 @@ class ProfilePublicController extends Controller
                     }
                 }
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::error('Failed to fetch CS16 stats', ['error' => $e->getMessage()]);
+                Log::error('Failed to fetch CS16 stats', ['error' => $e->getMessage()]);
             }
         }
 
@@ -96,7 +106,7 @@ class ProfilePublicController extends Controller
             ];
 
             // Try to enrich with Steam API data if available
-            $steamApi = new \App\Services\SteamWebApiService;
+            $steamApi = new SteamWebApiService;
             $summary = $steamApi->getProfileSummary((string) $user->steam_id);
             $recent = $steamApi->getRecentlyPlayed((string) $user->steam_id, 3);
             $levelXp = $steamApi->getLevelAndXP((string) $user->steam_id);
@@ -105,7 +115,7 @@ class ProfilePublicController extends Controller
 
             $years = null;
             if (! empty($summary['timecreated'])) {
-                $years = (int) \Carbon\Carbon::createFromTimestamp($summary['timecreated'])->diffInYears(now());
+                $years = (int) Carbon::createFromTimestamp($summary['timecreated'])->diffInYears(now());
             }
 
             if (! empty($summary) || ! empty($recent) || ! empty($levelXp) || ! empty($ownedSummary) || ! empty($badges)) {
@@ -143,14 +153,14 @@ class ProfilePublicController extends Controller
         }
 
         // Status updates feed (user-specific)
-        $statusUpdates = \App\Models\StatusUpdate::with(['user', 'replies.user'])
+        $statusUpdates = StatusUpdate::with(['user', 'replies.user'])
             ->where('user_id', $user->id)
             ->latest()->take(10)->get();
 
         // Mark which statuses are liked by the authenticated user to render proper UI state
         $likedBy = [];
         if (auth()->check() && $statusUpdates->isNotEmpty()) {
-            $likedBy = \App\Models\StatusUpdateLike::where('user_id', auth()->id())
+            $likedBy = StatusUpdateLike::where('user_id', auth()->id())
                 ->whereIn('status_update_id', $statusUpdates->pluck('id'))
                 ->pluck('status_update_id')
                 ->all();
@@ -174,7 +184,7 @@ class ProfilePublicController extends Controller
 
         // If not found in cache, check ServerPresence records
         if (! $currentlyPlaying) {
-            $onlinePresence = \App\Models\ServerPresence::where('user_id', $user->id)
+            $onlinePresence = ServerPresence::where('user_id', $user->id)
                 ->where('is_online', true)
                 ->with('server')
                 ->first();
@@ -188,7 +198,7 @@ class ProfilePublicController extends Controller
         }
 
         // Get user's server gaming history
-        $serverHistory = \App\Models\ServerPresence::where('user_id', $user->id)
+        $serverHistory = ServerPresence::where('user_id', $user->id)
             ->with('server')
             ->orderBy('last_seen_at', 'desc')
             ->get()
@@ -233,7 +243,7 @@ class ProfilePublicController extends Controller
         try {
             // If Plan is configured, get stats from it
             if (! empty($user->minecraft_uuid)) {
-                $planService = new \App\Services\Plan\PlanDatabaseService;
+                $planService = new PlanDatabaseService;
                 $detailedStats = $planService->getPlayerDetailedStats($user->minecraft_uuid);
 
                 if (! empty($detailedStats)) {
@@ -265,7 +275,7 @@ class ProfilePublicController extends Controller
                 ];
             }
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('Failed to fetch Minecraft stats', ['error' => $e->getMessage()]);
+            Log::error('Failed to fetch Minecraft stats', ['error' => $e->getMessage()]);
         }
 
         return response()->json([

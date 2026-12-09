@@ -4,7 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\ChatMessage;
 use App\Models\ChatRoom;
+use App\Models\User;
+use App\Notifications\ChatMessageLiked;
+use App\Notifications\Mentioned;
 use App\Services\AuditLogger;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -258,11 +262,11 @@ class ChatController extends Controller
 
             foreach ($usernames as $username) {
                 // Find the user by username
-                $user = \App\Models\User::where('name', $username)->first();
+                $user = User::where('name', $username)->first();
 
                 if ($user && $user->id !== Auth::id()) {
                     // Create proper notification context for chat mentions pointing to forums page
-                    $user->notify(new \App\Notifications\Mentioned('chat', [
+                    $user->notify(new Mentioned('chat', [
                         'by_user_id' => Auth::id(),
                         'by_user_name' => Auth::user()->name,
                         'message_id' => $message->id,
@@ -329,7 +333,7 @@ class ChatController extends Controller
     /**
      * Toggle like status for a chat message
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function toggleLike(ChatMessage $message)
     {
@@ -351,7 +355,7 @@ class ChatController extends Controller
 
         // If the message was liked, create a notification for the message author
         if ($isLiked && $message->user_id != Auth::id()) {
-            $message->user->notify(new \App\Notifications\ChatMessageLiked($message, Auth::user()));
+            $message->user->notify(new ChatMessageLiked($message, Auth::user()));
         }
 
         return response()->json([
@@ -364,7 +368,7 @@ class ChatController extends Controller
     /**
      * Get the list of users who liked a chat message
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function getLikes(ChatMessage $message)
     {

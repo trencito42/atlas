@@ -14,14 +14,14 @@ class ConversationParticipantAdded extends Notification
     /**
      * The conversation the user was added to
      *
-     * @var \App\Models\Conversation
+     * @var Conversation
      */
     protected $conversation;
 
     /**
      * The user who added the recipient
      *
-     * @var \App\Models\User
+     * @var User
      */
     protected $adder;
 

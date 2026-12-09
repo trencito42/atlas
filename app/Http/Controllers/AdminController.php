@@ -3,14 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\Forum;
+use App\Models\Group;
+use App\Models\Level;
 use App\Models\Post;
 use App\Models\Server;
+use App\Models\Setting;
 use App\Models\Topic;
 use App\Models\User;
+use App\Services\ServerQuery\QueryManager;
+use App\Support\Username;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class AdminController extends Controller
 {
@@ -96,7 +104,7 @@ class AdminController extends Controller
             ->get();
 
         // Level distribution
-        $levelStats = \App\Models\Level::withCount('users')
+        $levelStats = Level::withCount('users')
             ->orderBy('sort_order')
             ->get();
 
@@ -219,10 +227,10 @@ class AdminController extends Controller
         return view('admin.posts.index', compact('posts'));
     }
 
-    public function pingServer(\App\Models\Server $server)
+    public function pingServer(Server $server)
     {
         $this->middleware(['auth', 'role:Admin']);
-        $qm = new \App\Services\ServerQuery\QueryManager;
+        $qm = new QueryManager;
         $start = microtime(true);
         $data = $qm->query($server);
         $ms = (int) round((microtime(true) - $start) * 1000);
@@ -712,7 +720,7 @@ class AdminController extends Controller
         }
 
         if ($highestRole && isset($map[$highestRole])) {
-            $group = \App\Models\Group::where('name', $map[$highestRole])->first();
+            $group = Group::where('name', $map[$highestRole])->first();
             if ($group) {
                 // Sync to only the group that matches the highest role
                 $user->groups()->sync([$group->id]);
@@ -720,7 +728,7 @@ class AdminController extends Controller
         }
         // Flush Spatie permission cache to update gates/@role
         try {
-            app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
         } catch (\Throwable $e) {
         }
 
@@ -773,7 +781,7 @@ class AdminController extends Controller
             }
 
             if ($highestRole && isset($map[$highestRole])) {
-                $group = \App\Models\Group::where('name', $map[$highestRole])->first();
+                $group = Group::where('name', $map[$highestRole])->first();
                 if ($group) {
                     // Sync to only the group that matches the highest remaining role
                     $user->groups()->sync([$group->id]);
@@ -781,7 +789,7 @@ class AdminController extends Controller
             }
         } else {
             // No roles remaining, set to default Member group
-            $group = \App\Models\Group::where('name', 'Member')->first();
+            $group = Group::where('name', 'Member')->first();
             if ($group) {
                 $user->groups()->sync([$group->id]);
                 // Also assign Member role as default
@@ -791,7 +799,7 @@ class AdminController extends Controller
 
         // Flush Spatie permission cache to update gates/@role
         try {
-            app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
         } catch (\Throwable $e) {
         }
 
@@ -841,7 +849,7 @@ class AdminController extends Controller
 
         // Optionally assign to "Banned" group if it exists
         try {
-            $group = \App\Models\Group::where('name', 'Banned')->first();
+            $group = Group::where('name', 'Banned')->first();
             if ($group && ! $user->groups()->where('group_id', $group->id)->exists()) {
                 $user->groups()->attach($group->id);
             }
@@ -861,7 +869,7 @@ class AdminController extends Controller
 
         // Remove from "Banned" group if it exists
         try {
-            $bannedGroup = \App\Models\Group::where('name', 'Banned')->first();
+            $bannedGroup = Group::where('name', 'Banned')->first();
             if ($bannedGroup) {
                 $user->groups()->detach($bannedGroup->id);
             }
@@ -871,7 +879,7 @@ class AdminController extends Controller
 
         // Optionally remove from "Banned" group
         try {
-            $group = \App\Models\Group::where('name', 'Banned')->first();
+            $group = Group::where('name', 'Banned')->first();
             if ($group) {
                 $user->groups()->detach($group->id);
             }
@@ -924,8 +932,8 @@ class AdminController extends Controller
 
     public function settings()
     {
-        $postsRequired = (int) (\App\Models\Setting::where('key', 'membertitle_posts_required')->value('value') ?? 0);
-        $bannedWords = (string) (\App\Models\Setting::where('key', 'banned_words')->value('value') ?? '');
+        $postsRequired = (int) (Setting::where('key', 'membertitle_posts_required')->value('value') ?? 0);
+        $bannedWords = (string) (Setting::where('key', 'banned_words')->value('value') ?? '');
 
         return view('admin.settings', compact('postsRequired', 'bannedWords'));
     }
@@ -982,7 +990,7 @@ class AdminController extends Controller
         $user->user_permissions = $perms;
         $user->save();
         try {
-            app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
         } catch (\Throwable $e) {
         }
 
@@ -991,7 +999,7 @@ class AdminController extends Controller
 
     public function editUser(User $user)
     {
-        $postsRequired = (int) (\App\Models\Setting::where('key', 'membertitle_posts_required')->value('value') ?? 0);
+        $postsRequired = (int) (Setting::where('key', 'membertitle_posts_required')->value('value') ?? 0);
         $postsCount = $user->posts()->count();
 
         return view('admin.users.edit', compact('user', 'postsRequired', 'postsCount'));
@@ -1000,7 +1008,7 @@ class AdminController extends Controller
     public function updateUser(Request $request, User $user)
     {
         $data = $request->validate([
-            'name' => \App\Support\Username::rules($user->id),
+            'name' => Username::rules($user->id),
             'email' => [
                 'required',
                 'string',
@@ -1009,7 +1017,7 @@ class AdminController extends Controller
                 'max:255',
                 'unique:users,email,'.$user->id,
             ],
-            'password' => ['nullable', 'confirmed', \Illuminate\Validation\Rules\Password::defaults()],
+            'password' => ['nullable', 'confirmed', Password::defaults()],
             'member_title' => ['nullable', 'string', 'max:50'],
             'total_xp' => ['nullable', 'integer', 'min:0'],
             'user_permissions' => ['nullable', 'array'],
@@ -1024,7 +1032,7 @@ class AdminController extends Controller
         $user->name = $data['name'];
         $user->email = $data['email'];
         if (! empty($data['password'])) {
-            $user->password = \Illuminate\Support\Facades\Hash::make($data['password']);
+            $user->password = Hash::make($data['password']);
         }
         $user->member_title = $data['member_title'] ?? null;
         $user->total_xp = $data['total_xp'] ?? 0;
@@ -1060,7 +1068,7 @@ class AdminController extends Controller
         }
 
         if ($highestRole && isset($map[$highestRole])) {
-            $group = \App\Models\Group::where('name', $map[$highestRole])->first();
+            $group = Group::where('name', $map[$highestRole])->first();
             if ($group) {
                 // Sync to only the group that matches the highest role
                 $user->groups()->sync([$group->id]);
@@ -1072,7 +1080,7 @@ class AdminController extends Controller
 
         // Flush Spatie permission cache to update gates/@role
         try {
-            app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
         } catch (\Throwable $e) {
         }
 
@@ -1084,7 +1092,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'membertitle_posts_required' => ['required', 'integer', 'min:0', 'max:100000'],
         ]);
-        \App\Models\Setting::updateOrCreate(
+        Setting::updateOrCreate(
             ['key' => 'membertitle_posts_required'],
             ['value' => (string) $validated['membertitle_posts_required']]
         );
@@ -1097,7 +1105,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'banned_words' => ['nullable', 'string', 'max:5000'],
         ]);
-        \App\Models\Setting::updateOrCreate(
+        Setting::updateOrCreate(
             ['key' => 'banned_words'],
             ['value' => (string) ($validated['banned_words'] ?? '')]
         );

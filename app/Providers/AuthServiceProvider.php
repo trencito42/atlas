@@ -2,19 +2,21 @@
 
 namespace App\Providers;
 
+use App\Models\Conversation;
 use App\Models\Forum;
 use App\Models\Post;
 use App\Models\StatusUpdate;
 use App\Models\StatusUpdateReply;
 use App\Models\Topic;
 use App\Models\User;
+use App\Policies\ConversationPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
 class AuthServiceProvider extends ServiceProvider
 {
     protected $policies = [
-        \App\Models\Conversation::class => \App\Policies\ConversationPolicy::class,
+        Conversation::class => ConversationPolicy::class,
     ];
 
     public function boot(): void

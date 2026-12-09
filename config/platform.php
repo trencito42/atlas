@@ -12,4 +12,12 @@ return [
     | touch the development cache.
     */
     'modules_cache' => env('PLATFORM_MODULES_CACHE', base_path('bootstrap/cache/modules.php')),
+
+    /*
+    | Languages a community can choose as its default (Admin → Branding).
+    | Add a code here once its translation files exist in lang/.
+    */
+    'locales' => [
+        'en' => 'English',
+    ],
 ];

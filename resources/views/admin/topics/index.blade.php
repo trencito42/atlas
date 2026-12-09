@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
 @section('title', 'Topic Management - Admin Panel - ' . config('product.community.name'))
 @section('description', 'Manage and monitor all topics in the ' . config('product.community.name') . ' admin panel.')

@@ -1,8 +1,10 @@
 <?php
 
+use App\Models\Topic;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 return new class extends Migration
 {
@@ -16,14 +18,14 @@ return new class extends Migration
         });
 
         // Populate existing topics with slugs
-        $topics = \App\Models\Topic::all();
+        $topics = Topic::all();
         foreach ($topics as $topic) {
-            $slug = \Illuminate\Support\Str::slug($topic->title);
+            $slug = Str::slug($topic->title);
             $originalSlug = $slug;
             $counter = 1;
 
             // Ensure uniqueness
-            while (\App\Models\Topic::where('slug', $slug)->where('id', '!=', $topic->id)->exists()) {
+            while (Topic::where('slug', $slug)->where('id', '!=', $topic->id)->exists()) {
                 $slug = $originalSlug.'-'.$counter;
                 $counter++;
             }

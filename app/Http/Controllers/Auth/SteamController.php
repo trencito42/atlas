@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Achievement;
+use App\Models\Group;
 use App\Models\User;
+use App\Notifications\AchievementEarned;
+use App\Support\Username;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
@@ -84,7 +88,7 @@ class SteamController extends Controller
                 } else {
                     // Create new user with Steam account
                     $user = User::create([
-                        'name' => \App\Support\Username::fromExternal($steamUser->getNickname(), 'steam_'.substr((string) $steamUser->getId(), -6)),
+                        'name' => Username::fromExternal($steamUser->getNickname(), 'steam_'.substr((string) $steamUser->getId(), -6)),
                         'email' => null, // Steam doesn't provide email
                         'steam_id' => $steamUser->getId(),
                         'steam_avatar' => $steamUser->getAvatar(),
@@ -98,7 +102,7 @@ class SteamController extends Controller
                         if (method_exists($user, 'assignRole')) {
                             $user->assignRole('Member');
                         }
-                        $memberGroup = \App\Models\Group::where('name', 'Member')->first();
+                        $memberGroup = Group::where('name', 'Member')->first();
                         if ($memberGroup) {
                             $user->groups()->sync([$memberGroup->id]);
                         }
@@ -165,11 +169,11 @@ class SteamController extends Controller
     {
         try {
             // Find the Steam linking achievement
-            $achievement = \App\Models\Achievement::where('name', 'Steam Connected')->first();
+            $achievement = Achievement::where('name', 'Steam Connected')->first();
 
             if (! $achievement) {
                 // Create the achievement if it doesn't exist
-                $achievement = \App\Models\Achievement::create([
+                $achievement = Achievement::create([
                     'name' => 'Steam Connected',
                     'description' => 'Connected your Steam account to your profile',
                     'icon' => 'steam',
@@ -192,7 +196,7 @@ class SteamController extends Controller
 
                 // Optionally notify the user
                 try {
-                    $user->notify(new \App\Notifications\AchievementEarned($achievement));
+                    $user->notify(new AchievementEarned($achievement));
                 } catch (\Throwable $e) {
                     // Ignore notification failures
                 }

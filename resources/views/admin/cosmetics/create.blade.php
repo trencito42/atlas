@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 @section('title','Create Cosmetic')
 @section('content')
 <div class="max-w-3xl mx-auto px-4 py-8">

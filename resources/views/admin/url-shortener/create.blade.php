@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
 @section('title', 'Create Short URL - Admin')
 @section('meta_description', 'Create a new shortened URL')

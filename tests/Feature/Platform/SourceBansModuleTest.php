@@ -9,6 +9,7 @@ use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Modules\ModuleState;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -94,7 +95,7 @@ class SourceBansModuleTest extends TestCase
 
     public function test_module_routes_guard_returns_404_when_disabled(): void
     {
-        \Illuminate\Support\Facades\Route::middleware(['web', 'module:'.self::ID])
+        Route::middleware(['web', 'module:'.self::ID])
             ->get('/__probe/module-guard', fn () => 'ok');
 
         $this->get('/__probe/module-guard')->assertNotFound();

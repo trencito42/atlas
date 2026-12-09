@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Achievement;
 use App\Models\User;
+use App\Notifications\AchievementEarned;
 use App\Services\Plan\PlanDatabaseService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
@@ -262,7 +263,7 @@ class MinecraftAccountLinkingService
 
                 // Optionally notify the user
                 try {
-                    $user->notify(new \App\Notifications\AchievementEarned($achievement));
+                    $user->notify(new AchievementEarned($achievement));
                 } catch (\Throwable $e) {
                     // Ignore notification failures
                 }

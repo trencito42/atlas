@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Message;
 use App\Models\Post;
 use App\Models\Server;
+use App\Models\StatusUpdate;
 use App\Models\Topic;
 use Illuminate\Support\Facades\Auth;
 
@@ -25,20 +26,20 @@ class DashboardController extends Controller
         $followedUserIds = $user->follows()->pluck('users.id');
         $followedTopicIds = $user->followedTopics()->pluck('topics.id');
 
-        $posts = \App\Models\Post::with(['topic.forum', 'user'])
+        $posts = Post::with(['topic.forum', 'user'])
             ->where(function ($q) use ($followedUserIds, $followedTopicIds) {
                 $q->whereIn('user_id', $followedUserIds)
                     ->orWhereIn('topic_id', $followedTopicIds);
             })
             ->latest()->take(20)->get();
 
-        $topics = \App\Models\Topic::with(['forum', 'user'])
+        $topics = Topic::with(['forum', 'user'])
             ->whereIn('user_id', $followedUserIds)
             ->latest()->take(10)->get();
 
         $statuses = collect();
-        if (class_exists(\App\Models\StatusUpdate::class)) {
-            $statuses = \App\Models\StatusUpdate::with('user')
+        if (class_exists(StatusUpdate::class)) {
+            $statuses = StatusUpdate::with('user')
                 ->whereIn('user_id', $followedUserIds)
                 ->latest()->take(10)->get();
         }

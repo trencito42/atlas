@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
 @section('title', 'Admin Dashboard - ' . config('product.community.name'))
 @section('description', config('product.community.name') . ' administration dashboard for managing users, servers, forums, and system settings.')

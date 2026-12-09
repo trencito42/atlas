@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\MinecraftAccountLinkingService;
+use App\Services\Plan\PlanDatabaseService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -168,7 +169,7 @@ class MinecraftLinkController extends Controller
             $username = $request->input('username');
 
             // Try to find in Plan database first
-            $planService = new \App\Services\Plan\PlanDatabaseService;
+            $planService = new PlanDatabaseService;
             if ($planService->hasData()) {
                 $conn = $planService->getConnection();
                 // Try exact match first, then case-insensitive

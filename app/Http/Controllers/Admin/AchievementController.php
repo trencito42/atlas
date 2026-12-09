@@ -15,7 +15,7 @@ class AchievementController extends Controller
      */
     public function resyncAll()
     {
-        $users = \App\Models\User::all();
+        $users = User::all();
         $count = 0;
         foreach ($users as $user) {
             // You may want to call a service or event here for real logic

@@ -3,7 +3,9 @@
 namespace App\Jobs;
 
 use App\Models\Server;
+use App\Models\ServerPresence;
 use App\Models\ServerStat;
+use App\Models\User;
 use App\Services\ServerQuery\QueryManager;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -55,7 +57,7 @@ class PingServersJob implements ShouldQueue
                         $names = array_values(array_unique(array_map(fn ($i) => $i['name'], $items)));
                         $userIds = [];
                         if (! empty($names)) {
-                            $users = \App\Models\User::query()
+                            $users = User::query()
                                 ->whereIn('steam_username', $names)
                                 ->orWhereIn('name', $names)
                                 ->get(['id', 'name', 'steam_username'])
@@ -73,7 +75,7 @@ class PingServersJob implements ShouldQueue
                                     Cache::put('user:'.$u->id.':playing_on_server', $server->id, 120); // 2 minutes TTL
 
                                     // Create or update server presence record
-                                    $presence = \App\Models\ServerPresence::updateOrCreate(
+                                    $presence = ServerPresence::updateOrCreate(
                                         [
                                             'user_id' => $u->id,
                                             'server_id' => $server->id,
@@ -98,7 +100,7 @@ class PingServersJob implements ShouldQueue
                                 Cache::forget('user:'.$uid.':playing_on_server');
 
                                 // Mark user as offline in the server presence
-                                \App\Models\ServerPresence::where('user_id', $uid)
+                                ServerPresence::where('user_id', $uid)
                                     ->where('server_id', $server->id)
                                     ->update([
                                         'is_online' => false,
@@ -111,7 +113,7 @@ class PingServersJob implements ShouldQueue
                         // Dispatch job to handle notifications for each server
                         // This way we properly notify followers when users join
                         if ($data['is_online'] && count($current) > 0) {
-                            \App\Jobs\DetectServerPlayers::dispatch($server);
+                            DetectServerPlayers::dispatch($server);
                         }
                     } catch (\Throwable $e) {
                         // ignore cache failures

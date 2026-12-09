@@ -1,8 +1,10 @@
 <?php
 
+use App\Models\Group;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 return new class extends Migration
 {
@@ -19,14 +21,14 @@ return new class extends Migration
         }
 
         // Populate slugs for existing groups
-        $groups = \App\Models\Group::whereNull('slug')->orWhere('slug', '')->get();
+        $groups = Group::whereNull('slug')->orWhere('slug', '')->get();
         foreach ($groups as $group) {
-            $slug = \Illuminate\Support\Str::slug($group->name);
+            $slug = Str::slug($group->name);
             $originalSlug = $slug;
             $counter = 1;
 
             // Ensure unique slug
-            while (\App\Models\Group::where('slug', $slug)->where('id', '!=', $group->id)->exists()) {
+            while (Group::where('slug', $slug)->where('id', '!=', $group->id)->exists()) {
                 $slug = $originalSlug.'-'.$counter;
                 $counter++;
             }
@@ -40,7 +42,7 @@ return new class extends Migration
                 $table->string('slug')->nullable(false)->change();
                 $table->unique('slug');
             });
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             // Unique constraint might already exist, ignore the error
         }
     }

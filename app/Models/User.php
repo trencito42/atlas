@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Notifications\LevelUnlocked;
+use App\Notifications\SubscriptionActivated;
+use App\Notifications\SubscriptionCancelled;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -708,13 +711,13 @@ class User extends Authenticatable implements MustVerifyEmail
         }
     }
 
-    public function getPlayingServerAttribute(): ?\App\Models\Server
+    public function getPlayingServerAttribute(): ?Server
     {
         try {
             $cacheKey = 'user:'.$this->id.':playing_on_server';
             $sid = Cache::get($cacheKey);
             if ($sid) {
-                $server = \App\Models\Server::find($sid);
+                $server = Server::find($sid);
                 if ($server) {
                     return $server;
                 }
@@ -726,7 +729,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return null;
     }
 
-    public function getPlayingServerFreshAttribute(): ?\App\Models\Server
+    public function getPlayingServerFreshAttribute(): ?Server
     {
         // Cross-check the per-server list to avoid showing stale user presence
         try {
@@ -734,7 +737,7 @@ class User extends Authenticatable implements MustVerifyEmail
             if (! $server) {
                 return null;
             }
-            $ids = \Illuminate\Support\Facades\Cache::get('server:'.$server->id.':playing_user_ids', []);
+            $ids = Cache::get('server:'.$server->id.':playing_user_ids', []);
             if (! is_array($ids) || ! in_array($this->id, $ids)) {
                 return null;
             }
@@ -925,7 +928,7 @@ class User extends Authenticatable implements MustVerifyEmail
         // Send notification if level changed
         if ($level && (! $previousLevel || $previousLevel->id !== $level->id)) {
             try {
-                $this->notify(new \App\Notifications\LevelUnlocked($level, $previousLevel));
+                $this->notify(new LevelUnlocked($level, $previousLevel));
             } catch (\Throwable $e) {
                 // Log the error but don't fail the level assignment
                 \Log::error('Failed to send level unlock notification: '.$e->getMessage());
@@ -966,7 +969,7 @@ class User extends Authenticatable implements MustVerifyEmail
         // Send notification if level changed
         if ($level && (! $previousLevel || $previousLevel->id !== $level->id)) {
             try {
-                $this->notify(new \App\Notifications\LevelUnlocked($level, $previousLevel));
+                $this->notify(new LevelUnlocked($level, $previousLevel));
             } catch (\Throwable $e) {
                 // Log the error but don't fail the level assignment
                 \Log::error('Failed to send level unlock notification: '.$e->getMessage());
@@ -1005,7 +1008,7 @@ class User extends Authenticatable implements MustVerifyEmail
     /**
      * Get all subscriptions for this user
      */
-    public function subscriptions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function subscriptions(): HasMany
     {
         return $this->hasMany(UserSubscription::class);
     }
@@ -1023,7 +1026,7 @@ class User extends Authenticatable implements MustVerifyEmail
     /**
      * Get transactions for this user
      */
-    public function subscriptionTransactions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function subscriptionTransactions(): HasMany
     {
         return $this->hasMany(SubscriptionTransaction::class);
     }
@@ -1109,7 +1112,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
         // Send activation notification
         try {
-            $this->notify(new \App\Notifications\SubscriptionActivated($subscription));
+            $this->notify(new SubscriptionActivated($subscription));
         } catch (\Throwable $e) {
             \Log::error('Failed to send subscription activation notification: '.$e->getMessage());
         }
@@ -1200,7 +1203,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
         // Send cancellation notification
         try {
-            $this->notify(new \App\Notifications\SubscriptionCancelled($subscription, $reason));
+            $this->notify(new SubscriptionCancelled($subscription, $reason));
         } catch (\Throwable $e) {
             \Log::error('Failed to send subscription cancellation notification: '.$e->getMessage());
         }

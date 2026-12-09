@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\User;
 use Illuminate\Console\Command;
 
 class RecalculateUserXp extends Command
@@ -28,7 +29,7 @@ class RecalculateUserXp extends Command
         $userId = $this->option('user_id');
 
         if ($userId) {
-            $user = \App\Models\User::find($userId);
+            $user = User::find($userId);
             if (! $user) {
                 $this->error("User with ID {$userId} not found.");
 
@@ -42,7 +43,7 @@ class RecalculateUserXp extends Command
         } else {
             $this->info('Recalculating XP for all users...');
 
-            $users = \App\Models\User::all();
+            $users = User::all();
             $bar = $this->output->createProgressBar($users->count());
             $bar->start();
 
