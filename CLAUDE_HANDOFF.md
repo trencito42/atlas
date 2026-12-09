@@ -4,7 +4,7 @@ Read this first, then IMPLEMENTATION_STATUS.md and PRODUCT_IMPLEMENTATION_ROADMA
 
 ## Where things are
 
-* **Repo:** `C:\Users\stefan\Documents\atlas`, branch `main`. Remote `origin` = `github.com/trencito42/atlas`, with **the push URL disabled on purpose**. Push only when the owner explicitly asks.
+* **Repo:** `C:\Users\stefan\Documents\atlas`, branch `main`. Remote `origin` = `github.com/trencito42/atlas`. `main` was pushed on 2026-12-09 at the owner's request; scan for secrets before every push.
 * **Reference copies (do not develop there):** `Documents\echo` (original local copy plus the discovery docs), `Documents\echo-run` (patched runnable copy, port 8010), `Documents\echo-xodo` (clone of the deleted old repo). Backups are in `Documents\echo-backups\`.
 * **Local services:** Docker container `echo-mysql` (MySQL 8, `127.0.0.1:3307`, local-only root password in `.env`). Databases `echo_dev` and `echo_test`. Dev server: `php -S 127.0.0.1:8020 -t public server-dev.php`, or the Browser pane config `atlas-local`.
 * **Demo login (local only, from `DemoContentSeeder`):** `admin@example.com` and `member@example.com`, with the password from that seeder.
@@ -33,4 +33,3 @@ Testing notes: the updater tests use a fake `UpdateEnvironment` and a temp root 
 
 * Rotate the credentials in SECURITY_REMEDIATION.md §1.
 * Choose the final product name, domain and trademark (none were invented here).
-* Decide whether and when to push to `trencito42/atlas`.
