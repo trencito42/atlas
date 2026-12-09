@@ -145,15 +145,15 @@ class MaintenanceController extends Controller
         ];
 
         if (! empty($maintenanceData)) {
-            $startedAt = Carbon::parse($maintenanceData['started_at'])->setTimezone('Europe/Bucharest');
+            $startedAt = Carbon::parse($maintenanceData['started_at'])->setTimezone(config('app.timezone'));
             $status['runtime'] = $startedAt->diffForHumans(['syntax' => true, 'parts' => 2]);
             $status['runtime_minutes'] = (int) $startedAt->diffInMinutes(now());
-            $status['started_at_formatted'] = $startedAt->format('H:i').' (Romanian Time)';
+            $status['started_at_formatted'] = $startedAt->format('H:i T');
 
             if (isset($maintenanceData['expected_end'])) {
-                $expectedEnd = Carbon::parse($maintenanceData['expected_end'])->setTimezone('Europe/Bucharest');
+                $expectedEnd = Carbon::parse($maintenanceData['expected_end'])->setTimezone(config('app.timezone'));
                 $status['time_remaining'] = $expectedEnd->isPast() ? 'Overdue' : $expectedEnd->diffForHumans(['syntax' => true]);
-                $status['expected_end_formatted'] = $expectedEnd->format('H:i').' (Romanian Time)';
+                $status['expected_end_formatted'] = $expectedEnd->format('H:i T');
             }
         }
 

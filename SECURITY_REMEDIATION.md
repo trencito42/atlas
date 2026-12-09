@@ -47,18 +47,20 @@ These values were hard-coded in the legacy source. Treat every one of them as **
 | S22 | High stored XSS | Auto-embedded image and video links put the user's URL into `onclick="window.open('…')"`. HTML entity decoding turned `&#039;` back into a quote, so a crafted URL ran JavaScript on click. `[url]`/`[img]` links were also rewritten into nested broken markup. | Embeds are plain `<a><img></a>` without inline JavaScript. Auto-linking only touches text outside tags, links and code. |
 | S23 | High stored XSS | Chat messages and search results were inserted with `innerHTML` unescaped. The badge admin page did the same with user names (an admin-session takeover vector), and the server page did it with Plan and Minecraft player data. | Every interpolated value is escaped (`escapeHtml`/`esc`); inline handlers use JSON-encoded arguments; colours from external data are validated. |
 | S24 | Medium | Registration accepted any username (up to 255 characters, including markup). Steam sign-up used the Steam display name verbatim and failed with a 500 on duplicates. | One rule set (`App\Support\Username`) for registration and the admin editor; Steam names are normalised and made unique. Passwords use `Password::min(8)`. |
+| S25 | **Critical** | Maintenance mode leaked its own bypass secret. `php artisan down --render` renders the 503 page once, during the admin's request, and serves it to everyone; the page put the secret in `<meta name="maintenance-secret">` and baked in the admin's "emergency controls". Anyone could read the secret and open `/{secret}` to bypass maintenance. | 503 page and maintenance layout rewritten to contain no secret, user or session data. Admins use the bypass link shown in Admin CP. Regression test `tests/Feature/Security/MaintenancePageTest.php`. |
+| S26 | Low (privacy) | Public pages loaded third-party resources on every view: Google Fonts, Material Icons, toastr from cdnjs, Tailwind's CDN runtime on the 503 page, Chart.js from jsDelivr and a GIF hot-linked from imgur in the navigation. Each one disclosed visitor IPs to third parties. | Fonts, icons, toasts and Chart.js are bundled by Vite. The only remaining third-party script is Cloudflare Turnstile, loaded only when the community configures it. |
 
 ## 3. Known remaining risks (not fixed yet)
 
 | ID | Risk | Plan |
 |---|---|---|
-| K1 | **Laravel 10 is out of security support** (ended February 2025, per the Laravel support policy; re-check `laravel.com/docs/releases` before upgrading). | Upgrade to a supported Laravel release with PHP ≥ 8.2 in its own change, with the smoke tests as the guard. |
-| K2 | `composer audit` reported advisories across many packages at import time. | Run `composer audit` after the framework upgrade and track each one. |
+| K1 | ~~Laravel 10 out of security support~~ **Resolved:** upgraded to Laravel 13.46 (PHP 8.3+), ADR-012. | Keep within the supported Laravel release window; CI runs on PHP 8.3. |
+| K2 | ~~`composer audit` advisories~~ **Resolved:** after the upgrade `composer audit` reports no advisories. | CI runs `composer audit` on every push. |
 | K3 | The PayPal integration is IPN / Payments Standard (legacy API). | Phase "monetization": a provider abstraction and modern Orders/Webhooks API. Live payments only with merchant-configured credentials. |
 | K4 | BBCode output is now audited (S21–S23). Remaining `{!! !!}` uses are admin-authored HTML widgets (`forums/index` sidebar HTML widget) and server-built markup (`styled_name`, forum icons, Plan stat values in `profile/public`). Legacy usernames created before S24 may still contain markup; server-side output escapes them. | Move admin HTML widgets through the same sanitizer; re-check Plan stat formatting when the stats module is extracted. |
 | K5 | Pterodactyl code exists but is experimental and unused. | Must stay off and must not be marketed as an integration until it is finished and tested. |
 | K6 | Game-art images in `public/images/games/` (weapon renders) may be third-party copyrighted. | Replace with original or licensed art before selling. |
-| K7 | `UpdateLastSeen` and SPA middleware run on every request. | Performance review, not security. |
+| K7 | `UpdateLastSeen` writes on every request. (The SPA middleware was removed; the five "who is online" queries per page are now cached for a minute.) | Throttle `last_seen` writes; performance, not security. |
 
 ## 4. How this was verified
 

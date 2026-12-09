@@ -25,7 +25,8 @@ class DatabaseSeeder extends Seeder
             DefaultChatRoomSeeder::class,
         ]);
 
-        if (app()->environment(['local', 'testing'])) {
+        // The installer turns demo content off; demo users never exist outside local/testing.
+        if (app()->environment(['local', 'testing']) && config('platform.seed_demo_content', true)) {
             $this->call(DemoContentSeeder::class);
         }
     }

@@ -19,6 +19,9 @@ class Kernel extends ConsoleKernel
         $schedule->call(fn () => Cache::forever(HealthChecker::SCHEDULER_HEARTBEAT, time()))
             ->name('platform-heartbeat')->everyMinute();
 
+        // Applies security/patch releases only if the admin enabled automatic updates.
+        $schedule->command('platform:update --auto')->dailyAt('04:17')->withoutOverlapping()->onOneServer();
+
         // Ping servers every minute; direct call avoids queue worker requirement
         $schedule->call([new PingServersJob, 'handle'])
             ->name('ping-servers')

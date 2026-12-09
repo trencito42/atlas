@@ -1,0 +1,66 @@
+{
+    "id": "midnight",
+    "name": "Midnight",
+    "version": "1.0.0",
+    "author": "Atlas",
+    "description": "Warm dark surfaces with an orange accent: the look of the original community templates.",
+    "requires": {
+        "platform": ">=0.1 <2.0"
+    },
+    "default_variant": "dark",
+    "fonts": {
+        "sans": "Manrope Variable"
+    },
+    "radius": "1rem",
+    "variants": {
+        "dark": {
+            "color_scheme": "dark",
+            "tokens": {
+                "canvas": "24 20 17",
+                "surface": "28 25 23",
+                "raised": "41 37 36",
+                "line": "68 64 60",
+                "ink": "245 245 244",
+                "muted": "168 162 158",
+                "accent": "249 115 22",
+                "accent-strong": "251 146 60",
+                "on-accent": "255 255 255",
+                "highlight": "67 56 202",
+                "white": "255 255 255",
+                "zinc-50": "250 250 249",
+                "zinc-100": "245 245 244",
+                "zinc-200": "231 229 228",
+                "zinc-300": "214 211 209",
+                "zinc-400": "168 162 158",
+                "zinc-500": "120 113 108",
+                "zinc-600": "87 83 78",
+                "zinc-700": "68 64 60",
+                "zinc-800": "41 37 36",
+                "zinc-900": "28 25 23",
+                "zinc-950": "24 20 17",
+                "orange-50": "255 247 237",
+                "orange-100": "255 237 213",
+                "orange-200": "254 215 170",
+                "orange-300": "253 186 116",
+                "orange-400": "251 146 60",
+                "orange-500": "249 115 22",
+                "orange-600": "234 88 12",
+                "orange-700": "194 65 12",
+                "orange-800": "154 52 18",
+                "orange-900": "124 45 18",
+                "orange-950": "67 20 7",
+                "orange-text-50": "255 247 237",
+                "orange-text-100": "255 237 213",
+                "orange-text-200": "254 215 170",
+                "orange-text-300": "253 186 116",
+                "orange-text-400": "251 146 60",
+                "orange-text-500": "249 115 22",
+                "orange-text-600": "234 88 12",
+                "orange-text-700": "194 65 12",
+                "orange-text-800": "154 52 18",
+                "orange-text-900": "124 45 18",
+                "orange-text-950": "67 20 7"
+            }
+        }
+    }
+}

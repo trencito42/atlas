@@ -45,6 +45,9 @@ class RouteServiceProvider extends ServiceProvider
                 ->group(base_path('routes/api.php'));
 
             // Apply basic web middleware
+            Route::middleware('installer')
+                ->group(base_path('routes/install.php'));
+
             Route::middleware(['web'])
                 ->group(base_path('routes/web.php'));
 

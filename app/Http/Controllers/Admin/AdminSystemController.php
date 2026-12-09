@@ -106,7 +106,7 @@ class AdminSystemController extends Controller
             // Store maintenance info in cache for display
             $maintenanceData = [
                 'message' => $maintenanceMessage,
-                'started_at' => now()->setTimezone('Europe/Bucharest')->toISOString(),
+                'started_at' => now()->setTimezone(config('app.timezone'))->toISOString(),
                 'started_by' => auth()->user()->name ?? 'Admin',
             ];
             Cache::put('maintenance_data', $maintenanceData, now()->addHours(24));

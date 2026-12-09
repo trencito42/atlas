@@ -103,7 +103,13 @@ class AdminControlPanelTest extends TestCase
         $labels = collect($adminTree)->flatMap(fn ($s) => array_column($s['items'], 'label'))->all();
         $this->assertContains('Modules', $labels);
         $this->assertContains('Branding', $labels);
-        $this->assertNotContains('License', $labels, 'items whose page does not exist yet are hidden');
+        $this->assertContains('License', $labels);
+        $this->assertContains('Updates', $labels);
+
+        // Items whose route does not exist are hidden.
+        app(ExtensionRegistry::class)->nav('admin', ['label' => 'Ghost page', 'route' => 'admin.does-not-exist', 'icon' => 'help', 'section' => 'system']);
+        $labels = collect($nav->tree($this->admin()))->flatMap(fn ($s) => array_column($s['items'], 'label'))->all();
+        $this->assertNotContains('Ghost page', $labels);
 
         // An item that belongs to a disabled module is hidden.
         app(ExtensionRegistry::class)->nav('admin', ['label' => 'SB Bans', 'route' => 'admin.health', 'icon' => 'gavel', 'module' => 'gaming.sourcebans', 'section' => 'gaming']);

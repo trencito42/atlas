@@ -24,18 +24,26 @@ Every "done" item names its evidence. Anything without evidence is listed as not
 | First module | `gaming.sourcebans` extracted; data kept through disable and uninstall; scoped purge; reinstall; legacy adoption | `tests/Feature/Platform/SourceBansModuleTest.php`; manual enable and disable in the browser |
 | Boundaries | Core has no `Modules\` references; each module provider follows PSR-4 | `tests/Unit/ArchitectureTest.php` |
 | Admin UI | `/admin/modules`: list, enable, disable, uninstall; admin-only; audited | Browser check, `SecurityRegressionTest::test_only_admins_can_change_modules` |
+| Framework | Laravel 10 → 13.46, PHP 8.3+; `composer audit` clean | Full suite green after upgrade; `ViewsCompileTest` compiles every Blade view |
+| Settings hierarchy | Community name, description, e-mail, logo, favicon, locale, theme, licence and update policy stored in the database | `BrandingController`, `CommunitySettings`; ADR-013 |
+| Admin CP | Independent layout, bundle and tokens; sectioned navigation that follows permissions and enabled modules; Ctrl+K search; breadcrumbs; toasts; confirm dialogs; unsaved-changes guard; system health page; branding page | `AdminControlPanelTest`; browser check |
+| Themes | Token-based themes (`playful-precision` default with light/dark, `midnight` = original look); validation, version compatibility, fallback, admin preview, activation; Admin CP never themed | `ThemeSystemTest`; `docs/THEMES.md`; browser check |
+| Public front-end | Rebuilt layout in Playful Precision; CDNs removed (fonts, icons, Chart.js bundled); SPA router removed; toasts and confirm dialogs; skip link; reduced motion | Browser check (desktop and mobile), no console errors |
+| Security | S25: maintenance page leaked the bypass secret — fixed; S26: third-party CDNs removed | `MaintenancePageTest`; `SECURITY_REMEDIATION.md` |
+| Installer | Web installer and `platform:install`; `platform:create-admin`; no default accounts; refuses to run twice | `InstallerTest`; `docs/INSTALLATION.md` |
+| Licensing | Ed25519-signed offline licences; separate use/updates/security/support/modules entitlements; expiry never disables anything; issuer tool kept out of distributions | `LicensingTest`; `docs/LICENSING.md`, `docs/RELEASE_POLICY.md` |
+| Updater | Signed release feed, SHA-256 verified packages, path checks, file and database backup, maintenance mode, migrations, health check, history log, file restore; automatic security/patch policy; majors need typed confirmation; no automatic database rollback | `UpdaterTest`; `docs/UPDATES.md`; browser check of the page |
 
-Test suite: 51 tests, all passing, about 7 minutes on this machine.
+Test suite: 106 tests (96 in the last full run, plus the 10 updater tests run separately), all passing; about 8 minutes on this machine. Pint and PHPStan (Larastan) clean.
 
 ## Not done (do not claim these)
 
-* **Framework:** Laravel 10 is unsupported; `composer audit` still reports many advisories.
 * **Extractions:** only `gaming.sourcebans`. Servers, stats, RCON, Steam, gamification, social, monetization and XenForo import are still core code and are always active.
-* **Licensing:** none. `AllowAllEntitlements` is in place, so every module can be enabled. No licence server.
-* **Installer and updater:** none. Installation is manual (`.env`, `migrate --seed`), and there is no admin-creation command yet.
-* **Themes and Theme Editor:** none. The UI is still the hard-coded dark theme.
+* **Licence server and customer portal:** not built (separate projects). Licences are issued with `tools/licence-issuer`; no online activation or revocation.
+* **Updater:** never run against a real release package or a real update server; no vendor release feed exists yet.
+* **Theme Editor and legacy pages:** no visual token editor yet; many legacy public pages are only token-mapped (about 138 hard-coded hex colours remain in views), not redesigned. Legacy admin pages render in the new Admin CP shell but keep their old markup.
+* **Admin CP gaps:** no permission editor with inheritance explanation, no generic searchable/bulk-action tables, `AdminController` is still a large controller without Form Requests/Policies.
 * **Payments:** PayPal IPN is hardened but still legacy IPN and untested against the PayPal sandbox. Do not enable live payments.
 * **Pterodactyl:** experimental code, not an integration.
 * **Content:** `public/images/elitegames-social-card.jpg` is referenced but not shipped; the game weapon images may be third-party art; privacy, rules and help pages contain the legacy community's text.
 * **Marketing site and customer portal:** not started.
-* **Mail-log admin pages** use a light theme that clashes with the dark layout. Cosmetic.

@@ -9,12 +9,14 @@ use App\Http\Controllers\Admin\BrandingController;
 use App\Http\Controllers\Admin\ChatRoomController;
 use App\Http\Controllers\Admin\CosmeticAdminController;
 use App\Http\Controllers\Admin\LevelController;
+use App\Http\Controllers\Admin\LicenseController;
 use App\Http\Controllers\Admin\MailLogController;
 use App\Http\Controllers\Admin\MaintenanceController;
 use App\Http\Controllers\Admin\ModuleController;
 use App\Http\Controllers\Admin\ServerManagementController;
 use App\Http\Controllers\Admin\SidebarWidgetController;
 use App\Http\Controllers\Admin\SystemHealthController;
+use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Admin\UrlShortenerController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Api\MinecraftLinkController;
@@ -313,6 +315,17 @@ Route::middleware(['auth', 'admin.access'])->prefix('admin')->name('admin.')->gr
     Route::get('/health', SystemHealthController::class)->name('health');
     Route::get('/appearance/branding', [BrandingController::class, 'edit'])->name('appearance.branding');
     Route::put('/appearance/branding', [BrandingController::class, 'update'])->name('appearance.branding.update');
+    Route::get('/appearance/themes', [ThemeController::class, 'index'])->name('appearance.themes');
+    Route::post('/appearance/themes/preview/stop', [ThemeController::class, 'stopPreview'])->name('appearance.themes.preview.stop');
+    Route::post('/appearance/themes/{theme}/activate', [ThemeController::class, 'activate'])->name('appearance.themes.activate')->where('theme', '[a-z0-9-]+');
+    Route::post('/appearance/themes/{theme}/preview', [ThemeController::class, 'preview'])->name('appearance.themes.preview')->where('theme', '[a-z0-9-]+');
+    Route::get('/system/license', [LicenseController::class, 'show'])->name('license');
+    Route::put('/system/license', [LicenseController::class, 'update'])->name('license.update');
+    Route::delete('/system/license', [LicenseController::class, 'destroy'])->name('license.destroy');
+    Route::get('/system/updates', [\App\Http\Controllers\Admin\UpdatesController::class, 'index'])->name('updates');
+    Route::put('/system/updates/policy', [\App\Http\Controllers\Admin\UpdatesController::class, 'policy'])->name('updates.policy');
+    Route::post('/system/updates/{version}/apply', [\App\Http\Controllers\Admin\UpdatesController::class, 'apply'])->name('updates.apply')->where('version', '\d+\.\d+\.\d+');
+    Route::post('/system/updates/history/{update}/restore', [\App\Http\Controllers\Admin\UpdatesController::class, 'restore'])->name('updates.restore');
 
     // Module manager (optional features)
     Route::get('/modules', [ModuleController::class, 'index'])->name('modules.index');

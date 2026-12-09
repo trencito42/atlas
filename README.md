@@ -8,9 +8,13 @@ Self-hosted community platform for gaming communities: forums, private messages,
 
 ## Requirements
 
-- PHP 8.1+ (8.2+ recommended; a framework upgrade is planned) with `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `gd`
+- PHP 8.3+ (Laravel 13) with `pdo_mysql`, `mbstring`, `openssl`, `sodium`, `fileinfo`, `gd`
 - MySQL 8.0+ (or MariaDB 10.6+)
 - Composer 2 and Node 18+ (to build assets)
+
+## Installing on a server
+
+See [docs/INSTALLATION.md](docs/INSTALLATION.md): `php artisan platform:install` or the `/install` wizard.
 
 ## Local development
 
@@ -55,6 +59,9 @@ php vendor/bin/phpunit
 | [PRODUCT_AUDIT_UPDATED.md](PRODUCT_AUDIT_UPDATED.md) | Re-assessment after the first implementation pass |
 | [SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md) | Fixed vulnerabilities and **credentials to rotate** |
 | [MODULAR_ARCHITECTURE.md](MODULAR_ARCHITECTURE.md) | How modules work, and how to write one |
+| [docs/INSTALLATION.md](docs/INSTALLATION.md) | Installing on a server |
+| [docs/THEMES.md](docs/THEMES.md) | Theme format, validation and safe switching |
+| [ENGINEERING_REVIEW.md](ENGINEERING_REVIEW.md) | Whole-codebase engineering review and its follow-up |
 | [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) | Decision records |
 | [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | Gates before any public release |
 | [CLAUDE_HANDOFF.md](CLAUDE_HANDOFF.md) | Context for the next working session |

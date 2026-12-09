@@ -1839,7 +1839,8 @@ const safeColor = (v) => /^(#[0-9a-fA-F]{3,8}|[a-z_]+)$/.test(String(v)) ? Strin
             }
             
             const script = document.createElement('script');
-            script.src = "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js";
+            script.type = 'module';
+            script.src = @json(\Illuminate\Support\Facades\Vite::asset('resources/js/charts.js'));
             script.onload = () => resolve();
             script.onerror = () => reject(new Error('Failed to load Chart.js'));
             document.head.appendChild(script);

@@ -58,10 +58,10 @@
                                             @endif
                                             @if(isset($maintenanceData['started_at']))
                                                 @php
-                                                    $startedAt = \Carbon\Carbon::parse($maintenanceData['started_at'])->setTimezone('Europe/Bucharest');
+                                                    $startedAt = \Carbon\Carbon::parse($maintenanceData['started_at'])->setTimezone(config('app.timezone'));
                                                 @endphp
                                                 <p class="text-red-200">
-                                                    <strong>Started:</strong> {{ $startedAt->format('H:i') }} (Romanian Time)
+                                                    <strong>Started:</strong> {{ $startedAt->format('H:i T') }}
                                                     • Runtime: {{ $startedAt->diffForHumans(['syntax' => true, 'parts' => 2]) }}
                                                 </p>
                                             @endif
@@ -72,10 +72,10 @@
                                             @endif
                                             @if(isset($maintenanceData['expected_end']))
                                                 @php
-                                                    $expectedEnd = \Carbon\Carbon::parse($maintenanceData['expected_end'])->setTimezone('Europe/Bucharest');
+                                                    $expectedEnd = \Carbon\Carbon::parse($maintenanceData['expected_end'])->setTimezone(config('app.timezone'));
                                                 @endphp
                                                 <p class="text-red-200">
-                                                    <strong>Expected end:</strong> {{ $expectedEnd->format('H:i') }} (Romanian Time)
+                                                    <strong>Expected end:</strong> {{ $expectedEnd->format('H:i T') }}
                                                     @if($expectedEnd->isPast())
                                                         <span class="text-yellow-400">(Overdue by {{ $expectedEnd->diffForHumans(['syntax' => true]) }})</span>
                                                     @else

@@ -48,3 +48,30 @@ Short records of decisions taken while turning the legacy Echo code into Atlas. 
 ### ADR-011 — Tests run against MySQL, never the dev database
 **Decision:** `phpunit.xml` forces `DB_DATABASE=echo_test`. `TestCase` refuses any database not ending in `_test`. The module cache for tests lives in `storage/framework/testing`.
 **Reason:** many migrations use MySQL-specific features, and SQLite gives false confidence.
+
+### ADR-012 — Upgrade to Laravel 13 before building new product areas (supersedes ADR-002)
+**Context:** Laravel 10 was out of security support and `composer audit` reported 89 advisories in 18 packages.
+**Decision:** upgrade 10 → 13 in one step, guarded by the characterization tests, before the Admin CP, theme, installer, licensing and updater work.
+**Consequence:** PHP 8.3+ is required. Carbon 3 (signed `diffIn*`) and the new `@context` Blade directive needed fixes; a test now compiles every Blade template.
+
+### ADR-013 — Configuration hierarchy: .env, app config, database
+**Decision:** `.env` holds secrets and infrastructure; `config/` holds vendor/platform defaults; customer choices (name, logo, favicon, language, theme, licence, update policy) live in the `settings` table behind `SettingsRepository`/`CommunitySettings` and are applied to config at boot.
+**Consequence:** a customer never edits files to rebrand; existing `config('product.community.*')` call sites keep working.
+
+### ADR-014 — The Admin CP is a separate product surface
+**Decision:** own layout, Vite bundle (`resources/admin`), Tailwind config and `--acp-*` tokens (dark ink with a lime accent). It never loads the public bundle or theme tokens; navigation mirrors route middleware and module state.
+**Consequence:** a broken or hostile community theme cannot lock administrators out or restyle admin screens. Legacy admin pages render inside the new shell; they still use legacy utility classes and are restyled incrementally.
+
+### ADR-015 — Themes are data, not code
+**Decision:** a theme is a `theme.json` of validated colour tokens (RGB triplets), radius and a bundled font, per light/dark variant. No Blade, PHP, JS or custom CSS. Legacy palette utilities (`zinc`, `orange`, `white`) are aliased to tokens so existing templates follow the theme without rewrites; new templates use semantic tokens.
+**Rejected:** template overrides (would execute customer-supplied PHP).
+**Consequence:** safe preview, activation, compatibility checks and automatic fallback to the default theme. The original look survives as the bundled `midnight` theme.
+
+### ADR-016 — Licences: signed, offline, entitlement-based, never a kill switch (supersedes ADR-009)
+**Decision:** Ed25519 (libsodium) signed licence files with `key_id`; separate use/updates/security/support/modules entitlements; checked only when enabling a licensed module and when choosing which releases to install. Only public keys ship; the issuer lives in `/tools` (export-ignored) and refuses keys inside the repository.
+**Consequence:** expiry or removal never disables a running feature. This is a licence check, not DRM.
+
+### ADR-017 — Updates: signed feed, verified packages, no automatic database rollback
+**Decision:** the release feed is signed with the licence key ring and carries each package's SHA-256; packages are staged and path-checked before a backup, maintenance mode, copy, migrate and health check. Failures before files change are no-ops; copy failures restore files; post-migration failures stay in maintenance for a person to decide.
+**Rejected:** automatic database rollback (migrations may transform data; reversing them is not reliably safe).
+**Consequence:** minor and major releases always need an admin; patch/security can be auto-applied when the admin opts in.

@@ -2,8 +2,10 @@
 
 namespace App\Platform\Health;
 
+use App\Platform\Licensing\LicenceManager;
 use App\Platform\Modules\ModuleManager;
 use App\Platform\Modules\ModuleState;
+use App\Platform\Themes\ThemeManager;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +32,7 @@ class HealthChecker
         $checks = [];
         foreach ([
             'php', 'extensions', 'environment', 'appKey', 'database', 'migrations', 'cache',
-            'storage', 'storageLink', 'queue', 'scheduler', 'mail', 'modules', 'disk',
+            'storage', 'storageLink', 'queue', 'scheduler', 'mail', 'modules', 'theme', 'licence', 'disk',
         ] as $method) {
             try {
                 $result = $this->{$method}();
@@ -212,6 +214,29 @@ class HealthChecker
         return $failed
             ? HealthCheck::error('modules', 'Modules', 'Failed: '.implode(', ', $failed), 'See Admin → Modules for the error.')
             : HealthCheck::ok('modules', 'Modules', 'No failed modules');
+    }
+
+    private function theme(): HealthCheck
+    {
+        $themes = $this->app->make(ThemeManager::class);
+        $themes->fallback(); // throws when the default theme itself is broken
+
+        return $themes->isFallingBack()
+            ? HealthCheck::warning('theme', 'Community theme', 'Theme ['.$themes->activeId().'] cannot be used; the default theme is shown', 'Fix or replace it in Admin → Appearance → Themes.')
+            : HealthCheck::ok('theme', 'Community theme', $themes->resolve()->name);
+    }
+
+    private function licence(): HealthCheck
+    {
+        $status = $this->app->make(LicenceManager::class)->status();
+
+        return match (true) {
+            $status['state'] === 'invalid' => HealthCheck::warning('licence', 'Licence', 'Not valid: '.$status['error'], 'Replace it in Admin → System → License.'),
+            $status['state'] === 'none' => HealthCheck::ok('licence', 'Licence', 'None (free core)'),
+            ! $status['domain_ok'] => HealthCheck::warning('licence', 'Licence', 'Valid, but not issued for '.$status['host']),
+            ! $status['updates'] => HealthCheck::warning('licence', 'Licence', 'Valid; updates ended '.$status['licence']->updatesUntil->toDateString(), 'Everything keeps working. Renew to receive new releases.'),
+            default => HealthCheck::ok('licence', 'Licence', 'Valid; updates until '.$status['licence']->updatesUntil->toDateString()),
+        };
     }
 
     private function disk(): HealthCheck

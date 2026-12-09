@@ -9,15 +9,16 @@ use App\Http\Middleware\EnsureAdminAccess;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\EnsureModuleEnabled;
 use App\Http\Middleware\GlobalBanCheck;
-use App\Http\Middleware\HandleSPARequests;
 use App\Http\Middleware\OptimizeResponse;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectBannedUsers;
 use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Middleware\RedirectToInstaller;
 use App\Http\Middleware\RequireGroupPermission;
 use App\Http\Middleware\TrimStrings;
 use App\Http\Middleware\TrustProxies;
 use App\Http\Middleware\UpdateLastSeen;
+use App\Http\Middleware\UseFileSessionsWhileInstalling;
 use App\Http\Middleware\ValidateSignature;
 use App\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Auth\Middleware\AuthenticateWithBasicAuth;
@@ -53,6 +54,7 @@ class Kernel extends HttpKernel
         TrustProxies::class,
         HandleCors::class,
         PreventRequestsDuringMaintenance::class,
+        RedirectToInstaller::class,
         ValidatePostSize::class,
         TrimStrings::class,
         ConvertEmptyStringsToNull::class,
@@ -73,8 +75,18 @@ class Kernel extends HttpKernel
             VerifyCsrfToken::class,
             SubstituteBindings::class,
             UpdateLastSeen::class,
-            HandleSPARequests::class,
             // \App\Http\Middleware\AdvancedLoggingMiddleware::class, // TEMPORARILY DISABLED - CAUSING PERFORMANCE ISSUES
+        ],
+
+        // The web installer runs before the database (and its sessions table) exists.
+        'installer' => [
+            UseFileSessionsWhileInstalling::class,
+            EncryptCookies::class,
+            AddQueuedCookiesToResponse::class,
+            StartSession::class,
+            ShareErrorsFromSession::class,
+            VerifyCsrfToken::class,
+            SubstituteBindings::class,
         ],
 
         'api' => [

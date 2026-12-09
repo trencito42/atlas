@@ -17,14 +17,14 @@
             <div class="flex items-center">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ url('/') }}" class="flex items-center space-x-3 hover:opacity-80 transition-opacity">
-                        <x-application-logo class="h-10 w-16" />
-                        <span class="text-2xl font-extrabold text-white">{{ config('product.community.name') }}</span>
+                    <a href="{{ url('/') }}" class="flex min-w-0 items-center gap-3 transition-opacity hover:opacity-80">
+                        <x-application-logo class="h-9 w-9 shrink-0" />
+                        <span class="truncate text-lg font-extrabold text-white sm:text-2xl">{{ config('product.community.name') }}</span>
                     </a>
                 </div>
 
                 <!-- Navigation Links (Desktop Only) -->
-                <div class="hidden space-x-2 sm:-my-px sm:ms-6 sm:flex items-start">
+                <div class="hidden space-x-2 xl:-my-px xl:ms-6 xl:flex items-start">
                     <!-- Community Dropdown -->
                     <div class="relative" x-data="{ open: false }" @keydown.escape.window="open=false" @click.outside="open=false">
                         <button @click="open = !open" type="button"
@@ -66,7 +66,7 @@
                     <!-- Premium Plans Link -->
                     <x-nav-link :href="route('subscriptions.plans')" :active="request()->routeIs('subscriptions.*')"
                         class="inline-flex items-center px-2 pt-1 text-sm font-bold text-amber-500 hover:text-amber-400 transition-colors uppercase">
-                        <span style="color: #f59e0b;background: url(https://i.imgur.com/sSjLA5B.gif);" class="material-icons mr-1 text-base">diamond</span>
+                        <span class="material-icons mr-1 text-base" aria-hidden="true">diamond</span>
                         {{ __('Premium') }}
                     </x-nav-link>
 
@@ -81,164 +81,19 @@
                         @endif
                     @endauth
                 
-                <!-- Admin Dropdown (Desktop Only) -->
-               @auth
-                    @role('Admin')
-                        <div class="hidden sm:flex relative items-start" x-data="{ adminOpen: false, usersOpen: false, contentOpen: false, systemOpen: false, chatOpen: false, subscriptionsOpen: false }" @keydown.escape.window="adminOpen=false; usersOpen=false; contentOpen=false; systemOpen=false; chatOpen=false; subscriptionsOpen=false" @click.outside="adminOpen=false; usersOpen=false; contentOpen=false; systemOpen=false; chatOpen=false; subscriptionsOpen=false">
-                            <button @click="adminOpen = !adminOpen" type="button"
-                                    class="inline-flex items-center px-2 pt-1 text-sm font-bold text-zinc-400 hover:text-white transition-colors uppercase">
-                                <span class="material-icons mr-1 text-base">security</span>
-                                {{ __('Admin') }}
-                                <span class="material-icons ml-1 text-base">expand_more</span>
-                            </button>
-                            <div x-show="adminOpen" x-transition.origin.top.left
-                                 class="absolute left-0 mt-3 w-72 bg-zinc-900 border border-zinc-800 rounded-xl overflow-visible z-50">
-                                <div class="py-2">
-                                    <a href="{{ route('admin.dashboard') }}" class="block px-4 py-3 text-sm text-zinc-200 hover:bg-zinc-800/60 transition-colors uppercase">
-                                        <span class="material-icons mr-3 text-orange-400">dashboard</span>Dashboard
-                                    </a>
-
-                                    <!-- Users Submenu -->
-                                    <div class="relative" @mouseenter="usersOpen=true; contentOpen=false" @mouseleave="usersOpen=false">
-                                        <button @click.stop="usersOpen = !usersOpen" type="button" class="w-full text-left block px-4 py-3 text-sm text-zinc-200 hover:bg-zinc-800/60 transition-colors uppercase">
-                                            <span class="material-icons mr-3 text-orange-400">group</span>Users
-                                            <span class="material-icons float-right mt-0.5 transition-transform duration-200" :class="{ 'rotate-90': usersOpen }">chevron_right</span>
-                                        </button>
-                                        <div x-show="usersOpen" x-transition class="absolute left-full top-0 w-56 bg-zinc-800 border border-zinc-700 rounded-lg shadow-xl ml-1 z-50">
-                                            <div class="py-1">
-                                                <a href="{{ route('admin.users.index') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons mr-2">people</span>Manage Users
-                                                </a>
-                                                <a href="{{ route('admin.groups.index') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons mr-2">badge</span>User Groups
-                                                </a>
-                                                <a href="{{ route('admin.levels.index') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons mr-2">trending_up</span>User Levels
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Content Submenu -->
-                                    <div class="relative" @mouseenter="contentOpen=true; usersOpen=false" @mouseleave="contentOpen=false">
-                                        <button @click.stop="contentOpen = !contentOpen" type="button" class="w-full text-left block px-4 py-3 text-sm text-zinc-200 hover:bg-zinc-800/60 transition-colors  uppercase">
-                                            <span class="material-icons mr-3 text-orange-400">article</span>Content
-                                            <span class="material-icons float-right mt-0.5 transition-transform duration-200" :class="{ 'rotate-90': contentOpen }">chevron_right</span>
-                                        </button>
-                                        <div x-show="contentOpen" x-transition class="absolute left-full top-0 w-56 bg-zinc-800 border border-zinc-700 rounded-lg shadow-xl ml-1 z-50">
-                                            <div class="py-1">
-                                                <a href="{{ route('admin.forums.index') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons mr-2">account_tree</span>Forums
-                                                </a>
-                                                <a href="{{ route('admin.topics') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons mr-2">format_list_bulleted</span>Topics
-                                                </a>
-                                                <a href="{{ route('admin.posts') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons mr-2">reply</span>Posts
-                                                </a>
-                                                <a href="{{ route('admin.sidebar.index') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons mr-2">view_column</span>Sidebar Manager
-                                                </a>
-                                                <a href="{{ route('admin.cosmetics.index') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons mr-2">palette</span>Customizations
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <a href="{{ route('admin.servers.index') }}" class="block px-4 py-3 text-sm text-zinc-200 hover:bg-zinc-800/60 transition-colors uppercase">
-                                        <span class="material-icons mr-3 text-orange-400">dns</span>Servers
-                                    </a>
-                                    <a href="{{ route('admin.achievements.index') }}" class="block px-4 py-3 text-sm text-zinc-200 hover:bg-zinc-800/60 transition-colors uppercase">
-                                        <span class="material-icons mr-3 text-orange-400">emoji_events</span>Achievements
-                                    </a>
-
-                                    <!-- Chat Submenu -->
-                                    <div class="relative" @mouseenter="chatOpen=true; usersOpen=false; contentOpen=false; systemOpen=false" @mouseleave="chatOpen=false">
-                                        <button @click.stop="chatOpen = !chatOpen" type="button" class="w-full text-left block px-4 py-3 text-sm text-zinc-200 hover:bg-zinc-800/60 transition-colors uppercase">
-                                            <span class="material-icons mr-3 text-orange-400">chat_bubble</span>Chat
-                                            <span class="material-icons float-right mt-0.5 transition-transform duration-200" :class="{ 'rotate-90': chatOpen }">chevron_right</span>
-                                        </button>
-                                        <div x-show="chatOpen" x-transition class="absolute left-full top-0 w-56 bg-zinc-800 border border-zinc-700 rounded-lg shadow-xl ml-1 z-50">
-                                            <div class="py-1">
-                                                <a href="{{ route('admin.chat.rooms.index') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons mr-2">meeting_room</span>Chat Rooms
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- System Submenu -->
-                                    <div class="relative" @mouseenter="systemOpen=true; usersOpen=false; contentOpen=false" @mouseleave="systemOpen=false">
-                                        <button @click.stop="systemOpen = !systemOpen" type="button" class="w-full text-left block px-4 py-3 text-sm text-zinc-200 hover:bg-zinc-800/60 transition-colors   uppercase">
-                                            <span class="material-icons mr-3 text-orange-400">admin_panel_settings</span>System
-                                            <span class="material-icons float-right mt-0.5 transition-transform duration-200" :class="{ 'rotate-90': systemOpen }">chevron_right</span>
-                                        </button>
-                                        <div x-show="systemOpen" x-transition class="absolute left-full top-0 w-56 bg-zinc-800 border border-zinc-700 rounded-lg shadow-xl ml-1 z-50">
-                                            <div class="py-1">
-                                                <a href="{{ route('admin.system.settings') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons w-4 mr-2">settings</span>Settings
-                                                </a>
-                                                <a href="{{ route('admin.url-shortener.index') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons w-4 mr-2">link</span>URL Shortener
-                                                </a>
-                                                <a href="{{ route('admin.system.logs') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons w-4 mr-2">history</span>Audit Logs
-                                                </a>
-                                                <a href="{{ route('admin.system.mail-logs') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons w-4 mr-2">mail_outline</span>Mail Logs
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    @if (Route::has('appeals.admin.index'))
-                                    <a href="{{ route('appeals.admin.index') }}" class="block px-4 py-3 text-sm text-zinc-200 hover:bg-zinc-800/60 transition-colors uppercase">
-                                        <span class="material-icons w-5 mr-3 text-orange-400">gavel</span>Appeals
-                                    </a>
-                                    @endif
-                                    <a href="{{ route('admin.modules.index') }}" class="block px-4 py-3 text-sm text-zinc-200 hover:bg-zinc-800/60 transition-colors uppercase">
-                                        <span class="material-icons w-5 mr-3 text-orange-400">extension</span>Modules
-                                    </a>
-                                    @foreach (app(\App\Platform\Extensions\ExtensionRegistry::class)->navItems('admin') as $item)
-                                    <a href="{{ route($item['route']) }}" class="block px-4 py-3 text-sm text-zinc-200 hover:bg-zinc-800/60 transition-colors uppercase">
-                                        <span class="material-icons w-5 mr-3 text-orange-400">{{ $item['icon'] ?? 'extension' }}</span>{{ $item['label'] }}
-                                    </a>
-                                    @endforeach
-                                    <a href="{{ route('admin.badges.index') }}" class="block px-4 py-3 text-sm text-zinc-200 hover:bg-zinc-800/60 transition-colors uppercase">
-                                        <span class="material-icons w-5 mr-3 text-orange-400">workspace_premium</span>Badges
-                                    </a>
-                                    
-                                    <!-- Subscriptions Submenu -->
-                                    <div class="relative" @mouseenter="subscriptionsOpen=true; usersOpen=false; contentOpen=false; systemOpen=false; chatOpen=false" @mouseleave="subscriptionsOpen=false">
-                                        <button @click.stop="subscriptionsOpen = !subscriptionsOpen" type="button" class="w-full text-left block px-4 py-3 text-sm text-zinc-200 hover:bg-zinc-800/60 transition-colors uppercase">
-                                            <span class="material-icons w-5 mr-3 text-orange-400">card_membership</span>Premium
-                                            <span class="material-icons float-right mt-0.5 transition-transform duration-200" :class="{ 'rotate-90': subscriptionsOpen }">chevron_right</span>
-                                        </button>
-                                        <div x-show="subscriptionsOpen" x-transition class="absolute left-full top-0 w-56 bg-zinc-800 border border-zinc-700 rounded-lg shadow-xl ml-1 z-50">
-                                            <div class="py-1">
-                                                <a href="{{ route('admin.subscriptions.index') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons w-4 mr-2">list</span>Plans
-                                                </a>
-                                                <a href="{{ route('admin.subscriptions.active') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons w-4 mr-2">group</span>Active Subscriptions
-                                                </a>
-                                                <a href="{{ route('admin.subscriptions.transactions') }}" class="block px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors uppercase">
-                                                    <span class="material-icons w-4 mr-2">receipt</span>Transactions
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @endrole
-                @endauth </div>
-
+                    {{-- Administration lives in the Admin CP; the public nav only links to it. --}}
+                    @auth
+                        @if (auth()->user()->hasRole('Admin') || auth()->user()->hasGroupPermission('access_admin_panel'))
+                            <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center px-2 pt-1 text-sm font-bold uppercase text-zinc-400 transition-colors hover:text-white">
+                                <span class="material-icons mr-1 text-base" aria-hidden="true">admin_panel_settings</span>{{ __('Admin CP') }}
+                            </a>
+                        @endif
+                    @endauth
+                </div>
             </div>
 
             <!-- Auth Controls (Desktop Only) -->
-            <div class="hidden sm:flex sm:items-center sm:ms-8 space-x-6">
+            <div class="hidden xl:flex xl:items-center xl:ms-8 space-x-6">
                 @auth
                     <!-- Notifications Bell + Dropdown -->
                     <div class="relative" x-data="{ open: false }" @keydown.escape.window="open=false" @click.outside="open=false">
@@ -400,7 +255,7 @@
             </div>
 
             <!-- Mobile Hamburger Menu Button -->
-            <div class="-me-2 flex items-center sm:hidden">
+            <div class="-me-2 flex items-center xl:hidden">
                 <button @click="open = ! open" class="inline-flex items-center justify-center p-3 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 focus:outline-none transition-colors">
                     <svg class="h-7 w-7" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -423,7 +278,7 @@
         x-transition:leave="transition ease-in duration-200"
         x-transition:leave-start="opacity-100 transform translate-y-0"
         x-transition:leave-end="opacity-0 transform -translate-y-10"
-        class="fixed top-20 left-0 right-0 bottom-0 bg-zinc-900/95 border-t border-zinc-700 backdrop-blur-sm overflow-y-auto overscroll-contain z-50 sm:hidden"
+        class="fixed top-20 left-0 right-0 bottom-0 bg-zinc-900/95 border-t border-zinc-700 backdrop-blur-sm overflow-y-auto overscroll-contain z-50 xl:hidden"
         style="height: calc(100vh - 5rem);"
     >
         <div class="px-4 py-6 space-y-1 pb-32 backdrop-blur-sm  ">
@@ -476,142 +331,14 @@
                     </x-responsive-nav-link>
                 </div>
 
-                @role('Admin')
-                    <!-- Admin Navigation -->
-                    <div class="space-y-1 mb-6">
-                        <div class="text-xs font-semibold text-zinc-400 uppercase tracking-wider px-3 py-2">Administration</div>
-                        <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')" class="flex items-center px-3 py-3 rounded-xl">
-                            <span class="material-icons mr-3 text-lg w-5 text-orange-400">dashboard</span>{{ __('Dashboard') }}
-                        </x-responsive-nav-link>
-
-                        <!-- Users Section (Mobile) -->
-                        <div x-data="{ mobileUsersOpen: false }">
-                            <button @click="mobileUsersOpen = !mobileUsersOpen" type="button" class="w-full flex items-center px-3 py-3 text-left rounded-xl text-white hover:bg-zinc-800/60 transition-colors">
-                                <span class="material-icons mr-3 text-lg w-5 text-orange-400">group</span>
-                                <span>Users</span>
-                                <span class="material-icons ml-auto transition-transform duration-200" :class="{ 'rotate-90': mobileUsersOpen }">chevron_right</span>
-                            </button>
-                            <div x-show="mobileUsersOpen" x-transition class="ml-8 border-l border-zinc-700 pl-3 py-2">
-                                <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">people</span>{{ __('Manage Users') }}
-                                </x-responsive-nav-link>
-                                <x-responsive-nav-link :href="route('admin.groups.index')" :active="request()->routeIs('admin.groups.*')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">badge</span>{{ __('User Groups') }}
-                                </x-responsive-nav-link>
-                                <x-responsive-nav-link :href="route('admin.levels.index')" :active="request()->routeIs('admin.levels.*')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">trending_up</span>{{ __('User Levels') }}
-                                </x-responsive-nav-link>
-                            </div>
-                        </div>
-
-                        <!-- Content Section (Mobile) -->
-                        <div x-data="{ mobileContentOpen: false }">
-                            <button @click="mobileContentOpen = !mobileContentOpen" type="button" class="w-full flex items-center px-3 py-3 text-left rounded-xl text-white hover:bg-zinc-800/60 transition-colors">
-                                <span class="material-icons mr-3 text-lg w-5 text-orange-400">article</span>
-                                <span>Content</span>
-                                <span class="material-icons ml-auto transition-transform duration-200" :class="{ 'rotate-90': mobileContentOpen }">chevron_right</span>
-                            </button>
-                            <div x-show="mobileContentOpen" x-transition class="ml-8 border-l border-zinc-700 pl-3 py-2">
-                                <x-responsive-nav-link :href="route('admin.forums.index')" :active="request()->routeIs('admin.forums.*')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">account_tree</span>{{ __('Forums') }}
-                                </x-responsive-nav-link>
-                                <x-responsive-nav-link :href="route('admin.topics')" :active="request()->routeIs('admin.topics')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">format_list_bulleted</span>{{ __('Topics') }}
-                                </x-responsive-nav-link>
-                                <x-responsive-nav-link :href="route('admin.posts')" :active="request()->routeIs('admin.posts')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">reply</span>{{ __('Posts') }}
-                                </x-responsive-nav-link>
-                                <x-responsive-nav-link :href="route('admin.sidebar.index')" :active="request()->routeIs('admin.sidebar.*')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">view_column</span>{{ __('Sidebar Manager') }}
-                                </x-responsive-nav-link>
-                                <x-responsive-nav-link :href="route('admin.cosmetics.index')" :active="request()->routeIs('admin.cosmetics.*')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">palette</span>{{ __('Customizations') }}
-                                </x-responsive-nav-link>
-                            </div>
-                        </div>
-
-                        <!-- Servers -->
-                        <x-responsive-nav-link :href="route('admin.servers.index')" :active="request()->routeIs('admin.servers.*')" class="flex items-center px-3 py-3 rounded-xl">
-                            <span class="material-icons mr-3 text-lg w-5 text-orange-400">dns</span>{{ __('Servers') }}
-                        </x-responsive-nav-link>
-
-                        <!-- Achievements -->
-                        <x-responsive-nav-link :href="route('admin.achievements.index')" :active="request()->routeIs('admin.achievements.*')" class="flex items-center px-3 py-3 rounded-xl">
-                            <span class="material-icons mr-3 text-lg w-5 text-orange-400">emoji_events</span>{{ __('Achievements') }}
-                        </x-responsive-nav-link>
-
-                        <!-- Chat (Mobile) -->
-                        <div x-data="{ mobileChatOpen: false }">
-                            <button @click="mobileChatOpen = !mobileChatOpen" type="button" class="w-full flex items-center px-3 py-3 text-left rounded-xl text-white hover:bg-zinc-800/60 transition-colors">
-                                <span class="material-icons mr-3 text-lg w-5 text-orange-400">chat_bubble</span>
-                                <span>Chat</span>
-                                <span class="material-icons ml-auto transition-transform duration-200" :class="{ 'rotate-90': mobileChatOpen }">chevron_right</span>
-                            </button>
-                            <div x-show="mobileChatOpen" x-transition class="ml-8 border-l border-zinc-700 pl-3 py-2">
-                                <x-responsive-nav-link :href="route('admin.chat.rooms.index')" :active="request()->routeIs('admin.chat.rooms.*')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">meeting_room</span>{{ __('Chat Rooms') }}
-                                </x-responsive-nav-link>
-                            </div>
-                        </div>
-
-                        <!-- Badges -->
-                        <x-responsive-nav-link :href="route('admin.badges.index')" :active="request()->routeIs('admin.badges.*')" class="flex items-center px-3 py-3 rounded-xl">
-                            <span class="material-icons mr-3 text-lg w-5 text-orange-400">workspace_premium</span>{{ __('Badges') }}
-                        </x-responsive-nav-link>
-                        
-                        <!-- Premium/Subscriptions Section (Mobile) -->
-                        <div x-data="{ mobileSubscriptionsOpen: false }">
-                            <button @click="mobileSubscriptionsOpen = !mobileSubscriptionsOpen" type="button" class="w-full flex items-center px-3 py-3 text-left rounded-xl text-white hover:bg-zinc-800/60 transition-colors">
-                                <span class="material-icons mr-3 text-lg w-5 text-orange-400">card_membership</span>
-                                <span>Premium</span>
-                                <span class="material-icons ml-auto transition-transform duration-200" :class="{ 'rotate-90': mobileSubscriptionsOpen }">chevron_right</span>
-                            </button>
-                            <div x-show="mobileSubscriptionsOpen" x-transition class="ml-8 border-l border-zinc-700 pl-3 py-2">
-                                <x-responsive-nav-link :href="route('admin.subscriptions.index')" :active="request()->routeIs('admin.subscriptions.index')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">list</span>{{ __('Plans') }}
-                                </x-responsive-nav-link>
-                                <x-responsive-nav-link :href="route('admin.subscriptions.active')" :active="request()->routeIs('admin.subscriptions.active')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">group</span>{{ __('Active Subscriptions') }}
-                                </x-responsive-nav-link>
-                                <x-responsive-nav-link :href="route('admin.subscriptions.transactions')" :active="request()->routeIs('admin.subscriptions.transactions')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">receipt</span>{{ __('Transactions') }}
-                                </x-responsive-nav-link>
-                            </div>
-                        </div>
-
-                        <!-- System Section (Mobile) -->
-                        <div x-data="{ mobileSystemOpen: false }">
-                            <button @click="mobileSystemOpen = !mobileSystemOpen" type="button" class="w-full flex items-center px-3 py-3 text-left rounded-xl text-white hover:bg-zinc-800/60 transition-colors">
-                                <span class="material-icons mr-3 text-lg w-5 text-orange-400">admin_panel_settings</span>
-                                <span>System</span>
-                                <span class="material-icons ml-auto transition-transform duration-200" :class="{ 'rotate-90': mobileSystemOpen }">chevron_right</span>
-                            </button>
-                            <div x-show="mobileSystemOpen" x-transition class="ml-8 border-l border-zinc-700 pl-3 py-2">
-                                <x-responsive-nav-link :href="route('admin.system.settings')" :active="request()->routeIs('admin.system.settings')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">settings</span>{{ __('Settings') }}
-                                </x-responsive-nav-link>
-                                <x-responsive-nav-link :href="route('admin.url-shortener.index')" :active="request()->routeIs('admin.url-shortener.*')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">link</span>{{ __('URL Shortener') }}
-                                </x-responsive-nav-link>
-                                <x-responsive-nav-link :href="route('admin.system.logs')" :active="request()->routeIs('admin.system.logs')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">history</span>{{ __('Audit Logs') }}
-                                </x-responsive-nav-link>
-                                <x-responsive-nav-link :href="route('admin.system.mail-logs')" :active="request()->routeIs('admin.system.mail-logs')" class="flex items-center px-3 py-2 rounded-xl">
-                                    <span class="material-icons mr-2 text-sm w-4 text-orange-400">mail_outline</span>{{ __('Mail Logs') }}
-                                </x-responsive-nav-link>
-                            </div>
-                        </div>
-
-                        @if (Route::has('appeals.admin.index'))
-                        <x-responsive-nav-link :href="route('appeals.admin.index')" :active="request()->routeIs('appeals.admin.*')" class="flex items-center px-3 py-3 rounded-xl">
-                            <span class="material-icons mr-3 text-lg w-5 text-orange-400">gavel</span>{{ __('Appeals') }}
-                        </x-responsive-nav-link>
-                        @endif
-                        <x-responsive-nav-link :href="route('admin.modules.index')" :active="request()->routeIs('admin.modules.*')" class="flex items-center px-3 py-3 rounded-xl">
-                            <span class="material-icons mr-3 text-lg w-5 text-orange-400">extension</span>{{ __('Modules') }}
+                @if (auth()->user()->hasRole('Admin') || auth()->user()->hasGroupPermission('access_admin_panel'))
+                    <div class="mb-6 space-y-1">
+                        <div class="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">Administration</div>
+                        <x-responsive-nav-link :href="route('admin.dashboard')" class="flex items-center rounded-xl px-3 py-3">
+                            <span class="material-icons mr-3 w-5 text-lg text-orange-400" aria-hidden="true">admin_panel_settings</span>{{ __('Open Admin CP') }}
                         </x-responsive-nav-link>
                     </div>
-                @endrole
+                @endif
             @endauth
         
             <!-- Auth Options -->
