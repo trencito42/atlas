@@ -8,6 +8,7 @@ use App\Notifications\SubscriptionCancelled;
 use App\Platform\Permissions\PermissionResolver;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -328,7 +329,8 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Post::class);
     }
 
-    public function level()
+    /** @return BelongsTo<Level, $this> */
+    public function level(): BelongsTo
     {
         return $this->belongsTo(Level::class);
     }

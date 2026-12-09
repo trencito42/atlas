@@ -6,7 +6,7 @@ Every "done" item names its evidence. Anything without evidence is listed as not
 
 * Windows 11 with PHP 8.4.28 (Herd), MySQL 8.0 in Docker (`echo-mysql`, port 3307, local only), Node and npm.
 * Databases: `echo_dev` (manual testing) and `echo_test` (PHPUnit). No production database was touched.
-* Git: local repo, branch `main`, push URL disabled. Nothing has been pushed.
+* Git: branch `main`, remote `github.com/trencito42/atlas`. `main` was pushed once at the owner's request (2026-12-09); later commits are local until the owner asks for a push.
 
 ## Done
 
@@ -35,9 +35,10 @@ Every "done" item names its evidence. Anything without evidence is listed as not
 | Updater | Signed release feed, SHA-256 verified packages, path checks, file and database backup, maintenance mode, migrations, health check, history log, file restore; automatic security/patch policy; majors need typed confirmation; no automatic database rollback | `UpdaterTest`; `docs/UPDATES.md`; browser check of the page |
 | Admin permissions | Per-area capabilities, deny by default (S27); immediate revocation (S28); permission matrix for all groups; "why can this member…" explanation with sources (group, personal, wildcard) | `AdminPermissionsTest`; `docs/PERMISSIONS.md`; browser check |
 | Admin lists | `TableQuery` (allow-listed search, filters, sort) and bulk-action bar; Members (verify, unverify, ban, unban) and Groups (legend) use it; empty states | `AdminTablesTest`; browser check |
+| Admin CP members | Members area moved out of `AdminController` into `Admin\MemberController`, `MemberRoleController`, `MemberModerationController`, `MemberXpController` with Form Requests and `App\Services\Members` services; same route names; self-demotion refused before any write; audit entries; literal search wildcards (S30, ADR-020) | `MemberAdminTest` (11 tests, also run against the old code first); `AdminTablesTest`, `AdminPermissionsTest`; browser check of list, editor and role changes |
 | Performance | `last_seen` written at most once a minute per member instead of on every request | `LastSeenTest` |
 
-Test suite: 106 tests (96 in the last full run, plus the 10 updater tests run separately), all passing; about 8 minutes on this machine. Pint and PHPStan (Larastan) clean.
+Test suite: 134 tests, 566 assertions, all passing in one full run on 2026-12-09 (about 8 minutes on this machine). Pint and PHPStan (Larastan) clean.
 
 ## Not done (do not claim these)
 
@@ -45,7 +46,7 @@ Test suite: 106 tests (96 in the last full run, plus the 10 updater tests run se
 * **Licence server and customer portal:** not built (separate projects). Licences are issued with `tools/licence-issuer`; no online activation or revocation.
 * **Updater:** never run against a real release package or a real update server; no vendor release feed exists yet.
 * **Theme Editor and legacy pages:** no visual token editor yet; many legacy public pages are only token-mapped (about 138 hard-coded hex colours remain in views), not redesigned. Legacy admin pages render in the new Admin CP shell but keep their old markup.
-* **Admin CP gaps:** `AdminController` is still a large controller (Admin-only); only the new endpoints use Form Requests and services. Other legacy lists do not use `TableQuery` yet. Staff with `access_admin_panel` cannot use the Admin dashboard (it is Admin-only, as before).
+* **Admin CP gaps:** members are split out (ADR-020), but forums, topics, posts, servers, settings and the dashboard are still in `AdminController` (about 26 KB, Admin-only) without Form Requests. Other legacy lists do not use `TableQuery` yet. Staff with `access_admin_panel` cannot use the Admin dashboard (it is Admin-only, as before).
 * **Payments:** PayPal IPN is hardened but still legacy IPN and untested against the PayPal sandbox. Do not enable live payments.
 * **Pterodactyl:** experimental code, not an integration.
 * **Content:** `public/images/elitegames-social-card.jpg` is referenced but not shipped; the game weapon images may be third-party art; privacy, rules and help pages contain the legacy community's text.

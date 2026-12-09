@@ -12,6 +12,10 @@ use App\Http\Controllers\Admin\LevelController;
 use App\Http\Controllers\Admin\LicenseController;
 use App\Http\Controllers\Admin\MailLogController;
 use App\Http\Controllers\Admin\MaintenanceController;
+use App\Http\Controllers\Admin\MemberController;
+use App\Http\Controllers\Admin\MemberModerationController;
+use App\Http\Controllers\Admin\MemberRoleController;
+use App\Http\Controllers\Admin\MemberXpController;
 use App\Http\Controllers\Admin\ModuleController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\ServerManagementController;
@@ -282,9 +286,9 @@ Route::middleware(['auth', 'admin.access'])->prefix('admin')->name('admin.')->gr
     Route::get('/', [AdminController::class, 'index'])->name('dashboard');
     Route::post('/clear-cache', [AdminController::class, 'clearCache'])->name('clear-cache');
     Route::post('/run-scheduler', [AdminController::class, 'runScheduler'])->name('run-scheduler');
-    Route::get('/users', [AdminController::class, 'users'])->name('users.index');
-    Route::get('/users/{user}/edit', [AdminController::class, 'editUser'])->name('users.edit');
-    Route::put('/users/{user}', [AdminController::class, 'updateUser'])->name('users.update');
+    Route::get('/users', [MemberController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}/edit', [MemberController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{user}', [MemberController::class, 'update'])->name('users.update');
     Route::get('/servers', [AdminController::class, 'servers'])->name('servers.index');
     Route::post('/servers/{server}/ping', [AdminController::class, 'pingServer'])->name('servers.ping');
 
@@ -385,20 +389,20 @@ Route::middleware(['auth', 'admin.access'])->prefix('admin')->name('admin.')->gr
     ]);
 
     // User management
-    Route::get('/users/search', [AdminController::class, 'searchUsers'])->name('users.search');
-    Route::post('/users/bulk', [AdminController::class, 'bulkUsers'])->name('users.bulk');
-    Route::post('/users/{user}/assign-role', [AdminController::class, 'assignRole'])->name('users.assign-role');
-    Route::post('/users/{user}/remove-role', [AdminController::class, 'removeRole'])->name('users.remove-role');
-    Route::post('/users/{user}/toggle-role', [AdminController::class, 'toggleRole'])->name('users.toggle-role');
-    Route::post('/users/{user}/toggle-verification', [AdminController::class, 'toggleVerification'])->name('users.toggle-verification');
-    Route::post('/users/{user}/member-title', [AdminController::class, 'updateMemberTitle'])->name('users.member-title');
-    Route::post('/users/{user}/permissions', [AdminController::class, 'updateUserPermissions'])->name('users.permissions');
-    Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
-    Route::post('/users/{user}/toggle-status', [AdminController::class, 'toggleUserStatus'])->name('users.toggle-status');
-    Route::post('/users/{user}/ban', [AdminController::class, 'banUser'])->name('users.ban');
-    Route::post('/users/{user}/unban', [AdminController::class, 'unbanUser'])->name('users.unban');
-    Route::post('/users/{user}/xp-multiplier', [AdminController::class, 'setUserXpMultiplier'])->name('users.xp-multiplier.set');
-    Route::delete('/users/{user}/xp-multiplier', [AdminController::class, 'removeUserXpMultiplier'])->name('users.xp-multiplier.remove');
+    Route::get('/users/search', [MemberController::class, 'search'])->name('users.search');
+    Route::post('/users/bulk', [MemberModerationController::class, 'bulk'])->name('users.bulk');
+    Route::post('/users/{user}/assign-role', [MemberRoleController::class, 'assign'])->name('users.assign-role');
+    Route::post('/users/{user}/remove-role', [MemberRoleController::class, 'remove'])->name('users.remove-role');
+    Route::post('/users/{user}/toggle-role', [MemberRoleController::class, 'toggleAdmin'])->name('users.toggle-role');
+    Route::post('/users/{user}/toggle-verification', [MemberModerationController::class, 'toggleVerification'])->name('users.toggle-verification');
+    Route::post('/users/{user}/member-title', [MemberController::class, 'updateTitle'])->name('users.member-title');
+    Route::post('/users/{user}/permissions', [MemberController::class, 'updatePermissions'])->name('users.permissions');
+    Route::delete('/users/{user}', [MemberController::class, 'destroy'])->name('users.destroy');
+    Route::post('/users/{user}/toggle-status', [MemberController::class, 'toggleStatus'])->name('users.toggle-status');
+    Route::post('/users/{user}/ban', [MemberModerationController::class, 'ban'])->name('users.ban');
+    Route::post('/users/{user}/unban', [MemberModerationController::class, 'unban'])->name('users.unban');
+    Route::post('/users/{user}/xp-multiplier', [MemberXpController::class, 'set'])->name('users.xp-multiplier.set');
+    Route::delete('/users/{user}/xp-multiplier', [MemberXpController::class, 'remove'])->name('users.xp-multiplier.remove');
 
     // API endpoints for admin actions
     Route::post('/cache/clear', [AdminController::class, 'clearCache'])->name('cache.clear');

@@ -13,9 +13,9 @@ use App\Models\User;
  * admin page is never opened to staff by accident.
  *
  * Deliberately Admin-only: system health, branding and themes, licence, updates,
- * modules, cache and scheduler tools, and everything in AdminController (members,
- * roles, forums, settings), because these can change the whole site or grant
- * oneself more access.
+ * modules, cache and scheduler tools, members and roles (Admin\Member*Controller) and
+ * everything left in AdminController (forums, settings), because these can change
+ * the whole site or grant oneself more access.
  */
 final class AdminCapabilities
 {
@@ -23,8 +23,8 @@ final class AdminCapabilities
      * route name pattern (fnmatch) => group permission staff need.
      *
      * Only areas whose controllers do not already require the Admin role are listed.
-     * AdminController, attachments, achievements, levels and modules are Admin-only
-     * at controller level.
+     * AdminController, the Member*Controllers, attachments, achievements, levels and
+     * modules are Admin-only at controller level.
      */
     public const MAP = [
         'admin.groups.*' => 'manage_groups',

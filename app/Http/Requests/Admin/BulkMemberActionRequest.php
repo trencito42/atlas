@@ -5,7 +5,7 @@ namespace App\Http\Requests\Admin;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/** The route (AdminController, role:Admin) authorises; this validates. */
+/** The route (Admin\MemberModerationController, role:Admin) authorises; this validates. */
 class BulkMemberActionRequest extends FormRequest
 {
     public const ACTIONS = [
