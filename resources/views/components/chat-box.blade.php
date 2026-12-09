@@ -288,16 +288,12 @@
   
   function processMessageContent(text) {
     if (!text) return '';
-    
-    // First, handle @username mentions
-    text = text.replace(/(@\w+)/g, '<span class="text-orange-400 font-medium">$1<\/span>');
-    
-    // Replace URLs with rich content
-    text = text.replace(/(https?:\/\/[^\s]+)/g, function(url) {
-      return createRichLink(url);
-    });
-    
-    return text;
+    // Message text is untrusted: escape everything, then add mentions and links.
+    const parts = String(text).split(/(https?:\/\/[^\s<>"']+)/g);
+    return parts.map((part, i) => {
+      if (i % 2 === 1) return createRichLink(part);
+      return escapeHtml(part).replace(/(@\w+)/g, '<span class="text-orange-400 font-medium"></span>');
+    }).join('');
   }
   
   function createRichLink(url) {
@@ -351,8 +347,8 @@
   function createImageEmbed(url) {
     return `
       <div class="mt-2">
-        <a href="${url}" target="_blank" class="text-blue-400 hover:text-blue-300 underline text-xs block mb-1">${url.length > 50 ? url.substring(0, 47) + '...' : url}</a>
-        <img src="${url}" alt="Image" class="max-w-full max-h-48 rounded-lg border border-zinc-600 cursor-pointer hover:opacity-80 transition-opacity" onclick="window.open('${url}', '_blank')" loading="lazy" onerror="this.style.display='none'; this.parentNode.innerHTML='<span class=\\'text-red-400 text-xs\\'>Failed to load image</span>'">
+        <a href="${escapeHtml(url)}" target="_blank" class="text-blue-400 hover:text-blue-300 underline text-xs block mb-1">${escapeHtml(truncateUrl(url))}</a>
+        <img src="${escapeHtml(url)}" alt="" class="max-w-full max-h-48 rounded-lg border border-zinc-600 cursor-pointer hover:opacity-80 transition-opacity" loading="lazy">
       </div>
     `;
   }
@@ -363,11 +359,11 @@
     
     return `
       <div class="mt-2">
-        <a href="${url}" target="_blank" class="text-blue-400 hover:text-blue-300 underline text-xs block mb-1">${url.length > 50 ? url.substring(0, 47) + '...' : url}</a>
+        <a href="${escapeHtml(url)}" target="_blank" class="text-blue-400 hover:text-blue-300 underline text-xs block mb-1">${escapeHtml(truncateUrl(url))}</a>
         <div class="relative bg-zinc-800 rounded-lg border border-zinc-600 overflow-hidden">
-          <img src="https://img.youtube.com/vi/${videoId}/mqdefault.jpg" alt="YouTube Video" class="w-full h-32 object-cover cursor-pointer hover:opacity-80 transition-opacity" onclick="window.open('${url}', '_blank')">
+          <img src="https://img.youtube.com/vi/${videoId}/mqdefault.jpg" alt="YouTube Video" class="w-full h-32 object-cover cursor-pointer hover:opacity-80 transition-opacity">
           <div class="absolute inset-0 flex items-center justify-center">
-            <div class="bg-red-600 rounded-full w-12 h-12 flex items-center justify-center cursor-pointer hover:bg-red-700 transition-colors" onclick="window.open('${url}', '_blank')">
+            <div class="bg-red-600 rounded-full w-12 h-12 flex items-center justify-center cursor-pointer hover:bg-red-700 transition-colors">
               <i class="material-icons text-white">play_arrow</i>
             </div>
           </div>
@@ -379,7 +375,7 @@
   function createTwitterEmbed(url) {
     return `
       <div class="mt-2">
-        <a href="${url}" target="_blank" class="text-blue-400 hover:text-blue-300 underline text-xs block mb-1">${url.length > 50 ? url.substring(0, 47) + '...' : url}</a>
+        <a href="${escapeHtml(url)}" target="_blank" class="text-blue-400 hover:text-blue-300 underline text-xs block mb-1">${escapeHtml(truncateUrl(url))}</a>
         <div class="bg-zinc-800 rounded-lg border border-zinc-600 p-3 max-w-sm">
           <div class="flex items-center mb-2">
             <i class="fab fa-twitter text-blue-400 mr-2"></i>
@@ -397,7 +393,7 @@
       const cached = linkPreviewCache.get(url);
       // If it's a failed request, return simple link
       if (cached.type === 'failed') {
-        return `<a href="${url}" class="text-orange-400 hover:text-orange-300 underline font-medium" title="${url}">${truncateUrl(url)}</a>`;
+        return `<a href="${escapeHtml(url)}" class="text-orange-400 hover:text-orange-300 underline font-medium" title="${escapeHtml(url)}">${escapeHtml(truncateUrl(url))}</a>`;
       }
       return renderForumPreviewFromMeta(url, cached);
     }
@@ -426,7 +422,7 @@
 
   function renderForumPreviewFromMeta(url, meta) {
     if (!meta || meta.error) {
-      return `<a href="${url}" class="text-orange-400 hover:text-orange-300 underline font-medium" title="${url}">${truncateUrl(url)}</a>`;
+      return `<a href="${escapeHtml(url)}" class="text-orange-400 hover:text-orange-300 underline font-medium" title="${escapeHtml(url)}">${escapeHtml(truncateUrl(url))}</a>`;
     }
 
     const title = escapeHtml(meta.title || 'Unknown');
@@ -451,7 +447,7 @@
               <i class="material-icons text-white !text-sm">computer</i>
             </div>
             <div class="flex-1 min-w-0">
-              <a href="${url}" class="text-blue-400 hover:text-blue-300 underline font-medium line-clamp-1" title="${title}">${title}</a>
+              <a href="${escapeHtml(url)}" class="text-blue-400 hover:text-blue-300 underline font-medium line-clamp-1" title="${title}">${title}</a>
               <div class="flex items-center gap-2 text-xs text-blue-300/70 mt-0.5">
                 ${statusIcon}
                 <span class="flex items-center gap-1">
@@ -477,10 +473,10 @@
         <div class="bg-purple-900/20 border border-purple-600/30 rounded-lg p-2">
           <div class="flex items-start gap-2">
             <div class="flex-shrink-0 w-6 h-6 rounded bg-zinc-700 overflow-hidden">
-              <img src="${avatar}" alt="${userName}" class="w-6 h-6 object-cover"/>
+              <img src="${escapeHtml(avatar)}" alt="${userName}" class="w-6 h-6 object-cover"/>
             </div>
             <div class="flex-1 min-w-0">
-              <a href="${url}" class="text-purple-400 hover:text-purple-300 underline font-medium line-clamp-1 flex items-center gap-1" title="${title}">
+              <a href="${escapeHtml(url)}" class="text-purple-400 hover:text-purple-300 underline font-medium line-clamp-1 flex items-center gap-1" title="${title}">
                 <i class="material-icons !text-sm">person</i>
                 ${title}
               </a>
@@ -502,7 +498,7 @@
               <i class="material-icons text-white !text-sm">folder</i>
             </div>
             <div class="flex-1 min-w-0">
-              <a href="${url}" class="text-orange-400 hover:text-orange-300 underline font-medium line-clamp-1" title="${title}">${title}</a>
+              <a href="${escapeHtml(url)}" class="text-orange-400 hover:text-orange-300 underline font-medium line-clamp-1" title="${title}">${title}</a>
               ${topicsCount ? `<div class="text-xs text-orange-300/70 mt-0.5">${topicsCount}</div>` : ''}
               ${excerpt ? `<div class="text-xs text-orange-300/70 mt-1 line-clamp-1">${excerpt}</div>` : ''}
             </div>
@@ -523,7 +519,7 @@
               <i class="material-icons text-white !text-sm">${iconName}</i>
             </div>
             <div class="flex-1 min-w-0">
-              <a href="${url}" class="text-${bgColor}-400 hover:text-${bgColor}-300 underline font-medium line-clamp-1" title="${title}">${title}</a>
+              <a href="${escapeHtml(url)}" class="text-${bgColor}-400 hover:text-${bgColor}-300 underline font-medium line-clamp-1" title="${title}">${title}</a>
               ${excerpt ? `<div class="text-xs text-${bgColor}-300/70 mt-0.5 line-clamp-1">${excerpt}</div>` : ''}
             </div>
           </div>
@@ -541,10 +537,10 @@
       <div class="bg-orange-900/20 border border-orange-600/30 rounded-lg p-2">
         <div class="flex items-start gap-2">
           <div class="flex-shrink-0 w-6 h-6 rounded bg-zinc-700 overflow-hidden">
-            <img src="${avatar}" alt="${userName}" class="w-6 h-6 object-cover"/>
+            <img src="${escapeHtml(avatar)}" alt="${userName}" class="w-6 h-6 object-cover"/>
           </div>
           <div class="flex-1 min-w-0">
-            <a href="${url}" class="text-orange-400 hover:text-orange-300 underline font-medium line-clamp-1" title="${title}">${title}</a>
+            <a href="${escapeHtml(url)}" class="text-orange-400 hover:text-orange-300 underline font-medium line-clamp-1" title="${title}">${title}</a>
             ${isPost && excerpt ? `<div class="text-xs text-orange-300/70 mt-0.5 line-clamp-2">${excerpt}</div>` : ''}
             ${!isPost && excerpt ? `<div class="text-xs text-orange-300/70 mt-0.5 line-clamp-1">${excerpt}</div>` : ''}
           </div>
@@ -558,7 +554,7 @@
   }
 
   function escapeHtml(str) {
-    return str ? str.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) : '';
+    return str ? String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) : '';
   }
 
   async function fetchForumPreview(url, elementId) {
@@ -586,7 +582,7 @@
       
       const el = document.getElementById(elementId);
       if (el) {
-        el.outerHTML = `<a href="${url}" class="text-orange-400 hover:text-orange-300 underline font-medium" title="${url}">${truncateUrl(url)}</a>`;
+        el.outerHTML = `<a href="${escapeHtml(url)}" class="text-orange-400 hover:text-orange-300 underline font-medium" title="${escapeHtml(url)}">${escapeHtml(truncateUrl(url))}</a>`;
       }
     } finally {
       pendingLinkPreview.delete(url);
@@ -599,7 +595,7 @@
       displayUrl = url.substring(0, 47) + '...';
     }
     
-    return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-blue-300 underline break-all" title="${url}">${displayUrl}</a>`;
+    return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-blue-300 underline break-all" title="${escapeHtml(url)}">${escapeHtml(displayUrl)}</a>`;
   }
   
   // Keep the old function for backward compatibility

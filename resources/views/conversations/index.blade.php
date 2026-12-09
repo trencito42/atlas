@@ -106,7 +106,7 @@
                                     <p class="text-zinc-300 text-sm leading-relaxed break-all truncate">
                                         <span class="font-medium text-orange-400">{{ $latestMessage->user->name }}:</span>
                                         @if(View::exists('components.bbcode.render'))
-                                            {!! Str::limit(strip_tags(app(\App\Services\BbcodeService::class)->parse($latestMessage->content)), 120) !!}
+                                            {{ \App\Services\BbcodeService::excerpt($latestMessage->content, 120) }}
                                         @else
                                             {{ Str::limit(strip_tags($latestMessage->content), 120) }}
                                         @endif

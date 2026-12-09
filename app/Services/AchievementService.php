@@ -139,6 +139,10 @@ class AchievementService
      */
     private function checkSingleCriterion(User $user, string $type, string $operation, $value, int $requiredCount = 1): bool
     {
+        if ($type === 'group_member') {
+            return $user->groups()->where('groups.id', (int) $value)->exists();
+        }
+
         // Get the actual value from the user based on criterion type
         $actualValue = $this->getUserValueForCriterion($user, $type);
         
@@ -173,15 +177,14 @@ class AchievementService
             'likes_received' => $user->posts()->withCount('likes')->get()->sum('likes_count'),
             'likes_given' => $user->likes()->count(),
             'best_answers' => $user->posts()->where('is_best_answer', true)->count(),
-            'server_added' => $user->servers()->count(),
+            'server_added' => 0, // servers have no owner column; criterion not supported yet
             'profile_complete' => $this->isProfileComplete($user),
             'forum_visit_count' => $user->visit_count ?? 0,
             'chat_message_count' => $user->chatMessages()->count(),
             'achievement_count' => $user->achievements()->count(),
             'followers_count' => $user->followers()->count(),
             'following_count' => $user->following()->count(),
-            'group_member' => $user->groups()->where('groups.id', $value)->exists(),
-            'status_updates' => $user->statuses()->count(),
+            'status_updates' => $user->statusUpdates()->count(),
             default => 0,
         };
     }
@@ -232,7 +235,7 @@ class AchievementService
     private function checkStatusUpdates(User $user, array $criteria): bool
     {
         $required = $criteria['count'] ?? 0;
-        $userCount = $user->statuses()->count();
+        $userCount = $user->statusUpdates()->count();
         
         return $userCount >= $required;
     }

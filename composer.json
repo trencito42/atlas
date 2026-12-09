@@ -2,11 +2,14 @@
     "name": "laravel/laravel",
     "type": "project",
     "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "keywords": [
+        "laravel",
+        "framework"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.1",
-        "composer/semver": "3.4",
+        "composer/semver": "^3.4",
         "guzzlehttp/guzzle": "^7.2",
         "jbbcode/jbbcode": "^1.4",
         "jenssegers/agent": "^2.6",
@@ -17,11 +20,13 @@
         "socialiteproviders/steam": "^4.3",
         "spatie/laravel-permission": "^6.21",
         "spatie/laravel-sitemap": "^7.3",
-        "xpaw/php-minecraft-query": "*",
-        "xpaw/php-source-query-class": "*"
+        "symfony/html-sanitizer": "^8.2",
+        "xpaw/php-minecraft-query": "^5.0",
+        "xpaw/php-source-query-class": "^4.0"
     },
     "require-dev": {
         "fakerphp/faker": "^1.9.1",
+        "larastan/larastan": "2.9",
         "laravel/breeze": "^1.29",
         "laravel/pint": "^1.0",
         "laravel/sail": "^1.18",
@@ -59,6 +64,23 @@
         ],
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi"
+        ],
+        "lint": [
+            "pint --test"
+        ],
+        "format": [
+            "pint"
+        ],
+        "analyse": [
+            "@php -d memory_limit=2G vendor/bin/phpstan analyse --no-progress"
+        ],
+        "test": [
+            "@php vendor/bin/phpunit"
+        ],
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test"
         ]
     },
     "extra": {

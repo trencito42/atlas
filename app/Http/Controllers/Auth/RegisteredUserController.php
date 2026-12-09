@@ -32,9 +32,9 @@ class RegisteredUserController extends Controller
     public function store(Request $request, \App\Services\Security\TurnstileVerifier $turnstile): RedirectResponse
     {
         $request->validate([
-            'name' => ['required', 'string', 'max:255', 'unique:'.User::class],
+            'name' => \App\Support\Username::rules(),
             'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', 'min:8'],
+            'password' => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::min(8)],
             'cf-turnstile-response' => ['nullable', 'string', 'max:2048'],
         ]);
 

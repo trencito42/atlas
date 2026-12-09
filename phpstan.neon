@@ -1,0 +1,13 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    # Start at a level the legacy code can meet, enforced through the baseline.
+    # New and refactored code must not add errors; raise the level as areas are rebuilt.
+    level: 3
+    paths:
+        - app
+        - modules
+    tmpDir: storage/framework/cache/phpstan
+    reportUnmatchedIgnoredErrors: false

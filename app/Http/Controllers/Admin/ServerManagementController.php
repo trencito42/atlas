@@ -16,7 +16,7 @@ class ServerManagementController extends Controller
     public function console(Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasPermission('access_server_console')) {
+        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('access_server_console')) {
             abort(403, 'You do not have permission to access server console.');
         }
 
@@ -34,7 +34,7 @@ class ServerManagementController extends Controller
     public function executeCommand(Request $request, Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasPermission('access_server_console')) {
+        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('access_server_console')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -88,7 +88,7 @@ class ServerManagementController extends Controller
     public function getStatus(Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasPermission('view_server_logs')) {
+        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('view_server_logs')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -142,7 +142,7 @@ class ServerManagementController extends Controller
     public function restart(Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasPermission('manage_servers')) {
+        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('manage_servers')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -183,7 +183,7 @@ class ServerManagementController extends Controller
     public function changeMap(Request $request, Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasPermission('manage_servers')) {
+        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('manage_servers')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -229,7 +229,7 @@ class ServerManagementController extends Controller
     public function kickPlayer(Request $request, Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasPermission('manage_servers')) {
+        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('manage_servers')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -277,7 +277,7 @@ class ServerManagementController extends Controller
     public function sayToAll(Request $request, Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasPermission('access_server_console')) {
+        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('access_server_console')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -342,7 +342,7 @@ class ServerManagementController extends Controller
     public function getServerInfo(Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasPermission('access_server_console')) {
+        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('access_server_console')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -373,7 +373,7 @@ class ServerManagementController extends Controller
     public function restartRound(Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasPermission('manage_servers')) {
+        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('manage_servers')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -415,7 +415,7 @@ class ServerManagementController extends Controller
     public function pauseServer(Request $request, Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasPermission('manage_servers')) {
+        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('manage_servers')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -459,7 +459,7 @@ class ServerManagementController extends Controller
     public function getMaps(Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasPermission('access_server_console')) {
+        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('access_server_console')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 

@@ -213,6 +213,7 @@
 </div>
 
 <script>
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function deleteServer(serverId) {
     if (confirm('Are you sure you want to delete this server? This action cannot be undone.')) {
         const form = document.createElement('form');
@@ -254,7 +255,7 @@ async function pingServer(serverId) {
         const list = Array.isArray(q.players_list) && q.players_list.length ? '<ul class="mt-2 list-disc list-inside text-zinc-400">' + q.players_list.map(p=>`<li>${p}</li>`).join('') + '</ul>' : '<div class="mt-2 text-zinc-500">No players online</div>';
         const err = (!q.is_online && q.error) ? `<div class=\"mt-2 text-xs text-zinc-500\">Error: ${q.error}</div>` : '';
         bodyEl.innerHTML = `
-          <div><span class="text-zinc-400">Server:</span> <span class="text-white">${data.server.name} (${data.server.ip}:${data.server.port})</span></div>
+          <div><span class="text-zinc-400">Server:</span> <span class="text-white">${esc(data.server.name)} (${esc(data.server.ip)}:${esc(data.server.port)})</span></div>
           <div class="mt-1"><span class="text-zinc-400">Status:</span> ${online}</div>
           <div class="mt-1"><span class="text-zinc-400">Response Time:</span> <span class="text-white">${data.response_time_ms} ms</span></div>
           <div class="mt-1"><span class="text-zinc-400">Map:</span> <span class="text-white">${map}</span></div>
@@ -265,7 +266,7 @@ async function pingServer(serverId) {
           ${err}
         `;
     } catch (e) {
-        bodyEl.innerHTML = `<div class="text-red-400">Ping failed: ${e.message}</div>`;
+        bodyEl.innerHTML = `<div class="text-red-400">Ping failed: ${esc(e.message)}</div>`;
     }
 }
 

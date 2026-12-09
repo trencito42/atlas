@@ -91,12 +91,6 @@ class MinecraftDriver implements GameQueryDriver
                 'error' => $e->getMessage()
             ]);
             return ['is_online' => false, 'players' => null, 'max_players' => null, 'map' => null, 'ping' => null, 'players_list' => []];
-        } finally {
-            try {
-                $query->Close();
-            } catch (\Throwable $e) {
-                // Ignore cleanup errors
-            }
         }
     }
     

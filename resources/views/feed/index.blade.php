@@ -13,7 +13,7 @@
               <a href="{{ route('posts.show', $p) }}" class="text-orange-400 hover:text-orange-300 font-medium line-clamp-1">{{ $p->topic->title }}</a>
               <span class="text-xs text-zinc-500">{{ $p->created_at->diffForHumans() }}</span>
             </div>
-            <div class="text-sm text-zinc-300 line-clamp-2">{!! Str::limit(strip_tags(app(\App\Services\BbcodeService::class)->parse($p->content)),180) !!}</div>
+            <div class="text-sm text-zinc-300 line-clamp-2">{{ \App\Services\BbcodeService::excerpt($p->content, 180) }}</div>
             <div class="mt-2 text-xs text-zinc-500 flex items-center gap-2">
               <x-user-link :user="$p->user" />
               <span class="w-1 h-1 rounded-full bg-zinc-600"></span>

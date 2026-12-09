@@ -99,7 +99,7 @@
                             <td class="px-4 sm:px-6 py-4">
                                 <div class="max-w-sm">
                                     <div class="text-sm text-white line-clamp-3 mb-2">
-                                    {!! app(\App\Services\BbcodeService::class)->parse(Str::limit($post->content, 120)) !!}
+                                    {{ \App\Services\BbcodeService::excerpt($post->content, 120) }}
                                     </div>
                                     @if($post->updated_at > $post->created_at)
                                         <div class="inline-flex items-center px-2 py-1 bg-yellow-500/20 border border-yellow-500/30 rounded-full text-xs font-medium text-yellow-400">

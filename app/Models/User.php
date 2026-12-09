@@ -344,6 +344,27 @@ class User extends Authenticatable implements MustVerifyEmail {
     }
 
     /**
+     * Users this user follows
+     */
+    public function following()
+    {
+        return $this->belongsToMany(User::class, 'user_follows', 'follower_id', 'followed_id')->withTimestamps();
+    }
+
+    /**
+     * Post likes given by this user
+     */
+    public function likes()
+    {
+        return $this->hasMany(PostLike::class);
+    }
+
+    public function chatMessages()
+    {
+        return $this->hasMany(ChatMessage::class);
+    }
+
+    /**
      * Topics the user follows
      */
     public function followedTopics()

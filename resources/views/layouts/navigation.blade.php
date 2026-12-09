@@ -331,7 +331,7 @@
                                                     <div class="text-sm text-white truncate max-w-[14rem]">{{ $c->subject ?? ($other?->name ?? 'Conversation') }}</div>
                                                     <div class="text-[11px] text-zinc-400 ml-auto whitespace-nowrap">{{ $c->last_message_at?->diffForHumans() }}</div>
                                                 </div>
-                                                <div class="text-[12px] text-zinc-400 truncate">{{ Str::limit(strip_tags(app(\App\Services\BbcodeService::class)->parse($lm?->content ?? '')), 100) }}</div>
+                                                <div class="text-[12px] text-zinc-400 truncate">{{ \App\Services\BbcodeService::excerpt($lm?->content ?? '', 100) }}</div>
                                             </div>
                                             <div class="w-2 h-2 rounded-full mt-1.5 {{ $unread ? 'bg-orange-500' : 'bg-zinc-700' }}"></div>
                                         </div>

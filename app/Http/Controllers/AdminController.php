@@ -970,15 +970,7 @@ class AdminController extends Controller
     public function updateUser(Request $request, User $user)
     {
         $data = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:32',
-                'min:3',
-                'unique:users,name,' . $user->id,
-                'regex:/^[A-Za-z0-9_\-\. ]+$/',
-                'not_regex:#(http|www|\\.com|\\.net|\\.ru|\\.xyz|\\.info|@|\\*|gift|grab|free|promo|motorola|promocion|index\\.php|/|\\\\)#i',
-            ],
+            'name' => \App\Support\Username::rules($user->id),
             'email' => [
                 'required',
                 'string',

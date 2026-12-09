@@ -1,0 +1,296 @@
+parameters:
+	ignoreErrors:
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Forum\\:\\:\\$slug\\.$#"
+			count: 1
+			path: app/Console/Commands/GenerateSitemap.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$slug\\.$#"
+			count: 1
+			path: app/Console/Commands/GenerateSitemap.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$level\\.$#"
+			count: 1
+			path: app/Console/Commands/RecalculateUserXp.php
+
+		-
+			message: "#^Access to an undefined property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$id\\.$#"
+			count: 1
+			path: app/Http/Controllers/Admin/AdminNotificationController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\Admin\\\\AdminNotificationController\\:\\:getUsersForSendTo\\(\\) should return Illuminate\\\\Database\\\\Eloquent\\\\Collection but returns Illuminate\\\\Support\\\\Collection\\<\\(int\\|string\\), mixed\\>\\.$#"
+			count: 1
+			path: app/Http/Controllers/Admin/AdminNotificationController.php
+
+		-
+			message: "#^Call to an undefined method App\\\\Models\\\\Server\\:\\:updateStatus\\(\\)\\.$#"
+			count: 1
+			path: app/Http/Controllers/Admin/AdminSystemController.php
+
+		-
+			message: "#^Relation 'user' is not found in App\\\\Models\\\\AuditLog model\\.$#"
+			count: 1
+			path: app/Http/Controllers/Admin/AdminSystemController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\AdvancedUserLog\\:\\:\\$user\\.$#"
+			count: 1
+			path: app/Http/Controllers/Admin/AdvancedLogController.php
+
+		-
+			message: "#^Parameter \\$logger of method App\\\\Http\\\\Controllers\\\\Admin\\\\AdvancedLogController\\:\\:__construct\\(\\) has invalid type App\\\\Services\\\\AdvancedLogger\\.$#"
+			count: 1
+			path: app/Http/Controllers/Admin/AdvancedLogController.php
+
+		-
+			message: "#^Relation 'user' is not found in App\\\\Models\\\\AdvancedUserLog model\\.$#"
+			count: 5
+			path: app/Http/Controllers/Admin/AdvancedLogController.php
+
+		-
+			message: "#^Relation 'level' is not found in App\\\\Models\\\\User model\\.$#"
+			count: 1
+			path: app/Http/Controllers/AdminController.php
+
+		-
+			message: "#^Parameter \\$logger of method App\\\\Http\\\\Controllers\\\\Api\\\\AdvancedLogController\\:\\:__construct\\(\\) has invalid type App\\\\Services\\\\AdvancedLogger\\.$#"
+			count: 1
+			path: app/Http/Controllers/Api/AdvancedLogController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$ban_reason\\.$#"
+			count: 1
+			path: app/Http/Controllers/AppealController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$pivot\\.$#"
+			count: 1
+			path: app/Http/Controllers/ConversationController.php
+
+		-
+			message: "#^Relation 'latestMessage' is not found in App\\\\Models\\\\Conversation model\\.$#"
+			count: 2
+			path: app/Http/Controllers/ConversationController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Post\\:\\:\\$feed_type\\.$#"
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Topic\\:\\:\\$feed_type\\.$#"
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\StatusUpdate\\:\\:\\$liked_by_me\\.$#"
+			count: 1
+			path: app/Http/Controllers/ProfilePublicController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\ServerStat\\:\\:\\$avg_players\\.$#"
+			count: 1
+			path: app/Http/Controllers/ServerController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\ServerStat\\:\\:\\$online_servers\\.$#"
+			count: 1
+			path: app/Http/Controllers/ServerController.php
+
+		-
+			message: "#^Variable \\$cs16TopPlayers on left side of \\?\\? always exists and is not nullable\\.$#"
+			count: 1
+			path: app/Http/Controllers/ServerController.php
+
+		-
+			message: "#^Variable \\$cs16TopWeapons on left side of \\?\\? always exists and is not nullable\\.$#"
+			count: 1
+			path: app/Http/Controllers/ServerController.php
+
+		-
+			message: "#^Relation 'attachments' is not found in App\\\\Models\\\\Post model\\.$#"
+			count: 1
+			path: app/Http/Controllers/TopicController.php
+
+		-
+			message: "#^Parameter \\$logger of method App\\\\Http\\\\Middleware\\\\AdvancedLoggingMiddleware\\:\\:__construct\\(\\) has invalid type App\\\\Services\\\\AdvancedLogger\\.$#"
+			count: 1
+			path: app/Http/Middleware/AdvancedLoggingMiddleware.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$followers\\.$#"
+			count: 1
+			path: app/Jobs/DetectServerPlayers.php
+
+		-
+			message: "#^Cannot call method notifications\\(\\) on class\\-string\\|object\\.$#"
+			count: 1
+			path: app/Listeners/BroadcastNotification.php
+
+		-
+			message: "#^Access to an undefined property object\\:\\:\\$action\\.$#"
+			count: 1
+			path: app/Models/AuditLog.php
+
+		-
+			message: "#^Access to an undefined property object\\:\\:\\$actor_id\\.$#"
+			count: 1
+			path: app/Models/AuditLog.php
+
+		-
+			message: "#^Access to an undefined property object\\:\\:\\$new_values\\.$#"
+			count: 1
+			path: app/Models/AuditLog.php
+
+		-
+			message: "#^Access to an undefined property object\\:\\:\\$target_id\\.$#"
+			count: 1
+			path: app/Models/AuditLog.php
+
+		-
+			message: "#^Access to an undefined property object\\:\\:\\$target_type\\.$#"
+			count: 1
+			path: app/Models/AuditLog.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\ServerStat\\:\\:\\$count\\.$#"
+			count: 1
+			path: app/Models/Server.php
+
+		-
+			message: "#^Argument of an invalid type Illuminate\\\\Routing\\\\RouteCollectionInterface supplied for foreach, only iterables are supported\\.$#"
+			count: 1
+			path: app/Models/ShortenedUrl.php
+
+		-
+			message: "#^Deprecated in PHP 8\\.4\\: Parameter \\#1 \\$preferred \\(string\\) is implicitly nullable via default value null\\.$#"
+			count: 1
+			path: app/Models/ShortenedUrl.php
+
+		-
+			message: "#^PHPDoc type array of property App\\\\Models\\\\StatusUpdateReplyLike\\:\\:\\$fillable is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$fillable\\.$#"
+			count: 1
+			path: app/Models/StatusUpdateReplyLike.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$level\\.$#"
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$styled_name\\.$#"
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: "#^Property App\\\\Models\\\\User\\:\\:\\$total_xp \\(float\\) does not accept null\\.$#"
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: "#^Deprecated in PHP 8\\.4\\: Parameter \\#2 \\$topic \\(App\\\\Models\\\\Topic\\) is implicitly nullable via default value null\\.$#"
+			count: 1
+			path: app/Policies/PostPolicy.php
+
+		-
+			message: "#^Deprecated in PHP 8\\.4\\: Parameter \\#2 \\$forum \\(App\\\\Models\\\\Forum\\) is implicitly nullable via default value null\\.$#"
+			count: 1
+			path: app/Policies/TopicPolicy.php
+
+		-
+			message: "#^Access to an undefined property object\\:\\:\\$forum\\.$#"
+			count: 1
+			path: app/Providers/BreadcrumbsServiceProvider.php
+
+		-
+			message: "#^Access to an undefined property object\\:\\:\\$name\\.$#"
+			count: 1
+			path: app/Providers/BreadcrumbsServiceProvider.php
+
+		-
+			message: "#^Access to an undefined property object\\:\\:\\$title\\.$#"
+			count: 1
+			path: app/Providers/BreadcrumbsServiceProvider.php
+
+		-
+			message: "#^Cannot access property \\$name on object\\|string\\.$#"
+			count: 4
+			path: app/Providers/BreadcrumbsServiceProvider.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$xp\\.$#"
+			count: 1
+			path: app/Services/AchievementService.php
+
+		-
+			message: "#^Called 'pluck' on Laravel collection, but could have been retrieved as a query\\.$#"
+			count: 1
+			path: app/helpers.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_database\\.$#"
+			count: 1
+			path: modules/SourceBans/Listeners/LiftBanOnAppealApproved.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_host\\.$#"
+			count: 1
+			path: modules/SourceBans/Listeners/LiftBanOnAppealApproved.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_password\\.$#"
+			count: 1
+			path: modules/SourceBans/Listeners/LiftBanOnAppealApproved.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_port\\.$#"
+			count: 1
+			path: modules/SourceBans/Listeners/LiftBanOnAppealApproved.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_prefix\\.$#"
+			count: 1
+			path: modules/SourceBans/Listeners/LiftBanOnAppealApproved.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_username\\.$#"
+			count: 1
+			path: modules/SourceBans/Listeners/LiftBanOnAppealApproved.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_sid\\.$#"
+			count: 1
+			path: modules/SourceBans/Providers/SourceBansServiceProvider.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_database\\.$#"
+			count: 2
+			path: modules/SourceBans/Services/SourcebansRepository.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_host\\.$#"
+			count: 2
+			path: modules/SourceBans/Services/SourcebansRepository.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_password\\.$#"
+			count: 1
+			path: modules/SourceBans/Services/SourcebansRepository.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_port\\.$#"
+			count: 1
+			path: modules/SourceBans/Services/SourcebansRepository.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_prefix\\.$#"
+			count: 1
+			path: modules/SourceBans/Services/SourcebansRepository.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_username\\.$#"
+			count: 2
+			path: modules/SourceBans/Services/SourcebansRepository.php

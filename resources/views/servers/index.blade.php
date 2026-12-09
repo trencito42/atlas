@@ -144,7 +144,7 @@
                                     </div>
                                 @endif
                             </div>
-                            <p class="text-zinc-400 text-sm leading-relaxed line-clamp-2">{!! Str::limit(app(\App\Services\BbcodeService::class)->parse($server->description ?? ''), 120) !!}</p>
+                            <p class="text-zinc-400 text-sm leading-relaxed line-clamp-2">{{ \App\Services\BbcodeService::excerpt($server->description ?? '', 120) }}</p>
                         </div>
 
                         <!-- Enhanced Stats Grid -->

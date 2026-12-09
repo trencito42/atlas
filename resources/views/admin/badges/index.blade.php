@@ -117,6 +117,7 @@
 
     @push('scripts')
     <script>
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         let currentBadgeUserId = null;
         let revokeTarget = false;
         function openBadgePicker(userId){
@@ -146,12 +147,12 @@
                 const input = document.getElementById('revoke_badge_id');
                 const preview = document.getElementById('revoke_badge_preview');
                 if(input){ input.value = id; }
-                if(preview){ preview.innerHTML = `<img src="${img}" class="inline h-5 align-[-2px]"> <span class=\"ml-1\">${name}</span>`; }
+                if(preview){ preview.innerHTML = `<img src="${esc(img)}" class="inline h-5 align-[-2px]"> <span class=\"ml-1\">${esc(name)}</span>`; }
             } else if (currentBadgeUserId) {
                 const input = document.getElementById('badge_id_for_' + currentBadgeUserId);
                 const preview = document.getElementById('badge_preview_for_' + currentBadgeUserId);
                 if(input){ input.value = id; }
-                if(preview){ preview.innerHTML = `<img src="${img}" class="inline h-5 align-[-2px]"> <span class=\"ml-1\">${name}</span>`; }
+                if(preview){ preview.innerHTML = `<img src="${esc(img)}" class="inline h-5 align-[-2px]"> <span class=\"ml-1\">${esc(name)}</span>`; }
             }
             closeBadgePicker();
         }
@@ -170,8 +171,8 @@
             box.innerHTML = users.map(u => `
                 <div class=\"p-3 bg-zinc-800/50 rounded border border-zinc-700 flex items-center justify-between\">
                     <div class=\"flex items-center gap-3\">
-                        <img src=\"${u.avatar_url}\" class=\"w-8 h-8 rounded-full\"/>
-                        <span class=\"text-zinc-200\">${u.name}</span>
+                        <img src=\"${esc(u.avatar_url)}\" class=\"w-8 h-8 rounded-full\"/>
+                        <span class=\"text-zinc-200\">${esc(u.name)}</span>
                     </div>
                     <form method=\"post\" action=\"/admin/badges/assign\" class=\"flex items-center gap-2\" onsubmit=\"if(!this.querySelector('input[name=badge_id]').value){alert('Pick a badge first');return false}\">
                         <input type=\"hidden\" name=\"_token\" value=\"${document.querySelector('meta[name=csrf-token]')?.content || ''}\" />
@@ -190,9 +191,9 @@
             if(!list) return;
             if(!users || !users.length){ list.innerHTML = ''; return; }
             list.innerHTML = users.slice(0,5).map(u => `
-                <button type=\"button\" class=\"w-full text-left p-2 bg-zinc-800 border border-zinc-700 rounded hover:bg-zinc-700 flex items-center gap-2\" onclick=\"pickRevokeUser(${u.id}, '${u.name.replace(/'/g,"&#39;")}', '${u.avatar_url}')\">
-                    <img src=\"${u.avatar_url}\" class=\"w-6 h-6 rounded-full\"/>
-                    <span class=\"text-zinc-200\">${u.name}</span>
+                <button type=\"button\" class=\"w-full text-left p-2 bg-zinc-800 border border-zinc-700 rounded hover:bg-zinc-700 flex items-center gap-2\" onclick=\"pickRevokeUser(${Number(u.id)}, ${esc(JSON.stringify(u.name))}, ${esc(JSON.stringify(u.avatar_url || ''))})\">
+                    <img src=\"${esc(u.avatar_url)}\" class=\"w-6 h-6 rounded-full\"/>
+                    <span class=\"text-zinc-200\">${esc(u.name)}</span>
                 </button>
             `).join('');
         }
@@ -201,7 +202,7 @@
             const picked = document.getElementById('revoke-user-picked');
             const list = document.getElementById('revoke-users-results');
             if(input){ input.value = id; }
-            if(picked){ picked.innerHTML = `<img src="${avatar}" class="w-6 h-6 rounded-full inline"> <span class=\"ml-1\">${name}</span>`; }
+            if(picked){ picked.innerHTML = `<img src="${esc(avatar)}" class="w-6 h-6 rounded-full inline"> <span class=\"ml-1\">${esc(name)}</span>`; }
             if(list){ list.innerHTML = ''; }
         }
         function ensureRevokeInputs(){

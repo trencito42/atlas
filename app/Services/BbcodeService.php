@@ -1,31 +1,50 @@
 <?php
 namespace App\Services;
 
-use JBBCode\Parser;
-use JBBCode\DefaultCodeDefinitionSet;
+use Illuminate\Support\Str;
 use JBBCode\CodeDefinitionBuilder;
+use JBBCode\DefaultCodeDefinitionSet;
+use JBBCode\Parser;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
+/**
+ * Renders user-written BBCode to HTML.
+ *
+ * Security model:
+ *  1. Everything the user typed is HTML-escaped first; BBCode is the only markup a user can produce.
+ *  2. Automatic links and embeds are only created in text, never inside tags or existing links,
+ *     and never use inline JavaScript.
+ *  3. The final HTML passes an allow-list sanitizer as a second line of defence.
+ */
 class BbcodeService
 {
-    public static function parse($text)
+    private static ?HtmlSanitizer $sanitizer = null;
+
+    public static function parse($text): string
     {
+        $text = str_replace(["\r\n", "\r"], "\n", (string) $text);
+
+        // 1. User input is text. Escape it before any markup is generated.
+        $text = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
         // [hr] support
-        $text = preg_replace('/\[hr\]/i', '<hr class="bb-hr my-4 border-zinc-700">', $text);
-        // Normalize line endings
-        $text = str_replace(["\r\n", "\r"], "\n", $text);
+        $text = preg_replace('/\[hr\]/i', '<hr class="bb-hr">', $text);
 
         // Preserve newlines outside [code] by replacing with a unique sentinel
         $sentinel = '__ATLAS_NL__';
         $bbCodeBlocks = [];
-        $text = preg_replace_callback('/\[code\][\s\S]*?\[\/code\]/i', function($m) use (&$bbCodeBlocks){
+        $text = preg_replace_callback('/\[code\][\s\S]*?\[\/code\]/i', function ($m) use (&$bbCodeBlocks) {
             $key = '__CODEBLOCK_' . count($bbCodeBlocks) . '__';
             $bbCodeBlocks[$key] = $m[0];
             return $key;
         }, $text);
         $text = str_replace("\n", $sentinel, $text);
-        foreach ($bbCodeBlocks as $k => $v) { $text = str_replace($k, $v, $text); }
+        foreach ($bbCodeBlocks as $k => $v) {
+            $text = str_replace($k, $v, $text);
+        }
 
-        // Normalize protocol-relative URLs inside [url] tags to https:// to ensure proper rendering
+        // Normalize protocol-relative URLs inside [url] tags to https://
         $text = preg_replace('/\[url=(\/\/[^\]]+)\]/i', '[url=https:$1]', $text);
         $text = preg_replace('/\[url\](\/\/.+?)\[\/url\]/i', '[url]https:$1[/url]', $text);
 
@@ -40,201 +59,169 @@ class BbcodeService
             if (preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $c)) {
                 return "[color={$c}]";
             }
-            // Fallback to a safe default if invalid
-            return '[color=#00ff00]';
+            return '[color=#22c55e]';
         }, $text);
 
-        // Robust [list] parsing (supports [list], [list=1], [list=a]) with [*] items
-        $text = preg_replace_callback('/\[list(=([^\]]+))?\](.*?)\[\/list\]/is', function($m){
+        // [list], [list=1], [list=a], [list=i] with [*] items (item text is already escaped)
+        $text = preg_replace_callback('/\[list(=([^\]]+))?\](.*?)\[\/list\]/is', function ($m) {
             $opt = strtolower(trim($m[2] ?? ''));
-            $inner = trim($m[3] ?? '');
-            // Normalize [*] to splitter; allow both with/without preceding newline/space
-            $parts = preg_split('/\s*\[\*\]\s*/', $inner);
-            // Remove any leading text before first [*]
-            if (count($parts) > 0) array_shift($parts);
-            $items = array_filter(array_map(function($it){ return trim($it); }, $parts), function($it){ return $it !== ''; });
-            if (empty($items)) return '';
-            $isOrdered = in_array($opt, ['1','i','a']);
-            $typeAttr = '';
-            if ($opt === '1') $typeAttr = ' type="1"';
-            elseif ($opt === 'i') $typeAttr = ' type="i"';
-            elseif ($opt === 'a') $typeAttr = ' type="a"';
-            $tag = $isOrdered ? 'ol' : 'ul';
-            $lis = array_map(function($li){ return '<li>'.htmlspecialchars($li, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8').'</li>'; }, $items);
-            return '<'.$tag.$typeAttr.' class="bb-list">'.implode('', $lis).'</'.$tag.'>';
+            $parts = preg_split('/\s*\[\*\]\s*/', trim($m[3] ?? ''));
+            if (count($parts) > 0) {
+                array_shift($parts);
+            }
+            $items = array_filter(array_map('trim', $parts), fn ($it) => $it !== '');
+            if (empty($items)) {
+                return '';
+            }
+            $typeAttr = in_array($opt, ['1', 'i', 'a'], true) ? ' type="' . $opt . '"' : '';
+            $tag = $typeAttr ? 'ol' : 'ul';
+            return '<' . $tag . $typeAttr . ' class="bb-list"><li>' . implode('</li><li>', $items) . '</li></' . $tag . '>';
         }, $text);
-
-        // Convert any remaining [*] to <li> when user forgot [list]
-        $text = preg_replace('/\s*\[\*\]\s*/', '<li>', $text);
 
         $parser = new Parser();
         $parser->addCodeDefinitionSet(new DefaultCodeDefinitionSet());
 
-        // Enhanced tags
-        // [quote]...[/quote] modern, UTF-8 safe, with icon
-        $quote = (new CodeDefinitionBuilder('quote', '<blockquote class="bb-quote border border-zinc-700 bg-zinc-900/50 rounded-xl p-4 my-4">'
-            .'<div class="flex items-start gap-3">'
-            .'<span class="material-icons text-emerald-400 text-xl flex-shrink-0 mt-0.5">format_quote</span>'
-            .'<div class="text-zinc-300 whitespace-pre-line flex-1">{param}</div>'
-            .'</div>'
-            .'</blockquote>'))
-            ->build();
-        $parser->addCodeDefinition($quote);
-        // [quote=Author]...[/quote] modern, with icon
-        $quoteBy = (new CodeDefinitionBuilder('quote', '<blockquote class="bb-quote border border-zinc-700 bg-zinc-900/50 rounded-xl p-4 my-4">'
-            .'<div class="flex items-start gap-3">'
-            .'<span class="material-icons text-emerald-400 text-xl flex-shrink-0 mt-0.5">format_quote</span>'
-            .'<div class="flex-1">'
-            .'<div class="text-emerald-400 text-sm font-medium mb-2 flex items-center">'
-            .'<span class="material-icons text-sm mr-1">person</span>{option} said:'
-            .'</div>'
-            .'<div class="text-zinc-300 whitespace-pre-line">{param}</div>'
-            .'</div></div>'
-            .'</blockquote>'))
-            ->setUseOption(true)
-            ->build();
-        $parser->addCodeDefinition($quoteBy);
-
-        // [code]...[/code] – do not parse inner BBCode, render as preformatted text
-        $code = (new CodeDefinitionBuilder('code', '<pre class="bb-code"><code>{param}</code></pre>'))
-            ->setParseContent(false)
-            ->build();
-        $parser->addCodeDefinition($code);
-
-        // [s]...[/s]
-        $strike = (new CodeDefinitionBuilder('s', '<s>{param}</s>'))->build();
-        $parser->addCodeDefinition($strike);
-
-        // [spoiler]...[/spoiler]
-        $spoiler = (new CodeDefinitionBuilder('spoiler', '<details class="bb-spoiler"><summary>Spoiler</summary><div class="bb-spoiler-body">{param}</div></details>'))->build();
-        $parser->addCodeDefinition($spoiler);
-
-        // [color=#hex]...[/color]
-        $color = (new CodeDefinitionBuilder('color', '<span style="color:{option}">{param}</span>'))
-            ->setUseOption(true)
-            ->build();
-        $parser->addCodeDefinition($color);
-
-        // [size=18]...[/size] (px)
-        $size = (new CodeDefinitionBuilder('size', '<span style="font-size:{option}px">{param}</span>'))
-            ->setUseOption(true)
-            ->build();
-        $parser->addCodeDefinition($size);
+        $parser->addCodeDefinition((new CodeDefinitionBuilder('quote',
+            '<blockquote class="bb-quote"><div class="bb-quote-body">{param}</div></blockquote>'))->build());
+        $parser->addCodeDefinition((new CodeDefinitionBuilder('quote',
+            '<blockquote class="bb-quote"><div class="bb-quote-author">{option} said:</div><div class="bb-quote-body">{param}</div></blockquote>'))
+            ->setUseOption(true)->build());
+        $parser->addCodeDefinition((new CodeDefinitionBuilder('code', '<pre class="bb-code"><code>{param}</code></pre>'))
+            ->setParseContent(false)->build());
+        $parser->addCodeDefinition((new CodeDefinitionBuilder('s', '<s>{param}</s>'))->build());
+        $parser->addCodeDefinition((new CodeDefinitionBuilder('spoiler',
+            '<details class="bb-spoiler"><summary>Spoiler</summary><div class="bb-spoiler-body">{param}</div></details>'))->build());
+        $parser->addCodeDefinition((new CodeDefinitionBuilder('color', '<span style="color:{option}">{param}</span>'))
+            ->setUseOption(true)->build());
+        $parser->addCodeDefinition((new CodeDefinitionBuilder('size', '<span style="font-size:{option}px">{param}</span>'))
+            ->setUseOption(true)->build());
 
         $parser->parse($text);
         $html = $parser->getAsHtml();
 
-        // Process URLs for rich content (images, YouTube, etc.)
+        // 2. Rich links and embeds, in text only
         $html = self::processUrls($html);
 
-        // Ensure UTF-8 encoding for quote content (replace only inside quote blocks)
-        $html = preg_replace_callback(
-            '/(<blockquote[^>]*>)(.*?)(<\/blockquote>)/is',
-            function($m) {
-                // Only encode the inner content, not the blockquote tag
-                return $m[1] . htmlspecialchars_decode($m[2], ENT_QUOTES) . $m[3];
-            },
-            $html
-        );
-
-        // Replace sentinel with <br>, code blocks were never given the sentinel
         $html = str_replace($sentinel, '<br>', $html);
-        return $html;
+
+        // 3. Allow-list sanitizer
+        return self::sanitizer()->sanitize($html);
     }
 
-    public static function processUrls($html)
+    /** Plain-text excerpt, safe to print escaped with {{ }}. */
+    public static function excerpt($text, int $limit = 140): string
     {
-        // Don't process URLs that are already inside HTML tags or BBCode
-        $html = preg_replace_callback('/(https?:\/\/[^\s<>"]+)/i', function($matches) {
-            $url = $matches[1];
-            
-            // Check if URL is already inside an HTML tag
-            if (preg_match('/<[^>]+$/', $matches[0])) {
-                return $url; // Don't process if it's part of an HTML tag
-            }
-            
-            // Check if it's an image
-            if (preg_match('/\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?.*)?$/i', $url)) {
-                return self::createImageEmbed($url);
-            }
-            
-            // Check if it's YouTube
-            if (preg_match('/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i', $url, $videoMatches)) {
-                return self::createYouTubeEmbed($url, $videoMatches[1]);
-            }
-            
-            // Check if it's Twitter/X
-            if (preg_match('/(?:twitter\.com|x\.com)\/\w+\/status\/(\d+)/i', $url, $twitterMatches)) {
-                return self::createTwitterEmbed($url);
-            }
-            
-            // Check if it's an internal link (topics, forums, servers, profiles, etc.)
-            if (strpos($url, request()->getSchemeAndHttpHost()) !== false && 
-                (strpos($url, '/topics/') !== false || strpos($url, '/forums/') !== false || 
-                 strpos($url, '/servers/') !== false || strpos($url, '/profile/') !== false ||
-                 preg_match('#/(servers|forums)\/?$#', $url) || $url === request()->getSchemeAndHttpHost() . '/')) {
-                return self::createForumPreview($url);
-            }
-            
-            // Return as regular link if no special processing needed
-            return self::createDefaultLink($url);
-        }, $html);
-        
-        return $html;
+        return Str::limit(trim(preg_replace('/\s+/u', ' ', self::toPlainText((string) $text))), $limit);
     }
-    
-    private static function createImageEmbed($url)
+
+    public static function sanitizer(): HtmlSanitizer
     {
-        return sprintf(
-            '<div class="mt-3 mb-3">
-                <a href="%s" target="_blank" class="text-blue-400 hover:text-blue-300 underline text-sm block mb-2">%s</a>
-                <img src="%s" alt="Image" class="max-w-full max-h-96 rounded-lg border border-zinc-600 cursor-pointer hover:opacity-80 transition-opacity" onclick="window.open(\'%s\', \'_blank\')" loading="lazy" onerror="this.style.display=\'none\'; this.parentNode.innerHTML=\'<span class=\\\'text-red-400 text-sm\\\'>Failed to load image</span>\'">
-            </div>',
-            htmlspecialchars($url), 
-            htmlspecialchars(strlen($url) > 60 ? substr($url, 0, 57) . '...' : $url), 
-            htmlspecialchars($url), 
-            htmlspecialchars($url)
-        );
+        if (self::$sanitizer) {
+            return self::$sanitizer;
+        }
+
+        $config = (new HtmlSanitizerConfig())
+            ->allowSafeElements()
+            ->allowElement('details', ['class', 'open'])
+            ->allowElement('summary', ['class'])
+            ->allowElement('span', ['class', 'style'])
+            ->allowElement('div', ['class'])
+            ->allowElement('a', ['href', 'title', 'class', 'target', 'rel'])
+            ->allowElement('img', ['src', 'alt', 'class', 'loading', 'width', 'height'])
+            ->allowElement('i', ['class'])
+            ->allowElement('ol', ['type', 'class'])
+            ->allowAttribute('class', '*')
+            ->allowLinkSchemes(['http', 'https', 'mailto'])
+            ->allowMediaSchemes(['http', 'https'])
+            ->allowRelativeLinks()
+            ->allowRelativeMedias()
+            ->forceAttribute('a', 'rel', 'noopener noreferrer nofollow')
+            ->withMaxInputLength(1_000_000);
+
+        return self::$sanitizer = new HtmlSanitizer($config);
     }
-    
-    private static function createYouTubeEmbed($url, $videoId)
+
+    /**
+     * Turns bare URLs in text into links or embeds. Text inside tags, links, and code blocks is left alone.
+     */
+    public static function processUrls($html): string
     {
-        return sprintf(
-            '<div class="mt-3 mb-3">
-                <a href="%s" target="_blank" class="text-blue-400 hover:text-blue-300 underline text-sm block mb-2">%s</a>
-                <div class="relative bg-zinc-800 rounded-lg border border-zinc-600 overflow-hidden max-w-md">
-                    <img src="https://img.youtube.com/vi/%s/mqdefault.jpg" alt="YouTube Video" class="w-full h-48 object-cover cursor-pointer hover:opacity-80 transition-opacity" onclick="window.open(\'%s\', \'_blank\')">
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <div class="bg-red-600 rounded-full w-16 h-16 flex items-center justify-center cursor-pointer hover:bg-red-700 transition-colors" onclick="window.open(\'%s\', \'_blank\')">
-                            <i class="material-icons text-white text-2xl">play_arrow</i>
-                        </div>
-                    </div>
-                </div>
-            </div>',
-            htmlspecialchars($url), 
-            htmlspecialchars(strlen($url) > 60 ? substr($url, 0, 57) . '...' : $url), 
-            htmlspecialchars($videoId), 
-            htmlspecialchars($url), 
-            htmlspecialchars($url)
-        );
+        $parts = preg_split('/(<[^>]*>)/', (string) $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $inLink = 0;
+        $inCode = 0;
+        foreach ($parts as $i => $part) {
+            if ($part === '' ) {
+                continue;
+            }
+            if ($part[0] === '<') {
+                if (preg_match('#^<a[\s>]#i', $part)) $inLink++;
+                elseif (preg_match('#^</a>#i', $part)) $inLink = max(0, $inLink - 1);
+                elseif (preg_match('#^<(pre|code)[\s>]#i', $part)) $inCode++;
+                elseif (preg_match('#^</(pre|code)>#i', $part)) $inCode = max(0, $inCode - 1);
+                continue;
+            }
+            if ($inLink || $inCode) {
+                continue;
+            }
+            // Text is HTML-escaped here; stop a URL at whitespace or an escaped quote/bracket.
+            $parts[$i] = preg_replace_callback('/https?:\/\/(?:(?!&(?:quot|#0?39|lt|gt);)[^\s<>])+/i', function ($m) {
+                $url = html_entity_decode($m[0], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $trail = '';
+                if (preg_match('/[.,;:!?)]+$/', $url, $t)) {
+                    $trail = $t[0];
+                    $url = substr($url, 0, -strlen($trail));
+                }
+                if (!filter_var($url, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $url)) {
+                    return $m[0];
+                }
+                return self::renderUrl($url) . e($trail);
+            }, $part);
+        }
+
+        return implode('', $parts);
     }
-    
-    private static function createTwitterEmbed($url)
+
+    private static function renderUrl(string $url): string
     {
-        return sprintf(
-            '<div class="mt-3 mb-3">
-                <a href="%s" target="_blank" class="text-blue-400 hover:text-blue-300 underline text-sm block mb-2">%s</a>
-                <div class="bg-zinc-800 rounded-lg border border-zinc-600 p-4 max-w-md">
-                    <div class="flex items-center mb-2">
-                        <i class="fab fa-twitter text-blue-400 mr-2"></i>
-                        <span class="text-white font-medium">Twitter Post</span>
-                    </div>
-                    <p class="text-zinc-300 text-sm">Click to view on Twitter/X</p>
-                </div>
-            </div>',
-            htmlspecialchars($url), 
-            htmlspecialchars(strlen($url) > 60 ? substr($url, 0, 57) . '...' : $url)
-        );
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        if (preg_match('/\.(jpe?g|png|gif|webp|avif)$/i', $path)) {
+            return self::createImageEmbed($url);
+        }
+        if (preg_match('/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([A-Za-z0-9_-]{11})/i', $url, $video)) {
+            return self::createYouTubeEmbed($url, $video[1]);
+        }
+        if (preg_match('/^https?:\/\/(?:www\.)?(?:twitter\.com|x\.com)\/\w+\/status\/\d+/i', $url)) {
+            return self::createTwitterEmbed($url);
+        }
+        $base = request()->getSchemeAndHttpHost();
+        if (str_starts_with($url, $base . '/')) {
+            return self::createForumPreview($url);
+        }
+        return self::createDefaultLink($url);
+    }
+
+    private static function label(string $url): string
+    {
+        return e(strlen($url) > 60 ? substr($url, 0, 57) . '...' : $url);
+    }
+
+    private static function createImageEmbed(string $url): string
+    {
+        return '<a href="' . e($url) . '" class="bb-image" target="_blank" rel="noopener noreferrer nofollow">'
+            . '<img src="' . e($url) . '" alt="" loading="lazy"></a>';
+    }
+
+    private static function createYouTubeEmbed(string $url, string $videoId): string
+    {
+        return '<a href="' . e($url) . '" class="bb-video" target="_blank" rel="noopener noreferrer nofollow">'
+            . '<img src="https://img.youtube.com/vi/' . e($videoId) . '/mqdefault.jpg" alt="YouTube video" loading="lazy">'
+            . '<span class="bb-video-label">' . self::label($url) . '</span></a>';
+    }
+
+    private static function createTwitterEmbed(string $url): string
+    {
+        return '<a href="' . e($url) . '" class="bb-embed-link" target="_blank" rel="noopener noreferrer nofollow">'
+            . '<span class="bb-embed-title">Post on X / Twitter</span><span class="bb-embed-url">' . self::label($url) . '</span></a>';
     }
 
     private static function createForumPreview($url)

@@ -534,7 +534,7 @@
                                         </a>
                                         <span class="text-zinc-500 text-[10px]">{{ $post->created_at->diffForHumans() }}</span>
                                     </div>
-                                    <p class="text-zinc-300 text-xs break-all">{!! Str::limit(strip_tags(app(\App\Services\BbcodeService::class)->parse($post->content)), 80) !!}</p>
+                                    <p class="text-zinc-300 text-xs break-all">{{ \App\Services\BbcodeService::excerpt($post->content, 80) }}</p>
                                 </div>
                             @empty
                                 <div class="text-center py-8">

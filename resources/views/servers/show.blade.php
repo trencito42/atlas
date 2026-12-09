@@ -1828,6 +1828,8 @@
 @push('scripts')
 <!-- Load Chart.js with error handling -->
 <script>
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeColor = (v) => /^(#[0-9a-fA-F]{3,8}|[a-z_]+)$/.test(String(v)) ? String(v).replace(/_/g, '') : '#ffffff';
     // Load Chart.js dynamically with error handling
     function loadChartJs() {
         return new Promise((resolve, reject) => {
@@ -2068,12 +2070,12 @@
                         <div class="flex items-start justify-between">
                             <div>
                                 <h4 class="text-green-400 font-semibold">UUID Found!</h4>
-                                <p class="text-white mt-2"><strong>Username:</strong> ${data.username}</p>
-                                <p class="text-white"><strong>UUID:</strong> <code class="bg-zinc-800 px-2 py-1 rounded text-green-300">${data.uuid}</code></p>
-                                <p class="text-green-300 text-sm mt-1">Source: ${data.source}</p>
-                                ${data.last_seen ? '<p class="text-zinc-400 text-sm">Last seen: ' + data.last_seen + '</p>' : ''}
+                                <p class="text-white mt-2"><strong>Username:</strong> ${esc(data.username)}</p>
+                                <p class="text-white"><strong>UUID:</strong> <code class="bg-zinc-800 px-2 py-1 rounded text-green-300">${esc(data.uuid)}</code></p>
+                                <p class="text-green-300 text-sm mt-1">Source: ${esc(data.source)}</p>
+                                ${data.last_seen ? '<p class="text-zinc-400 text-sm">Last seen: ' + esc(data.last_seen) + '</p>' : ''}
                             </div>
-                            <button onclick="quickLinkWithUUID('${data.uuid}')" class="px-3 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm font-medium transition-all">
+                            <button onclick="quickLinkWithUUID(${esc(JSON.stringify(String(data.uuid)))})" class="px-3 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm font-medium transition-all">
                                 <span class="material-icons mr-1 align-middle text-sm">link</span>
                                 Link Now
                             </button>
@@ -2084,7 +2086,7 @@
                 resultDiv.innerHTML = `
                     <div class="bg-red-900/20 border border-red-600/30 rounded-lg p-4">
                         <h4 class="text-red-400 font-semibold">Player Not Found</h4>
-                        <p class="text-red-300 mt-2">No player found with username "${username}".</p>
+                        <p class="text-red-300 mt-2">No player found with username "${esc(username)}".</p>
                         <p class="text-zinc-400 text-sm mt-2">Make sure you've joined the server at least once, or try a different username.</p>
                     </div>
                 `;
@@ -2181,15 +2183,15 @@ function displayPlayerStats(data) {
                     const color = part.color || '#ffffff';
                     const text = part.text || '';
                     const bold = part.bold ? 'font-bold' : '';
-                    return `<span class="${bold}" style="color: ${color}">${text}</span>`;
+                    return `<span class="${bold}" style="color: ${safeColor(color)}">${esc(text)}</span>`;
                 }).join('');
             } else if (parsed.text) {
                 const color = parsed.color || '#ffffff';
-                return `<span style="color: ${color}">${parsed.text}</span>`;
+                return `<span style="color: ${safeColor(color)}">${esc(parsed.text)}</span>`;
             }
-            return jsonString;
+            return esc(jsonString);
         } catch (e) {
-            return jsonString;
+            return esc(jsonString);
         }
     }
     
@@ -2203,7 +2205,7 @@ function displayPlayerStats(data) {
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4">
                     <div class="text-zinc-400 text-xs sm:text-sm mb-1">Player Name</div>
-                    <div class="text-white font-medium text-sm sm:text-base">${data.basic_info?.name || 'Unknown'}</div>
+                    <div class="text-white font-medium text-sm sm:text-base">${esc(data.basic_info?.name || 'Unknown')}</div>
                 </div>
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4">
                     <div class="text-zinc-400 text-xs sm:text-sm mb-1">Registered</div>
@@ -2211,7 +2213,7 @@ function displayPlayerStats(data) {
                 </div>
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4">
                     <div class="text-zinc-400 text-xs sm:text-sm mb-1">Times Kicked</div>
-                    <div class="text-white font-bold text-sm sm:text-base">${data.basic_info?.times_kicked || 0}</div>
+                    <div class="text-white font-bold text-sm sm:text-base">${esc(data.basic_info?.times_kicked || 0)}</div>
                 </div>
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4">
                     <div class="text-zinc-400 text-xs sm:text-sm mb-1">Operator Status</div>
@@ -2238,34 +2240,34 @@ function displayPlayerStats(data) {
             </h4>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4">
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4 text-center">
-                    <div class="text-orange-400 text-lg sm:text-2xl font-bold">${data.session_stats?.total_playtime || '0s'}</div>
+                    <div class="text-orange-400 text-lg sm:text-2xl font-bold">${esc(data.session_stats?.total_playtime || '0s')}</div>
                     <div class="text-zinc-400 text-xs sm:text-sm">Total Playtime</div>
                 </div>
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4 text-center">
-                    <div class="text-blue-400 text-lg sm:text-2xl font-bold">${data.session_stats?.total_active || '0s'}</div>
+                    <div class="text-blue-400 text-lg sm:text-2xl font-bold">${esc(data.session_stats?.total_active || '0s')}</div>
                     <div class="text-zinc-400 text-xs sm:text-sm">Active Time</div>
                 </div>
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4 text-center">
-                    <div class="text-yellow-400 text-lg sm:text-2xl font-bold">${data.session_stats?.total_afk || '0s'}</div>
+                    <div class="text-yellow-400 text-lg sm:text-2xl font-bold">${esc(data.session_stats?.total_afk || '0s')}</div>
                     <div class="text-zinc-400 text-xs sm:text-sm">AFK Time</div>
                 </div>
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4 text-center">
-                    <div class="text-purple-400 text-lg sm:text-2xl font-bold">${data.session_stats?.activity_index || 0}</div>
+                    <div class="text-purple-400 text-lg sm:text-2xl font-bold">${esc(data.session_stats?.activity_index || 0)}</div>
                     <div class="text-zinc-400 text-xs sm:text-sm">Activity Index</div>
                 </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4">
                     <div class="text-zinc-400 text-xs sm:text-sm mb-1">Total Sessions</div>
-                    <div class="text-white text-lg sm:text-xl font-bold">${data.session_stats?.session_count || 0}</div>
+                    <div class="text-white text-lg sm:text-xl font-bold">${esc(data.session_stats?.session_count || 0)}</div>
                 </div>
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4">
                     <div class="text-zinc-400 text-xs sm:text-sm mb-1">Longest Session</div>
-                    <div class="text-white text-sm sm:text-lg font-medium">${data.session_stats?.longest_session || '0s'}</div>
+                    <div class="text-white text-sm sm:text-lg font-medium">${esc(data.session_stats?.longest_session || '0s')}</div>
                 </div>
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4">
                     <div class="text-zinc-400 text-xs sm:text-sm mb-1">Session Median</div>
-                    <div class="text-white text-sm sm:text-lg font-medium">${data.session_stats?.median_session || '0s'}</div>
+                    <div class="text-white text-sm sm:text-lg font-medium">${esc(data.session_stats?.median_session || '0s')}</div>
                 </div>
             </div>
         </div>
@@ -2278,15 +2280,15 @@ function displayPlayerStats(data) {
             </h4>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4 text-center">
-                    <div class="text-red-400 text-lg sm:text-2xl font-bold">${data.combat_stats?.player_kills || 0}</div>
+                    <div class="text-red-400 text-lg sm:text-2xl font-bold">${esc(data.combat_stats?.player_kills || 0)}</div>
                     <div class="text-zinc-400 text-xs sm:text-sm">Player Kills</div>
                 </div>
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4 text-center">
-                    <div class="text-green-400 text-lg sm:text-2xl font-bold">${data.combat_stats?.mob_kills || 0}</div>
+                    <div class="text-green-400 text-lg sm:text-2xl font-bold">${esc(data.combat_stats?.mob_kills || 0)}</div>
                     <div class="text-zinc-400 text-xs sm:text-sm">Mob Kills</div>
                 </div>
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4 text-center">
-                    <div class="text-orange-400 text-lg sm:text-2xl font-bold">${data.combat_stats?.deaths || 0}</div>
+                    <div class="text-orange-400 text-lg sm:text-2xl font-bold">${esc(data.combat_stats?.deaths || 0)}</div>
                     <div class="text-zinc-400 text-xs sm:text-sm">Deaths</div>
                 </div>
             </div>
@@ -2313,11 +2315,11 @@ function displayPlayerStats(data) {
                 </div>
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4">
                     <div class="text-zinc-400 text-xs sm:text-sm mb-1">Best Ping</div>
-                    <div class="text-green-400 text-lg sm:text-xl font-bold">${data.network_stats?.best_ping || 0} ms</div>
+                    <div class="text-green-400 text-lg sm:text-xl font-bold">${esc(data.network_stats?.best_ping || 0)} ms</div>
                 </div>
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4">
                     <div class="text-zinc-400 text-xs sm:text-sm mb-1">Worst Ping</div>
-                    <div class="text-red-400 text-lg sm:text-xl font-bold">${data.network_stats?.worst_ping || 0} ms</div>
+                    <div class="text-red-400 text-lg sm:text-xl font-bold">${esc(data.network_stats?.worst_ping || 0)} ms</div>
                 </div>
             </div>
             <div class="mt-4 bg-zinc-900/50 rounded-lg p-3 sm:p-4">
@@ -2381,7 +2383,7 @@ function displayPlayerStats(data) {
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4">
                     <div class="text-zinc-400 text-xs sm:text-sm mb-2">Favorite Server</div>
-                    <div class="text-white font-medium text-sm sm:text-base">${data.favorite_server || 'Unknown'}</div>
+                    <div class="text-white font-medium text-sm sm:text-base">${esc(data.favorite_server || 'Unknown')}</div>
                 </div>
                 ${data.join_addresses?.length > 0 ? `
                     <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4">
@@ -2428,7 +2430,7 @@ function displayPlayerStats(data) {
                 <div class="bg-zinc-900/50 rounded-lg p-3 sm:p-4">
                     <div class="text-zinc-400 text-xs sm:text-sm mb-2">Current Activity Status</div>
                     <div class="${data.session_stats?.activity_status === 'Active' ? 'text-green-400' : 'text-orange-400'} text-lg sm:text-xl font-bold">
-                        ${data.session_stats?.activity_status || 'Inactive'}
+                        ${esc(data.session_stats?.activity_status || 'Inactive')}
                     </div>
                     <div class="text-zinc-500 text-xs mt-1">Based on recent activity patterns</div>
                 </div>

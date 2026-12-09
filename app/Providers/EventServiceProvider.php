@@ -36,9 +36,6 @@ class EventServiceProvider extends ServiceProvider
         \Illuminate\Mail\Events\MessageSent::class => [
             \App\Listeners\LogSentMessage::class,
         ],
-        \Illuminate\Mail\Events\MessageFailed::class => [
-            \App\Listeners\LogFailedMessage::class,
-        ],
         
         \Illuminate\Notifications\Events\NotificationSent::class => [
             \App\Listeners\BroadcastNotification::class,

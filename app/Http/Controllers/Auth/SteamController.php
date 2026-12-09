@@ -85,7 +85,7 @@ class SteamController extends Controller
                 } else {
                     // Create new user with Steam account
                     $user = User::create([
-                        'name' => $steamUser->getNickname() ?: 'Steam User',
+                        'name' => \App\Support\Username::fromExternal($steamUser->getNickname(), 'steam_' . substr((string) $steamUser->getId(), -6)),
                         'email' => null, // Steam doesn't provide email
                         'steam_id' => $steamUser->getId(),
                         'steam_avatar' => $steamUser->getAvatar(),

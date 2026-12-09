@@ -116,7 +116,7 @@
                                         <div class="text-sm font-medium text-white line-clamp-1">{{ $topic->title }}</div>
                                         <div class="text-xs text-zinc-400 mt-1 line-clamp-1">{{ Str::limit($topic->posts->first()?->content ?? 'No content', 80) }}</div>
                                             <div class="text-xs text-zinc-400 mt-1 line-clamp-1">
-                                                {!! app(\App\Services\BbcodeService::class)->parse(Str::limit($topic->posts->first()?->content ?? 'No content', 80)) !!}
+                                                {{ \App\Services\BbcodeService::excerpt($topic->posts->first()?->content ?? 'No content', 80) }}
                                             </div>
                                     </div>
                                 </div>

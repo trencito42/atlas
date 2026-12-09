@@ -77,6 +77,7 @@
 
 @push('scripts')
 <script>
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('search-input');
     const searchResults = document.getElementById('search-results');
@@ -194,8 +195,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const header = document.createElement('div');
             header.className = 'flex items-center gap-2 mb-4';
             header.innerHTML = `
-                <span class="material-icons text-orange-400">${sections[key].icon}</span>
-                <h2 class="text-xl font-bold text-white">${sections[key].title}</h2>
+                <span class="material-icons text-orange-400">${esc(sections[key].icon)}</span>
+                <h2 class="text-xl font-bold text-white">${esc(sections[key].title)}</h2>
                 <span class="text-zinc-500 text-sm">(${items.length})</span>
             `;
             section.appendChild(header);
@@ -210,43 +211,43 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 if (key === 'users') {
                     resultItem.innerHTML = `
-                        <a href="${item.url}" class="flex items-center gap-3">
-                            <img src="${item.avatar || '/images/default-avatar.jpg'}" alt="${item.name}" class="w-10 h-10 rounded">
+                        <a href="${esc(item.url)}" class="flex items-center gap-3">
+                            <img src="${esc(item.avatar || '/images/default-avatar.jpg')}" alt="${esc(item.name)}" class="w-10 h-10 rounded">
                             <div>
-                                <div class="font-medium text-white">${item.name}</div>
+                                <div class="font-medium text-white">${esc(item.name)}</div>
                             </div>
                         </a>
                     `;
                 } else if (key === 'topics') {
                     resultItem.innerHTML = `
-                        <a href="${item.url}" class="block">
-                            <div class="font-medium text-white mb-1 break-all">${item.title}</div>
+                        <a href="${esc(item.url)}" class="block">
+                            <div class="font-medium text-white mb-1 break-all">${esc(item.title)}</div>
                             <div class="text-sm text-zinc-400">
-                                <span>Posted by <a href="/profile/${item.author}" class="text-orange-400 hover:underline">${item.author}</a></span>
+                                <span>Posted by <a href="/profile/${esc(item.author)}" class="text-orange-400 hover:underline">${esc(item.author)}</a></span>
                                 <span>&bull;</span>
-                                <span>${item.date}</span>
+                                <span>${esc(item.date)}</span>
                             </div>
                         </a>
                     `;
                 } else if (key === 'posts' || key === 'statuses') {
                     resultItem.innerHTML = `
-                        <a href="${item.url}" class="block">
-                            <div class="text-white mb-1 break-all">${item.content}</div>
+                        <a href="${esc(item.url)}" class="block">
+                            <div class="text-white mb-1 break-all">${esc(item.content)}</div>
                             <div class="text-sm text-zinc-400">
-                                <span>Posted by <a href="/profile/${item.author}" class="text-orange-400 hover:underline">${item.author}</a></span>
+                                <span>Posted by <a href="/profile/${esc(item.author)}" class="text-orange-400 hover:underline">${esc(item.author)}</a></span>
                                 <span>&bull;</span>
-                                <span>${item.date}</span>
+                                <span>${esc(item.date)}</span>
                             </div>
                         </a>
                     `;
                 } else if (key === 'servers') {
                     resultItem.innerHTML = `
-                        <a href="${item.url}" class="block">
-                            <div class="font-medium text-white mb-1">${item.name}</div>
-                            <div class="text-sm text-zinc-400 mb-1">${item.description || ''}</div>
+                        <a href="${esc(item.url)}" class="block">
+                            <div class="font-medium text-white mb-1">${esc(item.name)}</div>
+                            <div class="text-sm text-zinc-400 mb-1">${esc(item.description || '')}</div>
                             <div class="flex items-center gap-2 text-xs text-zinc-500">
-                                <span class="bg-zinc-700 px-2 py-1 rounded">${item.game || 'Unknown'}</span>
-                                <span>${item.address}</span>
+                                <span class="bg-zinc-700 px-2 py-1 rounded">${esc(item.game || 'Unknown')}</span>
+                                <span>${esc(item.address)}</span>
                             </div>
                         </a>
                     `;

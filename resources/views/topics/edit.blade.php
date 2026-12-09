@@ -216,7 +216,7 @@
                             <h5 class="text-white font-medium text-base mb-2">{{ $topic->title }}</h5>
                             @if($topic->posts->first())
                                 <div class="text-zinc-300 text-sm leading-relaxed">
-                                 {!! app(\App\Services\BbcodeService::class)->parse(Str::limit($topic->posts->first()->content, 200)) !!}
+                                 {{ \App\Services\BbcodeService::excerpt($topic->posts->first()->content, 200) }}
                                 </div>
                             @endif
                         </div>
