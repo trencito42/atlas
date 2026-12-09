@@ -28,7 +28,7 @@ The numbers come from scripted scans of this repository. Re-run the commands in 
 | R2 | Client-side templates (`chat-box`, `search`, `admin/badges`, `servers/show`) used `innerHTML` with untrusted data | Stored XSS, including on admin pages | Escape every interpolation | ✅ S23 |
 | R3 | No username policy at registration; Steam names used verbatim | Markup in names; 500 error on duplicate Steam names | `App\Support\Username` | ✅ S24 |
 | R4 | Admin-authored HTML widgets are rendered raw | Admin is trusted, but a compromised admin account becomes persistent XSS | Pass through the same sanitizer | ⬜ Phase 7 |
-| R5 | Framework (Laravel 10) and 18 packages with advisories | Unpatched vulnerabilities | Framework upgrade | ⬜ next |
+| R5 | Framework (Laravel 10) and 18 packages with advisories | Unpatched vulnerabilities | Framework upgrade | ✅ Laravel 13.46, `composer audit` clean (ADR-012) |
 
 ### Architecture
 
@@ -37,7 +37,7 @@ The numbers come from scripted scans of this repository. Re-run the commands in 
 | A1 | `AdminController` (44 KB) handles users, groups, forums, settings and more | Untestable, merge conflicts, permission checks scattered | Split per admin area into `Admin\*Controller` with Form Requests and Policies, while building the new Admin CP | ⬜ Phase "Admin CP" |
 | A2 | `User` model (44 KB) contains XP, levels, cosmetics and integrations | Every feature is coupled to the user model; module extraction is blocked | Move XP to a `gamification` ledger service; integrations to their modules; keep relations and accessors only | ⬜ Phase 5 |
 | A3 | Views of 170–300 KB contain queries, business rules and JS | N+1 risk, no reuse, impossible to theme | Rebuild as view components fed by controllers/view models during the frontend rebuild | ⬜ Phase "Frontend" |
-| A4 | Custom SPA router (`public/js/spa-router.js` + `HandleSPARequests`) cuts HTML with a regex | Breaks scripts and Alpine state on navigation; fragile; a second rendering path | Remove; use normal page loads with prefetch, and fetch only for genuinely partial UI | ⬜ Phase "Frontend" |
+| A4 | Custom SPA router (`public/js/spa-router.js` + `HandleSPARequests`) cuts HTML with a regex | Breaks scripts and Alpine state on navigation; fragile; a second rendering path | Remove; use normal page loads with prefetch, and fetch only for genuinely partial UI | ✅ removed (middleware, JS and CSS) |
 | A5 | Two `SidebarManager` services | Duplicate code paths | Removed the unused `App\Services\Sidebar\SidebarManager` | ✅ |
 | A6 | Three ban middlewares (`site.ban.enforce`, `check.banned`, `global.ban.check`) with overlapping logic | Inconsistent behaviour depending on route | Merge into one `EnforceSiteBan` with clear rules | ⬜ |
 | A7 | Settings read ad hoc (`Setting::where('key', …)` in controllers, services and views; no cache) | Repeated queries; no types; no single source of truth | Typed, cached `SettingsRepository` and `CommunitySettings` | 🟡 this pass |

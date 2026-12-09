@@ -15,15 +15,20 @@ Read this first, then IMPLEMENTATION_STATUS.md and PRODUCT_IMPLEMENTATION_ROADMA
 * Never rename a migration that may have run in production; guard it and add a reconciling migration instead.
 * Module migrations are DDL: tests that enable modules use `DatabaseMigrations` (not transactional `RefreshDatabase`), and they simulate the next request with `refreshApplication()` only.
 * The route `/{keyword}` (URL shortener) swallows single-segment test URLs; use multi-segment paths in tests.
-* Full test suite: about 7 minutes (`php vendor/bin/phpunit`). Run the platform tests alone with `php vendor/bin/phpunit tests/Unit tests/Feature/Platform`.
+* Full test suite: about 8 minutes (`php vendor/bin/phpunit`). Run the platform tests alone with `php vendor/bin/phpunit tests/Unit tests/Feature/Platform`.
 
 ## Next steps, in order
 
-1. Laravel upgrade (separate change, smoke tests as guard), then `composer audit`.
-2. Extract `gaming.servers` and move `sb_*` attributes from `App\Models\Server` into the SourceBans module (the model can expose an extension hook, or the module can use `Server::resolveRelationUsing` plus a cast registry).
-3. Installer engine (`platform:install`, `platform:create-admin`), then the web wizard.
-4. Continue the extractions in the roadmap order.
+Done since the last handoff: Laravel 13, settings hierarchy, Admin CP shell, themes, Playful Precision public layout, installer, licensing, updater (see IMPLEMENTATION_STATUS.md and ADR-012..017).
 
+1. Admin CP depth: permission editor that explains inheritance (spatie roles + legacy groups); a reusable searchable/filterable table with bulk actions; split `AdminController` into per-area controllers with Form Requests and Policies.
+2. Restyle legacy admin pages to Admin CP components; replace the ~138 hard-coded hex colours in public views with tokens; skeleton and empty states.
+3. Throttle `UpdateLastSeen` writes (K7); database review with upgrade-safe migrations only.
+4. Extract `gaming.servers` and move `sb_*` attributes into the SourceBans module; continue extractions in roadmap order.
+5. Theme Editor (visual token editor writing a validated `theme.json` to `themes/`).
+6. Separate projects: licence server and customer portal; vendor release-feed tooling; marketing site (claims limited to IMPLEMENTATION_STATUS "Done").
+
+Testing notes: the updater tests use a fake `UpdateEnvironment` and a temp root under `storage/framework/testing`; never point them at the real application root. `InstallerTest` drops all tables in `echo_test`, so do not run DB tests in parallel with the full suite.
 ## Owner actions pending (cannot be done by an agent)
 
 * Rotate the credentials in SECURITY_REMEDIATION.md §1.
