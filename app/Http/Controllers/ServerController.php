@@ -106,21 +106,13 @@ class ServerController extends Controller
     public function store(Request $request)
     {
         $this->authorize('create', Server::class);
-        $data = $request->validate([
+        $data = $request->validate(app(\App\Platform\Extensions\ExtensionRegistry::class)->collect('server.form.rules') + [
             'name' => 'required|string|max:255',
             'ip' => 'required|ip',
             'port' => 'required|integer|min:1|max:65535',
             'game_type' => 'required|in:minecraft,cs2,cs16,samp,ragemp,fivem',
             'description' => 'nullable|string|max:1000',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            // Optional per-server SourceBans++ DB
-            'sb_db_host' => 'nullable|string|max:255',
-            'sb_db_port' => 'nullable|integer|min:1|max:65535',
-            'sb_db_database' => 'nullable|string|max:255',
-            'sb_db_username' => 'nullable|string|max:255',
-            'sb_db_password' => 'nullable|string|max:1024',
-            'sb_db_prefix' => 'nullable|string|max:64',
-            'sb_sid' => 'nullable|integer',
             // Optional per-server CS 1.6 UltimateStats DB
             'cs16_db_host' => 'nullable|string|max:255',
             'cs16_db_port' => 'nullable|integer|min:1|max:65535',
@@ -387,41 +379,11 @@ class ServerController extends Controller
         $uptime = round(($onlineSamples / $totalSamples) * 100, 1);
         $peakPlayers = $stats->max('players') ?? 0;
 
-        // SourceBans++ integration (per-server)
-        $cs2TopPlayers = $cs2Bans = $cs2Staff = [];
-        $sbRepo = new \App\Services\Sourcebans\SourcebansRepository();
-        if ($sbRepo->isConfiguredForServer($server) && $server->sb_sid) {
-            $sbBans = $sbRepo->bansForServerSidOnServer($server, (int)$server->sb_sid, 50);
-            if (!empty($sbBans)) {
-                $cs2Bans = array_map(function($b){
-                    return [
-                        'steam_id' => $b['authid'] ?? null,
-                        'reason' => $b['reason'] ?? null,
-                        'created_at' => isset($b['created']) ? date('c', (int)$b['created']) : null,
-                        'expires_at' => (isset($b['ends']) && (int)$b['ends']>0) ? date('c', (int)$b['ends']) : null,
-                        'admin_name' => $b['admin_name'] ?? ($b['adminIp'] ?? null),
-                        'user' => null,
-                    ];
-                }, $sbBans);
-            }
-            $admins = $sbRepo->adminsOnServer($server);
-            if (!empty($admins)) {
-                $usersBySteam = \App\Models\User::whereIn('steam_id', array_values(array_filter(array_map(function($a){
-                    return \App\Support\SteamIdConverter::toSteam64($a['authid'] ?? '');
-                }, $admins))))->get()->keyBy('steam_id');
-
-                foreach ($admins as $a) {
-                    $s64 = \App\Support\SteamIdConverter::toSteam64($a['authid'] ?? '');
-                    $cs2Staff[] = [
-                        'steam_id' => $a['authid'] ?? null,
-                        'steam_id64' => $s64,
-                        'name' => $a['user'] ?? 'Admin',
-                        'role' => $a['srv_group'] ?? ($a['srv_flags'] ?? 'Admin'),
-                        'user' => $s64 ? ($usersBySteam[$s64] ?? null) : null,
-                    ];
-                }
-            }
-        }
+        // Server-ban list and staff come from modules (e.g. gaming.sourcebans).
+        $cs2TopPlayers = [];
+        $moduleData = app(\App\Platform\Extensions\ExtensionRegistry::class)->collect('server.show', $server);
+        $cs2Bans = $moduleData['cs2Bans'] ?? [];
+        $cs2Staff = $moduleData['cs2Staff'] ?? [];
 
         // Get most played maps for all server types using ping history
         $topMaps = $server->getMostPlayedMaps(4);
@@ -473,21 +435,13 @@ class ServerController extends Controller
     public function update(Request $request, Server $server)
     {
         $this->authorize('update', $server);
-        $data = $request->validate([
+        $data = $request->validate(app(\App\Platform\Extensions\ExtensionRegistry::class)->collect('server.form.rules') + [
             'name' => 'required|string|max:255',
             'ip' => 'required|ip',
             'port' => 'required|integer|min:1|max:65535',
             'game_type' => 'required|in:minecraft,cs2,cs16,samp,ragemp,fivem',
             'description' => 'nullable|string|max:1000',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            // Optional per-server SourceBans++ DB
-            'sb_db_host' => 'nullable|string|max:255',
-            'sb_db_port' => 'nullable|integer|min:1|max:65535',
-            'sb_db_database' => 'nullable|string|max:255',
-            'sb_db_username' => 'nullable|string|max:255',
-            'sb_db_password' => 'nullable|string|max:1024',
-            'sb_db_prefix' => 'nullable|string|max:64',
-            'sb_sid' => 'nullable|integer',
             // Optional per-server CS 1.6 UltimateStats DB
             'cs16_db_host' => 'nullable|string|max:255',
             'cs16_db_port' => 'nullable|integer|min:1|max:65535',

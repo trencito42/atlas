@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Listeners;
+namespace Modules\SourceBans\Listeners;
 
 use Illuminate\Auth\Events\Login;
-use App\Services\Sourcebans\SourcebansRepository;
+use Modules\SourceBans\Services\SourcebansRepository;
 
 class CheckSourcebansOnLogin
 {
@@ -15,7 +15,7 @@ class CheckSourcebansOnLogin
             return;
         }
 
-        $repo = new SourcebansRepository();
+        $repo = app(SourcebansRepository::class);
         // Check bans across all configured per-server SourceBans DBs (and global if present)
         $active = $repo->activeBansForSteam64AcrossAllServers((string) $user->steam_id);
         if (empty($active) && $repo->isConfigured()) {

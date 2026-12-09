@@ -168,7 +168,7 @@ return [
         // App\Providers\BroadcastServiceProvider::class,
         App\Providers\EventServiceProvider::class,
         App\Providers\RouteServiceProvider::class,
-        App\Providers\SourcebansServiceProvider::class,
+        App\Providers\PlatformServiceProvider::class,
         App\Providers\HelperServiceProvider::class,
         App\Providers\SidebarServiceProvider::class,
         App\Providers\BreadcrumbsServiceProvider::class,

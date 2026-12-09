@@ -76,5 +76,6 @@ class Kernel extends HttpKernel
         'site.ban.enforce' => \App\Http\Middleware\EnforceSiteBan::class,
         'check.banned' => \App\Http\Middleware\RedirectBannedUsers::class,
         'global.ban.check' => \App\Http\Middleware\GlobalBanCheck::class,
+        'module' => \App\Http\Middleware\EnsureModuleEnabled::class,
     ];
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Sourcebans;
+namespace Modules\SourceBans\Models;
 
 use Illuminate\Database\Eloquent\Model;
 

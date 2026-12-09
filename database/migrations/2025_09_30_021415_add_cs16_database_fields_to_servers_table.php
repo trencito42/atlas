@@ -13,13 +13,13 @@ return new class extends Migration
     {
         // Idempotent: the same columns are added by 2023_10_25_000001 and
         // 2025_09_30_021415; on a fresh install the servers table is created in between.
-        if (! Schema::hasTable('servers') || ! Schema::hasColumn('servers', 'sb_sid') || Schema::hasColumn('servers', 'cs16_db_host')) {
+        if (! Schema::hasTable('servers') || Schema::hasColumn('servers', 'cs16_db_host')) {
             return;
         }
 
         Schema::table('servers', function (Blueprint $table) {
             // Add fields for CS 1.6 UltimateStats database connection
-            $table->string('cs16_db_host')->nullable()->after('sb_sid');
+            $table->string('cs16_db_host')->nullable();
             $table->integer('cs16_db_port')->nullable()->after('cs16_db_host');
             $table->string('cs16_db_database')->nullable()->after('cs16_db_port');
             $table->string('cs16_db_username')->nullable()->after('cs16_db_database');

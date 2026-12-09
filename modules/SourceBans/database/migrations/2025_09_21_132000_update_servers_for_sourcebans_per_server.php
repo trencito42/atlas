@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasColumn('servers', 'sb_db_host')) {
         Schema::table('servers', function (Blueprint $table) {
             // Add per-server SourceBans fields
             $table->string('sb_db_host')->nullable()->after('image');
@@ -18,6 +19,7 @@ return new class extends Migration
             $table->string('sb_db_prefix')->nullable()->after('sb_db_password'); // e.g., sb_
             $table->unsignedInteger('sb_sid')->nullable()->after('sb_db_prefix'); // SourceBans server id
         });
+        }
 
         Schema::table('servers', function (Blueprint $table) {
             // Drop old CS2 plugin fields and previous sourcebans_sid column

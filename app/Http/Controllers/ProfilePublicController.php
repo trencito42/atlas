@@ -31,12 +31,8 @@ class ProfilePublicController extends Controller
         // Attach recent posts (latest 5) with topic for display
         $user->setRelation('recentPosts', $user->posts()->with('topic')->latest()->take(5)->get());
 
-        // SourceBans++ ban history
-        $sbRepo = new \App\Services\Sourcebans\SourcebansRepository();
-        $banHistory = [];
-        if (!empty($user->steam_id) && $sbRepo->isConfigured()) {
-            $banHistory = $sbRepo->banHistoryForSteam64((string) $user->steam_id, 25);
-        }
+        // Game-server ban history contributed by modules (e.g. gaming.sourcebans)
+        $banHistory = app(\App\Platform\Extensions\ExtensionRegistry::class)->collect('profile.public', $user)['banHistory'] ?? [];
 
                 // CS2 aggregated stats
         $cs2Stats = [];

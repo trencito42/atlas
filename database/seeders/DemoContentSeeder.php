@@ -27,7 +27,7 @@ class DemoContentSeeder extends Seeder
 
         $admin = User::firstOrCreate(
             ['email' => 'admin@example.com'],
-            ['name' => 'Admin', 'password' => Hash::make('password')]
+            ['name' => 'Admin', 'password' => Hash::make('password'), 'email_verified_at' => now()]
         );
         $admin->assignRole('Admin');
         // Attach Administrator group if present
@@ -42,7 +42,7 @@ class DemoContentSeeder extends Seeder
 
         $member = User::firstOrCreate(
             ['email' => 'member@example.com'],
-            ['name' => 'Member', 'password' => Hash::make('password')]
+            ['name' => 'Member', 'password' => Hash::make('password'), 'email_verified_at' => now()]
         );
         $member->assignRole('Member');
         if (class_exists(\App\Models\Group::class)) {

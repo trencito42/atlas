@@ -21,7 +21,6 @@ class EventServiceProvider extends ServiceProvider
         ],
 
         \Illuminate\Auth\Events\Login::class => [
-            \App\Listeners\CheckSourcebansOnLogin::class,
             \App\Listeners\SyncGroupsFromRolesOnLogin::class,
             \App\Listeners\CheckAutoAchievementsOnLogin::class,
         ],

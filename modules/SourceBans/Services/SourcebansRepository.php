@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Services\Sourcebans;
+namespace Modules\SourceBans\Services;
 
-use App\Models\Sourcebans\Ban;
-use App\Models\Sourcebans\Admin;
-use App\Models\Sourcebans\SbServer;
+use Modules\SourceBans\Models\Ban;
+use Modules\SourceBans\Models\Admin;
+use Modules\SourceBans\Models\SbServer;
 use App\Models\Server;
 use App\Support\SteamIdConverter;
 use Illuminate\Support\Facades\DB;
