@@ -5,7 +5,6 @@ namespace App\Notifications;
 use App\Models\Achievement;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class AchievementEarned extends Notification implements ShouldQueue
@@ -46,7 +45,7 @@ class AchievementEarned extends Notification implements ShouldQueue
             'icon' => $this->achievement->icon,
             'points' => $this->achievement->points,
             'url' => route('profile.edit', ['#achievements']),
-            'message' => 'Achievement unlocked: ' . $this->achievement->name
+            'message' => 'Achievement unlocked: '.$this->achievement->name,
         ];
     }
 

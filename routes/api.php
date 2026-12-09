@@ -45,19 +45,19 @@ Route::post('/minecraft/lookup-uuid', [\App\Http\Controllers\Api\MinecraftLinkCo
 Route::get('/forum-stats/{forum}', [\App\Http\Controllers\Api\ForumStatsController::class, 'getForumStats']);
 Route::post('/forum-stats', [\App\Http\Controllers\Api\ForumStatsController::class, 'getMultipleForumStats']);
 Route::get('/link-preview', \App\Http\Controllers\Api\LinkPreviewController::class);
-    
+
 Route::get('/servers', [\App\Http\Controllers\Api\ServerApiController::class, 'index']);
 
 // Plan Player Statistics
 Route::get('/plan/player/{uuid}', function ($uuid) {
     try {
-        $service = new \App\Services\Plan\PlanDatabaseService();
+        $service = new \App\Services\Plan\PlanDatabaseService;
         $stats = $service->getPlayerDetailedStats($uuid);
-        
+
         if (empty($stats)) {
             return response()->json(['error' => 'Player not found'], 404);
         }
-        
+
         return response()->json($stats);
     } catch (\Exception $e) {
         return response()->json(['error' => 'Failed to fetch player statistics'], 500);

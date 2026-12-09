@@ -11,7 +11,7 @@ class Cosmetic extends Model
     use HasFactory;
 
     protected $fillable = [
-        'type','name','slug','rarity','image_path','data','is_active','price'
+        'type', 'name', 'slug', 'rarity', 'image_path', 'data', 'is_active', 'price',
     ];
 
     protected $casts = [

@@ -10,6 +10,7 @@ namespace App\Platform\Extensions;
  *                         collect('server.show', $server)  → merged arrays
  *  - Validation rules:    rules('server.form') (same mechanism, merged)
  *  - View slots:          slot('server.form.fields', 'sourcebans::server-fields')
+ *
  *                         @extensionSlot('server.form.fields', ['server' => $server])
  *  - Navigation:          nav('admin', ['label' => ..., 'route' => ..., 'icon' => ...])
  *
@@ -48,6 +49,7 @@ class ExtensionRegistry
                 $value = $contributor(...$args);
             } catch (\Throwable $e) {
                 report($e);
+
                 continue;
             }
             if (is_array($value)) {
@@ -92,7 +94,7 @@ class ExtensionRegistry
     }
 
     /**
-     * @param array{label:string,route:string,icon?:string,permission?:string,match?:string,priority?:int} $item
+     * @param  array{label:string,route:string,icon?:string,permission?:string,match?:string,priority?:int}  $item
      */
     public function nav(string $menu, array $item): void
     {

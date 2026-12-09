@@ -4,7 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         Schema::create('drafts', function (Blueprint $table) {
@@ -17,8 +18,8 @@ return new class extends Migration {
             $table->string('key');
             $table->mediumText('content')->nullable();
             $table->timestamps();
-            $table->unique(['user_id','key']);
-            $table->index(['draftable_type','draftable_id']);
+            $table->unique(['user_id', 'key']);
+            $table->index(['draftable_type', 'draftable_id']);
         });
     }
 

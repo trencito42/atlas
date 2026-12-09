@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\Server;
 use App\Models\Forum;
+use App\Models\Server;
+use Illuminate\Database\Seeder;
 
 class ServerForumsSeeder extends Seeder
 {
@@ -14,20 +14,22 @@ class ServerForumsSeeder extends Seeder
     public function run(): void
     {
         $servers = Server::all();
-        
+
         if ($servers->isEmpty()) {
             $this->command->info('No servers found. Please create servers first.');
+
             return;
         }
 
         foreach ($servers as $server) {
             $this->command->info("Creating forums for server: {$server->name}");
-            
+
             // Check if server already has forums
             $existingForums = Forum::where('server_id', $server->id)->count();
-            
+
             if ($existingForums > 0) {
                 $this->command->info("Server {$server->name} already has {$existingForums} forums. Skipping...");
+
                 continue;
             }
 
@@ -82,7 +84,7 @@ class ServerForumsSeeder extends Seeder
                 ]);
             }
 
-            $this->command->info("Created main forum and " . count($subforums) . " subforums for {$server->name}");
+            $this->command->info('Created main forum and '.count($subforums)." subforums for {$server->name}");
         }
 
         $this->command->info('Server forums seeding completed!');

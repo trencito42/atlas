@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Support\SteamIdConverter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 class Cs16PluginRepository
 {
@@ -28,7 +27,7 @@ class Cs16PluginRepository
      */
     protected function connectionName(Server $server): string
     {
-        return 'cs16_stats_' . $server->id;
+        return 'cs16_stats_'.$server->id;
     }
 
     /**
@@ -37,7 +36,7 @@ class Cs16PluginRepository
      */
     public function prepareConnection(Server $server): ?string
     {
-        if (!$this->isConfigured($server)) {
+        if (! $this->isConfigured($server)) {
             return null;
         }
 
@@ -63,62 +62,70 @@ class Cs16PluginRepository
         try {
             // Test connection
             DB::connection($name)->getPdo();
+
             return $name;
         } catch (\Throwable $e) {
             Log::error('CS16 DB connection failed', ['server_id' => $server->id, 'error' => $e->getMessage()]);
+
             return null;
         }
     }
 
     /**
      * Get player stats by Steam ID (any format)
-     * 
-     * @param Server $server The server to query
-     * @param string $steamId Steam ID in any format (Steam2, Steam3, Steam64)
+     *
+     * @param  Server  $server  The server to query
+     * @param  string  $steamId  Steam ID in any format (Steam2, Steam3, Steam64)
      * @return array|null Player stats or null if not found/error
      */
     public function getPlayerStats(Server $server, string $steamId): ?array
     {
         $conn = $this->prepareConnection($server);
-        if (!$conn) return null;
+        if (! $conn) {
+            return null;
+        }
 
         // Convert to different steam ID formats to try all possible matches
         $formats = SteamIdConverter::getAllFormats($steamId);
-        if (!$formats) return null;
-        
+        if (! $formats) {
+            return null;
+        }
+
         $tblStats = $server->cs16_tbl_stats ?: 'ultimate_stats';
-        
+
         try {
             // Query for the player's stats using any of the ID formats
             $query = DB::connection($conn)->table($tblStats)
                 ->where('steamid', $formats['steam2']);
 
             $stats = $query->first();
-            if (!$stats) return null;
-            
+            if (! $stats) {
+                return null;
+            }
+
             // Add weapon stats if available
             $weapons = $this->getPlayerWeaponStats($server, $formats['steam2']);
-            
+
             // Calculate additional metrics
             $totalShots = 0;
             $totalHits = 0;
-            
+
             foreach ($weapons as $weapon) {
                 $totalShots += $weapon->shots;
                 $totalHits += $weapon->hits;
             }
-            
+
             $accuracy = $totalShots > 0 ? round(($totalHits / $totalShots) * 100, 1) : 0;
-            
+
             // Get player rank
             $rankQuery = DB::connection($conn)->table($tblStats)
                 ->where('kills', '>', $stats->kills ?? 0)
                 ->count();
             $playerRank = $rankQuery + 1; // Add 1 because ranks start at 1, not 0
-            
+
             // Get total number of players
             $totalPlayers = DB::connection($conn)->table($tblStats)->count();
-            
+
             // Return formatted player stats
             return [
                 'steamid' => $formats['steam64'],
@@ -133,7 +140,7 @@ class Cs16PluginRepository
                 'hits' => $stats->hits ?? 0,
                 'accuracy' => $accuracy,
                 'assists' => $stats->assists ?? 0,
-                'damages' => $stats->damage ?? 0, 
+                'damages' => $stats->damage ?? 0,
                 'score' => $stats->skill ?? 0,
                 'rank' => $playerRank,
                 'total_players' => $totalPlayers,
@@ -145,37 +152,40 @@ class Cs16PluginRepository
                 'bombs_defused' => $stats->defused ?? 0,
                 'weapons' => $weapons,
                 'maps' => $this->getPlayerMapStats($server, $formats['steam2']),
-                'last_connect' => $stats->last_visit ?? $stats->lastconnect ?? null
+                'last_connect' => $stats->last_visit ?? $stats->lastconnect ?? null,
             ];
         } catch (\Throwable $e) {
             Log::error('CS16 getPlayerStats failed', [
-                'server_id' => $server->id, 
+                'server_id' => $server->id,
                 'steam_id' => $steamId,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return null;
         }
     }
-    
+
     /**
      * Get player weapon stats
      */
     public function getPlayerWeaponStats(Server $server, string $steamId2): array
     {
         $conn = $this->prepareConnection($server);
-        if (!$conn) return [];
-        
+        if (! $conn) {
+            return [];
+        }
+
         // Get the weapons table name
         $tblWeapons = $server->cs16_tbl_weapons ?: 'ultimate_stats_weapons';
-        
+
         try {
             // Check if the table exists
             $tables = DB::connection($conn)->select('SHOW TABLES');
-            $tableField = 'Tables_in_' . $server->cs16_db_database;
+            $tableField = 'Tables_in_'.$server->cs16_db_database;
             $weaponsTableExists = false;
-            
+
             foreach ($tables as $table) {
-                if ($table->$tableField === $tblWeapons) {
+                if ($tblWeapons === $table->$tableField) {
                     $weaponsTableExists = true;
                     break;
                 } elseif ($table->$tableField === 'ultimate_stats_weapons' && $tblWeapons !== 'ultimate_stats_weapons') {
@@ -188,79 +198,84 @@ class Cs16PluginRepository
                     break;
                 }
             }
-            
-            if (!$weaponsTableExists) {
+
+            if (! $weaponsTableExists) {
                 Log::warning('CS16 weapons table not found', [
                     'server_id' => $server->id,
                     'database' => $server->cs16_db_database,
-                    'searched_table' => $tblWeapons
+                    'searched_table' => $tblWeapons,
                 ]);
+
                 return [];
             }
-            
+
             $tblStats = $server->cs16_tbl_stats ?: 'ultimate_stats';
-            
+
             // First get the player's ID from the stats table
             $player = DB::connection($conn)->table($tblStats)
                 ->where('steamid', $steamId2)
                 ->first();
-                
-            if (!$player) {
+
+            if (! $player) {
                 Log::warning('CS16 player not found in stats table', [
                     'server_id' => $server->id,
                     'steam_id' => $steamId2,
-                    'table' => $tblStats
+                    'table' => $tblStats,
                 ]);
+
                 return [];
             }
-            
+
             // Get weapons using player_id
             Log::info('CS16 retrieving weapon stats', [
-                'server_id' => $server->id, 
+                'server_id' => $server->id,
                 'table' => $tblWeapons,
-                'player_id' => $player->id
+                'player_id' => $player->id,
             ]);
-            
+
             $weapons = DB::connection($conn)->table($tblWeapons)
                 ->where('player_id', $player->id)
                 ->get()->all();
-            
+
             Log::info('CS16 weapon stats found', [
                 'server_id' => $server->id,
                 'steam_id' => $steamId2,
-                'count' => count($weapons)
+                'count' => count($weapons),
             ]);
-            
+
             return $weapons;
         } catch (\Throwable $e) {
             Log::error('CS16 getPlayerWeaponStats failed', [
                 'server_id' => $server->id,
                 'steam_id' => $steamId2,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return [];
         }
     }
-    
+
     /**
      * Get player map stats
      */
     public function getPlayerMapStats(Server $server, string $steamId2): array
     {
         $conn = $this->prepareConnection($server);
-        if (!$conn) return [];
-        
+        if (! $conn) {
+            return [];
+        }
+
         // Get the maps table name
         $tblMaps = $server->cs16_tbl_maps ?: 'ultimate_stats_maps';
-        
+
         try {
             // Check if any map table exists
             $tables = DB::connection($conn)->select('SHOW TABLES');
-            $tableField = 'Tables_in_' . $server->cs16_db_database;
+            $tableField = 'Tables_in_'.$server->cs16_db_database;
             $mapsTableExists = false;
-            
+
             foreach ($tables as $table) {
-                if ($table->$tableField === $tblMaps) {
+                if ($tblMaps === $table->$tableField) {
                     $mapsTableExists = true;
                     break;
                 } elseif ($table->$tableField === 'ultimate_stats_maps' && $tblMaps !== 'ultimate_stats_maps') {
@@ -273,37 +288,40 @@ class Cs16PluginRepository
                     break;
                 }
             }
-            
+
             // Skip if no maps table exists
-            if (!$mapsTableExists) {
+            if (! $mapsTableExists) {
                 Log::info('CS16 maps table does not exist', [
                     'server_id' => $server->id,
-                    'searched_table' => $tblMaps
+                    'searched_table' => $tblMaps,
                 ]);
+
                 return [];
             }
-            
+
             // Get the stats table name
             $tblStats = $server->cs16_tbl_stats ?: 'ultimate_stats';
-            
+
             // First get the player's ID from the stats table
             $player = DB::connection($conn)->table($tblStats)
                 ->where('steamid', $steamId2)
                 ->first();
-                
-            if (!$player) return [];
-            
+
+            if (! $player) {
+                return [];
+            }
+
             // Get table columns to determine which field to use
             $columns = DB::connection($conn)->select("SHOW COLUMNS FROM `$tblMaps`");
             $usePlayerId = false;
-            
+
             foreach ($columns as $column) {
                 if ($column->Field === 'player_id') {
                     $usePlayerId = true;
                     break;
                 }
             }
-            
+
             // Use appropriate column for query
             if ($usePlayerId) {
                 return DB::connection($conn)->table($tblMaps)
@@ -318,34 +336,37 @@ class Cs16PluginRepository
             Log::error('CS16 getPlayerMapStats failed', [
                 'server_id' => $server->id,
                 'steam_id' => $steamId2,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return [];
         }
     }
-    
+
     /**
      * Get top players by kills
      */
     public function getTopPlayers(Server $server, int $limit = 10): array
     {
         $conn = $this->prepareConnection($server);
-        if (!$conn) return [];
-        
+        if (! $conn) {
+            return [];
+        }
+
         $tblStats = $server->cs16_tbl_stats ?: 'ultimate_stats';
-        
+
         try {
             $players = DB::connection($conn)->table($tblStats)
                 ->orderByDesc('kills')
                 ->limit($limit)
                 ->get();
-                
+
             $result = [];
-            
+
             foreach ($players as $player) {
                 $steam64 = SteamIdConverter::toSteam64($player->steamid ?? null);
                 $user = $steam64 ? User::where('steam_id', $steam64)->first() : null;
-                
+
                 $result[] = [
                     'name' => $player->name,
                     'steamid' => $steam64,
@@ -358,37 +379,40 @@ class Cs16PluginRepository
                     'skill' => $player->skill ?? 0,
                     'score' => $player->skill ?? 0,
                     'playtime_seconds' => $player->time ?? 0,
-                    'user' => $user
+                    'user' => $user,
                 ];
             }
-            
+
             return $result;
         } catch (\Throwable $e) {
             Log::error('CS16 getTopPlayers failed', [
                 'server_id' => $server->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return [];
         }
     }
-    
+
     /**
      * Get server overall stats
      */
     public function getServerStats(Server $server): array
     {
         $conn = $this->prepareConnection($server);
-        if (!$conn) return [];
-        
+        if (! $conn) {
+            return [];
+        }
+
         $tblStats = $server->cs16_tbl_stats ?: 'ultimate_stats';
-        
+
         try {
             $totalPlayers = DB::connection($conn)->table($tblStats)->count();
             $totalKills = DB::connection($conn)->table($tblStats)->sum('kills');
             $totalDeaths = DB::connection($conn)->table($tblStats)->sum('deaths');
             $totalHeadshots = DB::connection($conn)->table($tblStats)->sum('hs_kills');
             $totalPlaytime = DB::connection($conn)->table($tblStats)->sum('time');
-            
+
             return [
                 'total_players' => $totalPlayers,
                 'total_kills' => $totalKills,
@@ -396,24 +420,27 @@ class Cs16PluginRepository
                 'total_headshots' => $totalHeadshots,
                 'headshot_percent' => $totalKills > 0 ? round(($totalHeadshots / $totalKills) * 100, 1) : 0,
                 'total_playtime' => $totalPlaytime,
-                'total_playtime_hours' => round($totalPlaytime / 3600, 1)
+                'total_playtime_hours' => round($totalPlaytime / 3600, 1),
             ];
         } catch (\Throwable $e) {
             Log::error('CS16 getServerStats failed', [
                 'server_id' => $server->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return [];
         }
     }
-    
+
     /**
      * Aggregate stats for a user across all CS1.6 servers
      */
     public function aggregateUserStats(string $steam64, $servers): array
     {
-        if (!ctype_digit($steam64)) return [];
-        
+        if (! ctype_digit($steam64)) {
+            return [];
+        }
+
         $total = [
             'kills' => 0,
             'deaths' => 0,
@@ -429,17 +456,21 @@ class Cs16PluginRepository
             'skill' => 0,
             'score' => 0,
         ];
-        
+
         $validServers = 0;
-        
+
         foreach ($servers as $server) {
-            if (!$server || $server->game_type !== 'cs16') continue;
-            
+            if (! $server || $server->game_type !== 'cs16') {
+                continue;
+            }
+
             $stats = $this->getPlayerStats($server, $steam64);
-            if (!$stats) continue;
-            
+            if (! $stats) {
+                continue;
+            }
+
             $validServers++;
-            
+
             $total['kills'] += $stats['kills'] ?? 0;
             $total['deaths'] += $stats['deaths'] ?? 0;
             $total['headshots'] += $stats['headshots'] ?? 0;
@@ -453,52 +484,54 @@ class Cs16PluginRepository
             $total['rounds_ct'] += $stats['rounds_ct'] ?? 0;
             $total['skill'] += $stats['skill'] ?? 0;
             $total['score'] += $stats['score'] ?? 0;
-            
+
             // Log successful stats found for debugging
-            Log::info("Found CS16 stats", [
+            Log::info('Found CS16 stats', [
                 'server_id' => $server->id,
                 'user_steam_id' => $steam64,
-                'stats' => json_encode($stats)
+                'stats' => json_encode($stats),
             ]);
         }
-        
+
         // Calculate derived statistics
         $total['kd'] = $total['deaths'] > 0 ? round($total['kills'] / $total['deaths'], 2) : $total['kills'];
         $total['hs_percent'] = $total['kills'] > 0 ? round(($total['headshots'] / $total['kills']) * 100, 1) : 0;
         $total['accuracy'] = $total['shots'] > 0 ? round(($total['hits'] / $total['shots']) * 100, 1) : 0;
         $total['avg_skill'] = $validServers > 0 ? round($total['skill'] / $validServers, 0) : 0;
-        
+
         return $total;
     }
-    
+
     /**
      * Get the most used weapons across the server
-     * 
-     * @param Server $server The server to query
-     * @param int $limit Number of top weapons to return
+     *
+     * @param  Server  $server  The server to query
+     * @param  int  $limit  Number of top weapons to return
      * @return array Array of weapons with stats
      */
     public function getTopWeapons(Server $server, int $limit = 5): array
     {
         $conn = $this->prepareConnection($server);
-        if (!$conn) return [];
-        
+        if (! $conn) {
+            return [];
+        }
+
         // Force the weapons table name to ultimate_stats_weapons which we know exists
         $tblWeapons = 'ultimate_stats_weapons';
-        
+
         try {
             // Debug the connection and table
             Log::info('Fetching CS16 weapon stats', [
-                'server_id' => $server->id, 
+                'server_id' => $server->id,
                 'database' => $server->cs16_db_database,
-                'table' => $tblWeapons
+                'table' => $tblWeapons,
             ]);
-            
+
             // Get column names from weapons table
             $columns = DB::connection($conn)->select("SHOW COLUMNS FROM `$tblWeapons`");
             $hasWeaponColumn = false;
             $weaponNameColumn = 'weapon';
-            
+
             // Check if we have a weapon name column
             foreach ($columns as $column) {
                 if ($column->Field === 'weapon' || $column->Field === 'name' || $column->Field === 'weapon_name') {
@@ -507,20 +540,21 @@ class Cs16PluginRepository
                     break;
                 }
             }
-            
-            if (!$hasWeaponColumn) {
+
+            if (! $hasWeaponColumn) {
                 Log::warning('CS16 weapons table has no weapon name column', [
                     'server_id' => $server->id,
-                    'table' => $tblWeapons
+                    'table' => $tblWeapons,
                 ]);
+
                 return [];
             }
-            
+
             // We know the column structure from your database output:
             // - weapon: the weapon name (with weapon_ prefix)
             // - kills: number of kills with this weapon
             // - hs_kills: number of headshot kills
-            
+
             // Group by weapon, sum the kills and headshots
             $weapons = DB::connection($conn)->table($tblWeapons)
                 ->select(
@@ -532,60 +566,63 @@ class Cs16PluginRepository
                 ->orderByDesc('total_kills')
                 ->limit($limit)
                 ->get();
-            
+
             $result = [];
-            
+
             foreach ($weapons as $weapon) {
                 // Since we're selecting the 'weapon' column directly, use that property name
                 $weaponName = $weapon->weapon;
                 $totalKills = $weapon->total_kills ?? 0;
                 $totalHeadshots = $weapon->total_headshots ?? 0;
-                
+
                 // Map CS weapon codes to human-readable names and icons
                 $weaponInfo = $this->mapWeaponNameAndIcon($weaponName);
-                
+
                 $result[] = [
                     'name' => $weaponInfo['name'],
                     'kills' => $totalKills,
                     'headshots' => $totalHeadshots,
-                    'icon' => $weaponInfo['icon']
+                    'icon' => $weaponInfo['icon'],
                 ];
             }
-            
+
             return $result;
-            
+
         } catch (\Throwable $e) {
             Log::error('Failed to get CS16 top weapons', [
                 'server_id' => $server->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return [];
         }
     }
-    
+
     /**
      * Get the most played maps across the server
-     * 
-     * @param Server $server The server to query
-     * @param int $limit Number of top maps to return
+     *
+     * @param  Server  $server  The server to query
+     * @param  int  $limit  Number of top maps to return
      * @return array Array of maps with stats
      */
     public function getTopMaps(Server $server, int $limit = 4): array
     {
         $conn = $this->prepareConnection($server);
-        if (!$conn) return [];
-        
+        if (! $conn) {
+            return [];
+        }
+
         // Get the maps table name
         $tblMaps = $server->cs16_tbl_maps ?: 'ultimate_stats_maps';
-        
+
         try {
             // Check if the table exists
             $tables = DB::connection($conn)->select('SHOW TABLES');
-            $tableField = 'Tables_in_' . $server->cs16_db_database;
+            $tableField = 'Tables_in_'.$server->cs16_db_database;
             $mapsTableExists = false;
-            
+
             foreach ($tables as $table) {
-                if ($table->$tableField === $tblMaps) {
+                if ($tblMaps === $table->$tableField) {
                     $mapsTableExists = true;
                     break;
                 } elseif ($table->$tableField === 'ultimate_stats_maps' && $tblMaps !== 'ultimate_stats_maps') {
@@ -598,43 +635,45 @@ class Cs16PluginRepository
                     break;
                 }
             }
-            
-            if (!$mapsTableExists) {
+
+            if (! $mapsTableExists) {
                 Log::warning('CS16 maps table not found', [
                     'server_id' => $server->id,
                     'database' => $server->cs16_db_database,
-                    'searched_table' => $tblMaps
+                    'searched_table' => $tblMaps,
                 ]);
+
                 return [];
             }
-            
+
             // Get column names from maps table
             $columns = DB::connection($conn)->select("SHOW COLUMNS FROM `$tblMaps`");
             $hasMapColumn = false;
             $mapNameColumn = 'map';
             $roundsColumn = 'rounds';
-            
+
             // Check if we have a map name column
             foreach ($columns as $column) {
                 if ($column->Field === 'map' || $column->Field === 'name' || $column->Field === 'mapname') {
                     $hasMapColumn = true;
                     $mapNameColumn = $column->Field;
                 }
-                
+
                 // Check if we have a rounds column
                 if ($column->Field === 'rounds' || $column->Field === 'count') {
                     $roundsColumn = $column->Field;
                 }
             }
-            
-            if (!$hasMapColumn) {
+
+            if (! $hasMapColumn) {
                 Log::warning('CS16 maps table has no map name column', [
                     'server_id' => $server->id,
-                    'table' => $tblMaps
+                    'table' => $tblMaps,
                 ]);
+
                 return [];
             }
-            
+
             // Group by map, sum the rounds
             $maps = DB::connection($conn)->table($tblMaps)
                 ->select(
@@ -645,34 +684,35 @@ class Cs16PluginRepository
                 ->orderByDesc('total_rounds')
                 ->limit($limit)
                 ->get();
-            
+
             $result = [];
-            
+
             foreach ($maps as $map) {
                 $mapName = $map->$mapNameColumn;
                 $totalRounds = $map->total_rounds ?? 0;
-                
+
                 // Get a simplified map name for image
                 $imageCode = $this->simplifyMapName($mapName);
-                
+
                 $result[] = [
                     'name' => $mapName,
                     'rounds' => $totalRounds,
-                    'image' => $imageCode
+                    'image' => $imageCode,
                 ];
             }
-            
+
             return $result;
-            
+
         } catch (\Throwable $e) {
             Log::error('Failed to get CS16 top maps', [
                 'server_id' => $server->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return [];
         }
     }
-    
+
     /**
      * Map CS 1.6 weapon codes to human-readable names and icons
      */
@@ -710,21 +750,21 @@ class Cs16PluginRepository
             'flashbang' => ['name' => 'Flashbang', 'icon' => 'flashbang'],
             'smokegrenade' => ['name' => 'Smoke Grenade', 'icon' => 'smokegrenade'],
         ];
-        
+
         // Log the original weapon code for debugging
         Log::info('Mapping weapon name', ['original' => $weaponCode]);
-        
+
         // Clean up the weapon code - remove prefixes like weapon_
         $code = strtolower($weaponCode);
         $code = str_replace(['weapon_', 'knife_', 'grenade_'], '', $code);
-        
+
         // Return the mapped name and icon or use the original code as fallback
         return $map[$code] ?? [
-            'name' => ucfirst(str_replace('weapon_', '', $weaponCode)), 
-            'icon' => 'generic'
+            'name' => ucfirst(str_replace('weapon_', '', $weaponCode)),
+            'icon' => 'generic',
         ];
     }
-    
+
     /**
      * Simplify map name for image reference
      */
@@ -732,7 +772,7 @@ class Cs16PluginRepository
     {
         // Remove prefixes like de_, cs_, etc.
         $simplified = preg_replace('/^(de|cs|as|he|ka|fy|awp|aim|am|gg|scoutzknivez|35hp)_/', '', strtolower($mapName));
-        
+
         // Common CS map names
         $commonMaps = [
             'dust2' => 'dust2',
@@ -750,7 +790,7 @@ class Cs16PluginRepository
             'assault' => 'assault',
             'militia' => 'militia',
         ];
-        
+
         return $commonMaps[$simplified] ?? 'generic';
     }
 }

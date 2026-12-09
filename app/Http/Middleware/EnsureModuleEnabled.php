@@ -14,9 +14,7 @@ use Illuminate\Http\Request;
  */
 class EnsureModuleEnabled
 {
-    public function __construct(private readonly ModuleRegistry $modules)
-    {
-    }
+    public function __construct(private readonly ModuleRegistry $modules) {}
 
     public function handle(Request $request, Closure $next, string $moduleId)
     {

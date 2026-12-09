@@ -34,21 +34,21 @@ class AchievementCriterion extends Model
     {
         return $this->belongsTo(Achievement::class);
     }
-    
+
     /**
      * Get a human-readable description of this criterion
      */
     public function getReadableDescription(): string
     {
         // If a custom description was provided, use that
-        if (!empty($this->description)) {
+        if (! empty($this->description)) {
             return $this->description;
         }
-        
+
         // Otherwise generate one based on the type, operation and value
         $operationText = $this->getOperationText();
         $valueText = $this->formatValue();
-        
+
         switch ($this->type) {
             case 'post_count':
                 return "User has {$operationText} {$valueText} posts";
@@ -71,7 +71,7 @@ class AchievementCriterion extends Model
             case 'server_added':
                 return "User has added {$operationText} {$valueText} servers";
             case 'profile_complete':
-                return "User has completed their profile";
+                return 'User has completed their profile';
             case 'forum_visit_count':
                 return "User has visited the forum {$operationText} {$valueText} times";
             case 'chat_message_count':
@@ -84,7 +84,7 @@ class AchievementCriterion extends Model
                 return "{$this->type}: {$operationText} {$valueText}";
         }
     }
-    
+
     /**
      * Get human-readable text for the operation
      */
@@ -105,7 +105,7 @@ class AchievementCriterion extends Model
                 return $this->operation;
         }
     }
-    
+
     /**
      * Format the value based on the criterion type
      */
@@ -115,9 +115,10 @@ class AchievementCriterion extends Model
         if ($this->type === 'group_member') {
             // Try to get the group name
             $group = Group::where('id', $this->value)->first();
+
             return $group ? $group->name : $this->value;
         }
-        
+
         // Just return the value as is for now
         return $this->value;
     }

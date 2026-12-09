@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Http\Controllers;
-use App\Services\AuditLogger;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,7 +47,7 @@ class ProfileController extends Controller
         switch ($section) {
             case 'profile':
                 // Basic profile fields
-                foreach (['name','email','bio'] as $field) {
+                foreach (['name', 'email', 'bio'] as $field) {
                     if (array_key_exists($field, $validated)) {
                         $updates[$field] = $validated[$field];
                     }
@@ -66,7 +67,7 @@ class ProfileController extends Controller
                         Storage::disk('public')->delete(str_replace('/storage/', '', $user->avatar));
                     }
                     $avatarPath = $request->file('avatar')->store('avatars', 'public');
-                    $updates['avatar'] = '/storage/' . $avatarPath;
+                    $updates['avatar'] = '/storage/'.$avatarPath;
                     $updates['prefer_custom_avatar'] = true; // using custom avatar now
                 } else {
                     // Only touch this flag when present in this section
@@ -94,7 +95,7 @@ class ProfileController extends Controller
                         Storage::disk('public')->delete(str_replace('/storage/', '', $user->cover_image));
                     }
                     $coverPath = $request->file('cover_image')->store('covers', 'public');
-                    $updates['cover_image'] = '/storage/' . $coverPath;
+                    $updates['cover_image'] = '/storage/'.$coverPath;
                 }
                 // Theme preference
                 if (array_key_exists('theme_preference', $validated)) {
@@ -191,4 +192,3 @@ class ProfileController extends Controller
         return Redirect::to('/');
     }
 }
-

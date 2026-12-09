@@ -43,11 +43,11 @@ class LoginRequest extends FormRequest
 
         // We no longer block login for invalid usernames, but will log it for admin awareness
         $user = \App\Models\User::where('email', $this->email)->first();
-        if ($user && !$user->isNameAllowed()) {
+        if ($user && ! $user->isNameAllowed()) {
             \Illuminate\Support\Facades\Log::warning('User login with potentially invalid username', [
                 'email' => $this->email,
                 'name' => $user->name,
-                'id' => $user->id
+                'id' => $user->id,
             ]);
         }
 

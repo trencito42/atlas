@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\SubscriptionPlan;
 use App\Models\Group;
+use App\Models\SubscriptionPlan;
+use Illuminate\Database\Seeder;
 
 class SubscriptionPlansSeeder extends Seeder
 {
@@ -44,9 +44,9 @@ class SubscriptionPlansSeeder extends Seeder
                 ],
                 'server_benefits' => null,
                 'sort_order' => 10,
-                'is_active' => true
+                'is_active' => true,
             ],
-            
+
             // All-access plan
             [
                 'name' => 'Full Access Bundle',
@@ -67,7 +67,7 @@ class SubscriptionPlansSeeder extends Seeder
                     'Custom title colors',
                     'Priority support',
                     'Ad-free experience',
-                    '2x XP multiplier'
+                    '2x XP multiplier',
                 ],
                 'server_benefits' => [
                     'Reserved server slots',
@@ -75,11 +75,11 @@ class SubscriptionPlansSeeder extends Seeder
                     'Custom in-game tags',
                     'Extended gameplay features',
                     'Vote priority for maps and modes',
-                    'Extended weapon customization'
+                    'Extended weapon customization',
                 ],
                 'sort_order' => 20,
-                'is_active' => true
-            ]
+                'is_active' => true,
+            ],
         ];
 
         // Create or update plans

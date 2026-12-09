@@ -3,21 +3,21 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Topic;
+use App\Models\Forum;
 use App\Models\Post;
 use App\Models\Server;
-use App\Models\Forum;
+use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 class LinkPreviewController extends Controller
 {
     public function __invoke(Request $request)
     {
         $url = $request->query('url');
-        if (!$url) {
+        if (! $url) {
             return response()->json(['error' => 'Missing url parameter'], 422);
         }
 
@@ -32,17 +32,19 @@ class LinkPreviewController extends Controller
         $fragment = parse_url($url, PHP_URL_FRAGMENT);
 
         // /topics/{id}
-        if (preg_match('#^/topics/(\d+)$#', rtrim($path,'/'), $m)) {
-            $topicId = (int)$m[1];
-            $topic = Topic::with(['forum','user'])->find($topicId);
-            if (!$topic) return response()->json(['error' => 'Not found'], 404);
+        if (preg_match('#^/topics/(\d+)$#', rtrim($path, '/'), $m)) {
+            $topicId = (int) $m[1];
+            $topic = Topic::with(['forum', 'user'])->find($topicId);
+            if (! $topic) {
+                return response()->json(['error' => 'Not found'], 404);
+            }
             if (auth()->check() && Gate::denies('access-forum', $topic->forum)) {
                 return response()->json(['error' => 'Forbidden'], 403);
             }
 
             // If fragment references a post
             if ($fragment && preg_match('#^post-(\d+)$#', $fragment, $pm)) {
-                $post = Post::with('user')->where('topic_id',$topic->id)->find($pm[1]);
+                $post = Post::with('user')->where('topic_id', $topic->id)->find($pm[1]);
                 if ($post && $post->topic_id === $topic->id && $post->user) {
                     return response()->json([
                         'type' => 'post',
@@ -75,10 +77,12 @@ class LinkPreviewController extends Controller
         }
 
         // /servers/{id}
-        if (preg_match('#^/servers/(\d+)$#', rtrim($path,'/'), $m)) {
-            $serverId = (int)$m[1];
+        if (preg_match('#^/servers/(\d+)$#', rtrim($path, '/'), $m)) {
+            $serverId = (int) $m[1];
             $server = Server::with('latestStat')->find($serverId);
-            if (!$server) return response()->json(['error' => 'Not found'], 404);
+            if (! $server) {
+                return response()->json(['error' => 'Not found'], 404);
+            }
 
             $stat = $server->latestStat;
             $isOnline = $stat && $stat->is_online;
@@ -101,7 +105,7 @@ class LinkPreviewController extends Controller
         }
 
         // /servers (servers list)
-        if (preg_match('#^/servers/?$#', rtrim($path,'/'))) {
+        if (preg_match('#^/servers/?$#', rtrim($path, '/'))) {
             return response()->json([
                 'type' => 'servers_list',
                 'title' => 'Game Servers',
@@ -111,10 +115,12 @@ class LinkPreviewController extends Controller
         }
 
         // /forums/{id}
-        if (preg_match('#^/forums/(\d+)$#', rtrim($path,'/'), $m)) {
-            $forumId = (int)$m[1];
+        if (preg_match('#^/forums/(\d+)$#', rtrim($path, '/'), $m)) {
+            $forumId = (int) $m[1];
             $forum = Forum::find($forumId);
-            if (!$forum) return response()->json(['error' => 'Not found'], 404);
+            if (! $forum) {
+                return response()->json(['error' => 'Not found'], 404);
+            }
             if (auth()->check() && Gate::denies('access-forum', $forum)) {
                 return response()->json(['error' => 'Forbidden'], 403);
             }
@@ -130,7 +136,7 @@ class LinkPreviewController extends Controller
         }
 
         // /forums (forums list)
-        if (preg_match('#^/forums/?$#', rtrim($path,'/'))) {
+        if (preg_match('#^/forums/?$#', rtrim($path, '/'))) {
             return response()->json([
                 'type' => 'forums_list',
                 'title' => 'Community Forums',
@@ -140,15 +146,17 @@ class LinkPreviewController extends Controller
         }
 
         // /profile/{username}
-        if (preg_match('#^/profile/([^/]+)$#', rtrim($path,'/'), $m)) {
+        if (preg_match('#^/profile/([^/]+)$#', rtrim($path, '/'), $m)) {
             $username = urldecode($m[1]);
             $user = User::where('name', $username)->first();
-            if (!$user) return response()->json(['error' => 'Not found'], 404);
+            if (! $user) {
+                return response()->json(['error' => 'Not found'], 404);
+            }
 
             return response()->json([
                 'type' => 'profile',
                 'user_id' => $user->id,
-                'title' => $user->name . "'s Profile",
+                'title' => $user->name."'s Profile",
                 'description' => $user->bio ? self::trimExcerpt($user->bio, 100) : null,
                 'user' => [
                     'id' => $user->id,
@@ -160,7 +168,7 @@ class LinkPreviewController extends Controller
         }
 
         // Root / (homepage)
-        if (preg_match('#^/?$#', rtrim($path,'/'))) {
+        if (preg_match('#^/?$#', rtrim($path, '/'))) {
             return response()->json([
                 'type' => 'homepage',
                 'title' => config('product.community.name'),
@@ -180,6 +188,7 @@ class LinkPreviewController extends Controller
         $plain = strip_tags($plain);
         // Clean up whitespace
         $plain = preg_replace('/\s+/', ' ', $plain);
+
         return Str::limit(trim($plain), $limit);
     }
 }

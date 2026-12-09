@@ -13,9 +13,7 @@ class ModuleRepository
     /** @var list<string> */
     private array $errors = [];
 
-    public function __construct(private readonly string $modulesPath)
-    {
-    }
+    public function __construct(private readonly string $modulesPath) {}
 
     /** @return array<string,ModuleManifest> keyed by module id */
     public function all(): array
@@ -27,16 +25,18 @@ class ModuleRepository
         $this->manifests = [];
         $this->errors = [];
 
-        foreach (glob($this->modulesPath . '/*/module.json') ?: [] as $file) {
+        foreach (glob($this->modulesPath.'/*/module.json') ?: [] as $file) {
             try {
                 $manifest = ModuleManifest::fromFile($file);
             } catch (ModuleException $e) {
                 $this->errors[] = $e->getMessage();
+
                 continue;
             }
 
             if (isset($this->manifests[$manifest->id])) {
                 $this->errors[] = "Duplicate module id '{$manifest->id}' in {$manifest->path}.";
+
                 continue;
             }
 

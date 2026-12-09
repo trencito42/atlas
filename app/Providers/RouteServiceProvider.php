@@ -18,11 +18,11 @@ class RouteServiceProvider extends ServiceProvider
      * @var string
      */
     public const HOME = '/';
-    
+
     /**
      * The path to verification notice route.
      * Users who have not verified their email will be redirected here.
-     * 
+     *
      * @var string
      */
     public const VERIFICATION = '/verify-email';
@@ -44,16 +44,16 @@ class RouteServiceProvider extends ServiceProvider
             // Apply basic web middleware
             Route::middleware(['web'])
                 ->group(base_path('routes/web.php'));
-                
+
             // Auth routes already have their own middleware defined inside the file
             Route::middleware(['web'])
                 ->group(base_path('routes/auth.php'));
-                
+
             // Apply all required middlewares to protected routes
             $this->mapProtectedRoutes();
         });
     }
-    
+
     /**
      * Map routes that require authentication, email verification and ban checks
      */
@@ -63,16 +63,16 @@ class RouteServiceProvider extends ServiceProvider
         Route::middleware(['web', 'auth', 'verified', 'check.banned'])
             ->group(function () {
                 // The dashboard route is defined in web.php
-                
+
                 // Forum posting and topic creation routes
                 Route::post('/topics', [\App\Http\Controllers\TopicController::class, 'store'])->name('topics.store');
                 Route::post('/posts', [\App\Http\Controllers\PostController::class, 'store'])->name('posts.store');
-                
+
                 // Profile routes
                 Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
                 Route::patch('/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
                 Route::delete('/profile', [\App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
-                
+
                 // Other protected features
                 // Add here any other routes that should require authentication and email verification
             });

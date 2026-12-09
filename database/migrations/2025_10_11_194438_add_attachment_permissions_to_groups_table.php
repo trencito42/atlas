@@ -17,16 +17,16 @@ return new class extends Migration
             $table->boolean('can_download_attachments')->default(true);
             $table->boolean('can_delete_own_attachments')->default(true);
             $table->boolean('can_delete_any_attachments')->default(false);
-            
+
             // File size limits
             $table->unsignedBigInteger('max_attachment_size')->default(5242880); // 5MB default
             $table->unsignedInteger('max_attachments_per_post')->default(5);
             $table->unsignedBigInteger('daily_attachment_quota')->default(52428800); // 50MB daily default
-            
+
             // File type restrictions
             $table->json('allowed_attachment_types')->nullable(); // null means all allowed types
             $table->json('blocked_attachment_types')->nullable(); // additional blocked types
-            
+
             // Special permissions
             $table->boolean('attachments_require_approval')->default(false);
             $table->boolean('can_upload_executable_files')->default(false);

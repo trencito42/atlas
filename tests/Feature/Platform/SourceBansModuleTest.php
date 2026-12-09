@@ -94,7 +94,7 @@ class SourceBansModuleTest extends TestCase
 
     public function test_module_routes_guard_returns_404_when_disabled(): void
     {
-        \Illuminate\Support\Facades\Route::middleware(['web', 'module:' . self::ID])
+        \Illuminate\Support\Facades\Route::middleware(['web', 'module:'.self::ID])
             ->get('/__probe/module-guard', fn () => 'ok');
 
         $this->get('/__probe/module-guard')->assertNotFound();

@@ -14,20 +14,20 @@ return new class extends Migration
         Schema::table('topics', function (Blueprint $table) {
             $table->string('slug')->unique()->after('title');
         });
-        
+
         // Populate existing topics with slugs
         $topics = \App\Models\Topic::all();
         foreach ($topics as $topic) {
             $slug = \Illuminate\Support\Str::slug($topic->title);
             $originalSlug = $slug;
             $counter = 1;
-            
+
             // Ensure uniqueness
             while (\App\Models\Topic::where('slug', $slug)->where('id', '!=', $topic->id)->exists()) {
-                $slug = $originalSlug . '-' . $counter;
+                $slug = $originalSlug.'-'.$counter;
                 $counter++;
             }
-            
+
             $topic->update(['slug' => $slug]);
         }
     }

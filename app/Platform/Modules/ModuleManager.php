@@ -24,8 +24,7 @@ class ModuleManager
         private readonly ModuleRepository $repository,
         private readonly ModuleRegistry $registry,
         private readonly Entitlements $entitlements,
-    ) {
-    }
+    ) {}
 
     /**
      * Every discovered module with its stored state.
@@ -69,7 +68,7 @@ class ModuleManager
             $this->runMigrations($manifest);
         } catch (\Throwable $e) {
             $this->markFailed($manifest, $e);
-            throw new ModuleException("Installing {$id} failed: " . $e->getMessage(), 0, $e);
+            throw new ModuleException("Installing {$id} failed: ".$e->getMessage(), 0, $e);
         }
 
         $record = PlatformModule::updateOrCreate(['module_id' => $id], [
@@ -141,7 +140,7 @@ class ModuleManager
         }
 
         if ($dependents = $this->dependents($id, [ModuleState::Enabled])) {
-            throw new ModuleException("{$id} is required by enabled module(s): " . implode(', ', $dependents) . '. Disable them first.');
+            throw new ModuleException("{$id} is required by enabled module(s): ".implode(', ', $dependents).'. Disable them first.');
         }
 
         $record = $this->records()[$id];
@@ -166,7 +165,7 @@ class ModuleManager
         }
 
         if ($dependents = $this->dependents($id, [ModuleState::Installed, ModuleState::Enabled, ModuleState::Disabled])) {
-            throw new ModuleException("{$id} is still required by: " . implode(', ', $dependents) . '.');
+            throw new ModuleException("{$id} is still required by: ".implode(', ', $dependents).'.');
         }
 
         if ($purge) {
@@ -216,7 +215,7 @@ class ModuleManager
         ]);
 
         if ($exit !== 0) {
-            throw new ModuleException(trim(Artisan::output()) ?: 'migrate exited with code ' . $exit);
+            throw new ModuleException(trim(Artisan::output()) ?: 'migrate exited with code '.$exit);
         }
     }
 
@@ -241,7 +240,7 @@ class ModuleManager
         }
 
         if ($manifest->hasMigrations()) {
-            $names = array_map(fn ($f) => basename($f, '.php'), glob($manifest->migrationsPath() . '/*.php'));
+            $names = array_map(fn ($f) => basename($f, '.php'), glob($manifest->migrationsPath().'/*.php'));
             DB::table(config('database.migrations', 'migrations'))->whereIn('migration', $names)->delete();
         }
     }

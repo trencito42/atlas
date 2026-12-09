@@ -20,7 +20,9 @@ class ContentFilterService
         } catch (\Throwable $e) {
             $raw = '';
         }
-        if ($raw === '') return [];
+        if ($raw === '') {
+            return [];
+        }
         // Normalize separators: commas and newlines
         $raw = str_replace(["\r\n", "\r"], "\n", $raw);
         $parts = preg_split('/[\n,]+/', $raw);
@@ -28,8 +30,10 @@ class ContentFilterService
             $w = trim($w);
             // remove surrounding quotes if pasted with quotes
             $w = preg_replace('/^\"|\"$/', '', $w);
+
             return $w !== '' ? mb_strtolower($w) : '';
         }, $parts))));
+
         return $words;
     }
 
@@ -40,28 +44,36 @@ class ContentFilterService
     {
         $hay = mb_strtolower($text);
         foreach ($this->bannedWords() as $w) {
-            if ($w === '') continue;
+            if ($w === '') {
+                continue;
+            }
             if (mb_strpos($hay, $w) !== false) {
                 return $w;
             }
         }
+
         return null;
     }
 
     /**
      * Validate multiple fields. Returns an array of matches [field => word] for any offending field.
      *
-     * @param array<string,string> $fields
+     * @param  array<string,string>  $fields
      * @return array<string,string>
      */
     public function findInFields(array $fields): array
     {
         $off = [];
         foreach ($fields as $k => $v) {
-            if (!is_string($v)) continue;
+            if (! is_string($v)) {
+                continue;
+            }
             $w = $this->findInText($v);
-            if ($w !== null) { $off[$k] = $w; }
+            if ($w !== null) {
+                $off[$k] = $w;
+            }
         }
+
         return $off;
     }
 }

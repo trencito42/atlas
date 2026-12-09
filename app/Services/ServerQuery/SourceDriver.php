@@ -8,7 +8,7 @@ class SourceDriver implements GameQueryDriver
 {
     public function query(string $host, int $port): array
     {
-        $query = new SourceQuery();
+        $query = new SourceQuery;
         $attempts = [
             ['engine' => SourceQuery::SOURCE, 'port' => $port],
             ['engine' => SourceQuery::SOURCE, 'port' => $port + 1], // common LinuxGSM query port
@@ -22,7 +22,8 @@ class SourceDriver implements GameQueryDriver
         foreach ($attempts as $try) {
             try {
                 $query->Disconnect();
-            } catch (\Throwable $e) { /* ignore */ }
+            } catch (\Throwable $e) { /* ignore */
+            }
             try {
                 $start = microtime(true);
                 $query->Connect($host, (int) $try['port'], 7, $try['engine']);
@@ -30,12 +31,12 @@ class SourceDriver implements GameQueryDriver
                 $ping = round((microtime(true) - $start) * 1000); // ms
                 $players = [];
                 $detailedPlayersAvailable = false;
-                
+
                 // Try to get detailed player list
-                try { 
-                    $players = $query->GetPlayers(); 
+                try {
+                    $players = $query->GetPlayers();
                     $detailedPlayersAvailable = true;
-                } catch (\Throwable $eP) { 
+                } catch (\Throwable $eP) {
                     // For GoldSource (CS 1.6) servers, try with longer timeout
                     if ($try['engine'] === SourceQuery::GOLDSOURCE) {
                         try {
@@ -53,23 +54,25 @@ class SourceDriver implements GameQueryDriver
                     $playerIndex = 0;
                     foreach ($players as $p) {
                         $name = is_array($p) ? ($p['Name'] ?? null) : (is_object($p) ? ($p->Name ?? null) : null);
-                        if (!$name) continue;
+                        if (! $name) {
+                            continue;
+                        }
                         $score = is_array($p) ? ($p['Frags'] ?? $p['Score'] ?? null) : (is_object($p) ? ($p->Frags ?? $p->Score ?? null) : null);
                         $time = is_array($p) ? ($p['Time'] ?? null) : (is_object($p) ? ($p->Time ?? null) : null);
                         $team = is_array($p) ? ($p['Team'] ?? null) : (is_object($p) ? ($p->Team ?? null) : null);
-                        
+
                         // Additional team detection from various possible fields
                         if ($team === null) {
                             $team = is_array($p) ? ($p['team'] ?? $p['TeamID'] ?? $p['side'] ?? null) : (is_object($p) ? ($p->team ?? $p->TeamID ?? $p->side ?? null) : null);
                         }
-                        
+
                         // Try to extract team from player name or other indicators
                         $detectedTeam = null;
                         $originalName = $name; // Keep original name for user matching
-                        
+
                         if ($team !== null) {
                             // Normalize team values to standard format
-                            $teamStr = strtolower(trim((string)$team));
+                            $teamStr = strtolower(trim((string) $team));
                             if (in_array($teamStr, ['ct', 'counter-terrorist', 'counter-terrorists', '2', '3'])) {
                                 $detectedTeam = 'CT';
                             } elseif (in_array($teamStr, ['t', 'terrorist', 'terrorists', '1', '2'])) {
@@ -79,7 +82,7 @@ class SourceDriver implements GameQueryDriver
                             } else {
                                 // Try to parse numeric team IDs (common in Source games)
                                 if (is_numeric($teamStr)) {
-                                    $teamId = (int)$teamStr;
+                                    $teamId = (int) $teamStr;
                                     if ($teamId === 0) {
                                         $detectedTeam = 'SPEC';
                                     } elseif ($teamId === 1) {
@@ -108,13 +111,13 @@ class SourceDriver implements GameQueryDriver
                                 $name = $originalName;
                             }
                         }
-                        
+
                         // For CS2/CS servers, if no team is detected, try to balance teams
                         // This is a fallback for servers that don't provide team info
                         // But only if the player has a score (indicating they're actually playing)
                         $gameInfo = $info['Game'] ?? $info['GameDescription'] ?? '';
                         if ($detectedTeam === null && (
-                            stripos($gameInfo, 'counter-strike') !== false || 
+                            stripos($gameInfo, 'counter-strike') !== false ||
                             stripos($gameInfo, 'cs2') !== false ||
                             stripos($gameInfo, 'cs:') !== false
                         )) {
@@ -126,22 +129,22 @@ class SourceDriver implements GameQueryDriver
                                 $detectedTeam = ($playerIndex % 2 === 0) ? 'CT' : 'T';
                             }
                         }
-                        
+
                         // Some drivers return Time as seconds; format mm:ss string lazily in view if needed
                         $playerEntries[] = [
-                            'name' => (string)$name,
-                            'original_name' => (string)$originalName,
-                            'score' => is_numeric($score) ? (int)$score : null,
+                            'name' => (string) $name,
+                            'original_name' => (string) $originalName,
+                            'score' => is_numeric($score) ? (int) $score : null,
                             'time' => $time,
                             'team' => $detectedTeam,
                         ];
-                        
+
                         $playerIndex++;
                     }
                 }
                 // Get player count - prefer detailed list count, fallback to server info
                 $playerCount = $detailedPlayersAvailable ? count($players) : ($info['Players'] ?? null);
-                
+
                 return [
                     'is_online' => true,
                     'players' => $playerCount,
@@ -154,10 +157,11 @@ class SourceDriver implements GameQueryDriver
                 ];
             } catch (\Throwable $e) {
                 $lastError = $e->getMessage();
+
                 continue;
             }
         }
 
-        return [ 'is_online' => false, 'players' => null, 'max_players' => null, 'map' => null, 'ping' => null, 'error' => $lastError ];
+        return ['is_online' => false, 'players' => null, 'max_players' => null, 'map' => null, 'ping' => null, 'error' => $lastError];
     }
 }

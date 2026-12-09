@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Server;
 use App\Models\ServerStat;
-use App\Services\ServerQuery\QueryManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -14,9 +13,9 @@ class ServerController extends Controller
     public function index()
     {
         // Cache the entire servers page data for 5 minutes for dramatic performance improvement
-        $cacheKey = 'servers_index_page_' . request('page', 1);
-        
-        $pageData = Cache::remember($cacheKey, 300, function() {
+        $cacheKey = 'servers_index_page_'.request('page', 1);
+
+        $pageData = Cache::remember($cacheKey, 300, function () {
             // Optimize servers query - only load what's needed for display
             $servers = Server::with(['latestStat'])
                 ->select('id', 'name', 'ip', 'port', 'game_type', 'created_at')
@@ -24,30 +23,30 @@ class ServerController extends Controller
                 ->paginate(12);
 
             // Cache heavy calculations for longer periods
-            $totalServers = Cache::remember('servers_total_count', 600, function() {
+            $totalServers = Cache::remember('servers_total_count', 600, function () {
                 return Server::count();
             });
-            
-            $gameTypes = Cache::remember('server_game_types', 1800, function() {
+
+            $gameTypes = Cache::remember('server_game_types', 1800, function () {
                 return Server::select('game_type')->distinct()->pluck('game_type');
             });
-            
+
             // Simplified stats calculation using direct queries
-            $serverStats = Cache::remember('server_overview_stats', 300, function() {
+            $serverStats = Cache::remember('server_overview_stats', 300, function () {
                 $latestStats = DB::table('server_stats as ss1')
                     ->select('server_id', 'players', 'max_players', 'is_online')
                     ->whereRaw('ss1.queried_at = (SELECT MAX(queried_at) FROM server_stats ss2 WHERE ss2.server_id = ss1.server_id)')
                     ->get();
-                    
+
                 return [
                     'onlineServers' => $latestStats->where('is_online', 1)->count(),
                     'totalPlayers' => $latestStats->sum('players'),
-                    'maxCapacity' => $latestStats->sum('max_players')
+                    'maxCapacity' => $latestStats->sum('max_players'),
                 ];
             });
-            
+
             // Simplified activity data - use fewer data points for better performance
-            $activityData = Cache::remember('server_activity_12h', 600, function() {
+            $activityData = Cache::remember('server_activity_12h', 600, function () {
                 // Use 2-hour intervals instead of hourly for better performance
                 $stats = ServerStat::selectRaw('
                         FLOOR(HOUR(queried_at)/2)*2 as hour_group,
@@ -64,19 +63,20 @@ class ServerController extends Controller
                     $hourGroup = now()->subHours($i)->format('H');
                     $hourGroup = floor($hourGroup / 2) * 2;
                     $hourData = $stats->firstWhere('hour_group', $hourGroup);
-                    
+
                     $activityData[] = [
                         'hour' => $hourGroup,
                         'players' => $hourData ? round($hourData->avg_players) : 0,
-                        'servers' => $hourData ? $hourData->online_servers : 0
+                        'servers' => $hourData ? $hourData->online_servers : 0,
                     ];
                 }
+
                 return $activityData;
             });
-            
+
             return compact('servers', 'totalServers', 'gameTypes', 'activityData') + $serverStats;
         });
-        
+
         // Extract data from cache
         $servers = $pageData['servers'];
         $totalServers = $pageData['totalServers'];
@@ -87,10 +87,10 @@ class ServerController extends Controller
         $maxCapacity = $pageData['maxCapacity'];
 
         return view('servers.index', compact(
-            'servers', 
-            'totalServers', 
-            'onlineServers', 
-            'totalPlayers', 
+            'servers',
+            'totalServers',
+            'onlineServers',
+            'totalPlayers',
             'maxCapacity',
             'gameTypes',
             'activityData'
@@ -100,6 +100,7 @@ class ServerController extends Controller
     public function create()
     {
         $this->authorize('create', Server::class);
+
         return view('servers.create');
     }
 
@@ -130,9 +131,9 @@ class ServerController extends Controller
         $server = Server::create($data);
 
         // Save important topics setting if provided
-        if (!empty($request->input('important_topics'))) {
+        if (! empty($request->input('important_topics'))) {
             \App\Models\Setting::updateOrCreate(
-                ['key' => 'server_' . $server->id . '_important_topics'],
+                ['key' => 'server_'.$server->id.'_important_topics'],
                 ['value' => trim($request->input('important_topics'))]
             );
         }
@@ -140,37 +141,37 @@ class ServerController extends Controller
         // Auto-create server forums
         $forumCategories = [
             'Admin Requests',
-            'Unban Appeals', 
-            'General Discussion'
+            'Unban Appeals',
+            'General Discussion',
         ];
-        
+
         foreach ($forumCategories as $category) {
             \App\Models\Forum::create([
                 'name' => $category,
-                'description' => $category . ' forum for ' . $server->name,
-                'server_id' => $server->id
+                'description' => $category.' forum for '.$server->name,
+                'server_id' => $server->id,
             ]);
         }
-        
+
         return redirect()->route('servers.index')->with('status', 'Server created successfully!');
     }
 
     public function show(Server $server)
     {
-        $server->load(['stats' => function($query) {
+        $server->load(['stats' => function ($query) {
             $query->orderByDesc('queried_at')->take(24);
         }]);
 
         // Live query for current status/players (fresh)
-        $live = (new \App\Services\ServerQuery\QueryManager())->query($server);
-        
+        $live = (new \App\Services\ServerQuery\QueryManager)->query($server);
+
         // Get top players from CS 1.6 stats if available
         $cs16TopPlayers = [];
         $cs16TopWeapons = [];
         $cs16TopMaps = [];
         if ($server->game_type === 'cs16') {
             try {
-                $cs16repo = new \App\Services\Cs16Plugin\Cs16PluginRepository();
+                $cs16repo = new \App\Services\Cs16Plugin\Cs16PluginRepository;
                 if ($cs16repo->isConfigured($server)) {
                     $cs16TopPlayers = $cs16repo->getTopPlayers($server, 10);
                     $cs16ServerStats = $cs16repo->getServerStats($server);
@@ -188,59 +189,67 @@ class ServerController extends Controller
         try {
             $raw = $live['players_list'] ?? [];
             $items = [];
-            foreach ((array)$raw as $p) {
+            foreach ((array) $raw as $p) {
                 if (is_array($p)) {
-                    $name = (string)($p['name'] ?? $p['Name'] ?? $p['player'] ?? '');
-                    if ($name === '') continue;
-                    
+                    $name = (string) ($p['name'] ?? $p['Name'] ?? $p['player'] ?? '');
+                    if ($name === '') {
+                        continue;
+                    }
+
                     // Store both original name (for user matching) and display name
                     $originalName = $name;
-                    
+
                     // Check if name was modified by team prefix removal
                     if (isset($p['original_name'])) {
                         $originalName = $p['original_name'];
                     }
-                    
-                    $items[] = [ 
-                        'name' => $name, 
+
+                    $items[] = [
+                        'name' => $name,
                         'original_name' => $originalName,
-                        'score' => $p['score'] ?? null, 
+                        'score' => $p['score'] ?? null,
                         'time' => $p['time'] ?? null,
                         'team' => $p['team'] ?? null,
-                        'ping' => $p['ping'] ?? null
+                        'ping' => $p['ping'] ?? null,
                     ];
                 } else {
-                    $name = trim((string)$p);
-                    if ($name === '') continue;
-                    $items[] = [ 
-                        'name' => $name, 
+                    $name = trim((string) $p);
+                    if ($name === '') {
+                        continue;
+                    }
+                    $items[] = [
+                        'name' => $name,
                         'original_name' => $name,
-                        'score' => null, 
+                        'score' => null,
                         'time' => null,
                         'team' => null,
-                        'ping' => null
+                        'ping' => null,
                     ];
                 }
             }
             // Get both display names and original names for user matching
-            $displayNames = array_values(array_unique(array_map(fn($i)=>$i['name'], $items)));
-            $originalNames = array_values(array_unique(array_map(fn($i)=>$i['original_name'], $items)));
+            $displayNames = array_values(array_unique(array_map(fn ($i) => $i['name'], $items)));
+            $originalNames = array_values(array_unique(array_map(fn ($i) => $i['original_name'], $items)));
             $allNames = array_values(array_unique(array_merge($displayNames, $originalNames)));
-            
-            if (!empty($allNames)) {
+
+            if (! empty($allNames)) {
                 $users = \App\Models\User::query()
                     ->whereIn('steam_username', $allNames)
                     ->orWhereIn('minecraft_username', $allNames)
                     ->orWhereIn('name', $allNames)
-                    ->get(['id','name','steam_username','steam_id','steam_avatar','minecraft_username','minecraft_uuid','avatar','email'])
+                    ->get(['id', 'name', 'steam_username', 'steam_id', 'steam_avatar', 'minecraft_username', 'minecraft_uuid', 'avatar', 'email'])
                     ->all();
                 $bySteam = [];
                 $byMinecraft = [];
                 $byName = [];
-                foreach ($users as $u) { 
-                    if ($u->steam_username) $bySteam[$u->steam_username] = $u;
-                    if ($u->minecraft_username) $byMinecraft[$u->minecraft_username] = $u;
-                    $byName[$u->name] = $u; 
+                foreach ($users as $u) {
+                    if ($u->steam_username) {
+                        $bySteam[$u->steam_username] = $u;
+                    }
+                    if ($u->minecraft_username) {
+                        $byMinecraft[$u->minecraft_username] = $u;
+                    }
+                    $byName[$u->name] = $u;
                 }
                 $playerIndex = 0;
                 foreach ($items as $it) {
@@ -248,17 +257,17 @@ class ServerController extends Controller
                     // For Minecraft servers, prioritize minecraft_username matching
                     if ($server->game_type === 'minecraft') {
                         $user = $byMinecraft[$it['name']] ?? ($byName[$it['name']] ?? ($bySteam[$it['name']] ?? null));
-                        if (!$user && $it['original_name'] !== $it['name']) {
+                        if (! $user && $it['original_name'] !== $it['name']) {
                             $user = $byMinecraft[$it['original_name']] ?? ($byName[$it['original_name']] ?? ($bySteam[$it['original_name']] ?? null));
                         }
                     } else {
                         // For other servers (CS, etc.), prioritize steam_username matching
                         $user = $bySteam[$it['name']] ?? ($byName[$it['name']] ?? ($byMinecraft[$it['name']] ?? null));
-                        if (!$user && $it['original_name'] !== $it['name']) {
+                        if (! $user && $it['original_name'] !== $it['name']) {
                             $user = $bySteam[$it['original_name']] ?? ($byName[$it['original_name']] ?? ($byMinecraft[$it['original_name']] ?? null));
                         }
                     }
-                    
+
                     // For CS2 servers, if no team is assigned, distribute players between teams
                     $team = $it['team'];
                     if ($team === null && in_array($server->game_type, ['cs2', 'cs16'])) {
@@ -269,7 +278,7 @@ class ServerController extends Controller
                             $team = ($playerIndex % 2 === 0) ? 'CT' : 'T';
                         }
                     }
-                    
+
                     $playersDetailed[] = [
                         'name' => $it['name'],
                         'original_name' => $it['original_name'],
@@ -292,23 +301,23 @@ class ServerController extends Controller
         try {
             $ids = [];
             foreach ($playersDetailed as $pd) {
-                if (!empty($pd['user'])) {
+                if (! empty($pd['user'])) {
                     $uid = $pd['user']->id;
                     // Short TTL so presence clears quickly when user leaves (2 minutes)
-                    \Illuminate\Support\Facades\Cache::put('user:' . $uid . ':playing_on_server', $server->id, 120);
+                    \Illuminate\Support\Facades\Cache::put('user:'.$uid.':playing_on_server', $server->id, 120);
                     $ids[] = $uid;
                 }
             }
             // Clear users previously marked on this server but no longer present now
-            $prev = \Illuminate\Support\Facades\Cache::get('server:' . $server->id . ':playing_user_ids', []);
+            $prev = \Illuminate\Support\Facades\Cache::get('server:'.$server->id.':playing_user_ids', []);
             $current = array_values(array_unique($ids));
             $toClear = array_diff($prev, $current);
             foreach ($toClear as $uid) {
-                if (\Illuminate\Support\Facades\Cache::get('user:' . $uid . ':playing_on_server') === $server->id) {
-                    \Illuminate\Support\Facades\Cache::forget('user:' . $uid . ':playing_on_server');
+                if (\Illuminate\Support\Facades\Cache::get('user:'.$uid.':playing_on_server') === $server->id) {
+                    \Illuminate\Support\Facades\Cache::forget('user:'.$uid.':playing_on_server');
                 }
             }
-            \Illuminate\Support\Facades\Cache::put('server:' . $server->id . ':playing_user_ids', $current, 120);
+            \Illuminate\Support\Facades\Cache::put('server:'.$server->id.':playing_user_ids', $current, 120);
         } catch (\Throwable $e) {
             // ignore cache failures
         }
@@ -318,20 +327,26 @@ class ServerController extends Controller
             $latest = $server->latestStat; // relationship method available; may be null if none
             $stale = true;
             if ($latest && isset($latest->queried_at)) {
-                try { $stale = $latest->queried_at->lt(now()->subMinutes(2)); } catch (\Throwable $e) { $stale = true; }
+                try {
+                    $stale = $latest->queried_at->lt(now()->subMinutes(2));
+                } catch (\Throwable $e) {
+                    $stale = true;
+                }
             }
-            if (!$latest || $stale) {
+            if (! $latest || $stale) {
                 \App\Models\ServerStat::create([
-                    'server_id'   => $server->id,
-                    'players'     => $live['players'] ?? 0,
+                    'server_id' => $server->id,
+                    'players' => $live['players'] ?? 0,
                     'max_players' => $live['max_players'] ?? 0,
-                    'map'         => $live['map'] ?? null,
-                    'is_online'   => $live['is_online'] ?? false,
-                    'queried_at'  => now(),
+                    'map' => $live['map'] ?? null,
+                    'is_online' => $live['is_online'] ?? false,
+                    'queried_at' => now(),
                 ]);
                 // Reload the short history after insert
                 $server->unsetRelation('stats');
-                $server->load(['stats' => function($query) { $query->orderByDesc('queried_at')->take(24); }]);
+                $server->load(['stats' => function ($query) {
+                    $query->orderByDesc('queried_at')->take(24);
+                }]);
             }
         } catch (\Throwable $e) {
             // silently ignore
@@ -340,9 +355,9 @@ class ServerController extends Controller
         // Important topics defined by admins for this server
         $importantTopics = [];
         try {
-            $raw = (string) (\App\Models\Setting::where('key', 'server_' . $server->id . '_important_topics')->value('value') ?? '');
+            $raw = (string) (\App\Models\Setting::where('key', 'server_'.$server->id.'_important_topics')->value('value') ?? '');
             $ids = array_values(array_filter(array_map('intval', array_filter(array_map('trim', explode(',', $raw))))));
-            if (!empty($ids)) {
+            if (! empty($ids)) {
                 $importantTopics = \App\Models\Topic::whereIn('id', $ids)->latest('updated_at')->limit(8)->get();
             }
         } catch (\Throwable $e) {
@@ -358,18 +373,20 @@ class ServerController extends Controller
         // Recent activity: latest topics/posts related to this server's forums
         $forumIds = $forums->pluck('id');
         $recentTopics = \App\Models\Topic::whereIn('forum_id', $forumIds)
-            ->latest('updated_at')->take(5)->get(['id','title','updated_at']);
-        $recentPosts = \App\Models\Post::whereHas('topic', fn($q)=>$q->whereIn('forum_id',$forumIds))
-            ->latest('created_at')->take(5)->get(['id','created_at']);
+            ->latest('updated_at')->take(5)->get(['id', 'title', 'updated_at']);
+        $recentPosts = \App\Models\Post::whereHas('topic', fn ($q) => $q->whereIn('forum_id', $forumIds))
+            ->latest('created_at')->take(5)->get(['id', 'created_at']);
         $recentActivity = [];
         foreach ($recentTopics as $t) {
-            $recentActivity[] = ['type'=>'topic','message' => 'Topic: '.$t->title, 'time' => $t->updated_at->diffForHumans(), 'id' => $t->id];
+            $recentActivity[] = ['type' => 'topic', 'message' => 'Topic: '.$t->title, 'time' => $t->updated_at->diffForHumans(), 'id' => $t->id];
         }
         foreach ($recentPosts as $p) {
-            $recentActivity[] = ['type'=>'post','message' => 'New post', 'time' => $p->created_at->diffForHumans(), 'id' => $p->id];
+            $recentActivity[] = ['type' => 'post', 'message' => 'New post', 'time' => $p->created_at->diffForHumans(), 'id' => $p->id];
         }
         // Sort by time (approximate order by combining)
-        usort($recentActivity, function($a,$b){ return strcmp($b['time'], $a['time']); });
+        usort($recentActivity, function ($a, $b) {
+            return strcmp($b['time'], $a['time']);
+        });
         $recentActivity = array_slice($recentActivity, 0, 8);
 
         // Uptime and peak players from recent stats
@@ -429,6 +446,7 @@ class ServerController extends Controller
     public function edit(Server $server)
     {
         $this->authorize('update', $server);
+
         return view('servers.edit', compact('server'));
     }
 
@@ -480,17 +498,18 @@ class ServerController extends Controller
         // Save important topics setting if provided (can also be empty to clear)
         if ($request->has('important_topics')) {
             \App\Models\Setting::updateOrCreate(
-                ['key' => 'server_' . $server->id . '_important_topics'],
-                ['value' => trim((string)$request->input('important_topics'))]
+                ['key' => 'server_'.$server->id.'_important_topics'],
+                ['value' => trim((string) $request->input('important_topics'))]
             );
         }
+
         return redirect()->route('servers.index')->with('status', 'Server updated successfully!');
     }
 
     public function destroy(Server $server)
     {
         $this->authorize('delete', $server);
-        
+
         // Delete associated image
         if ($server->image) {
             \Storage::disk('public')->delete($server->image);
@@ -498,6 +517,7 @@ class ServerController extends Controller
 
         // Forums will be deleted automatically via cascade foreign key
         $server->delete();
+
         return redirect()->route('servers.index')->with('status', 'Server deleted successfully!');
     }
 }

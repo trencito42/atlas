@@ -1,10 +1,8 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use App\Models\Group;
 use App\Models\User;
+use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
 {
@@ -13,7 +11,7 @@ return new class extends Migration
         // Find both VIP and Premium groups
         $vipGroup = Group::where('name', 'VIP')->first();
         $premiumGroup = Group::where('name', 'Premium')->first();
-        
+
         if ($vipGroup && $premiumGroup) {
             // Merge users from Premium group to VIP group
             $premiumUsers = $premiumGroup->users;
@@ -23,17 +21,17 @@ return new class extends Migration
                 // Remove from Premium group
                 $premiumGroup->users()->detach($user->id);
             }
-            
+
             // Delete the Premium group
             $premiumGroup->delete();
-            
+
             echo "Merged Premium group into VIP group\n";
-        } elseif ($premiumGroup && !$vipGroup) {
+        } elseif ($premiumGroup && ! $vipGroup) {
             // Rename Premium to VIP
             $premiumGroup->update(['name' => 'VIP']);
             echo "Renamed Premium group to VIP\n";
         }
-        
+
         // Ensure VIP group has proper settings
         $vipGroup = Group::where('name', 'VIP')->first();
         if ($vipGroup) {
@@ -42,10 +40,10 @@ return new class extends Migration
                 'priority' => 60,
                 'description' => 'Supporters and VIP members',
                 'permissions' => [
-                    'create_topics','create_posts','edit_posts',
-                    'send_private_messages','upload_avatars','upload_covers',
-                    'view_chat','send_chat',
-                ]
+                    'create_topics', 'create_posts', 'edit_posts',
+                    'send_private_messages', 'upload_avatars', 'upload_covers',
+                    'view_chat', 'send_chat',
+                ],
             ]);
             echo "Updated VIP group settings\n";
         }

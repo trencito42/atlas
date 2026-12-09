@@ -2,9 +2,8 @@
 
 namespace App\Policies;
 
-use App\Models\UserSubscription;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
+use App\Models\UserSubscription;
 
 class UserSubscriptionPolicy
 {

@@ -28,6 +28,7 @@ class LiftBanOnAppealApproved
         $prefix = (string) ($server->sb_db_prefix ?: '');
         if (! preg_match('/^[A-Za-z0-9_]*$/', $prefix)) {
             Log::warning('SourceBans unban skipped: invalid table prefix', ['server_id' => $server->id]);
+
             return;
         }
 

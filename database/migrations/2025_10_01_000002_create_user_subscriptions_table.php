@@ -29,7 +29,7 @@ return new class extends Migration
             // Foreign keys
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('plan_id')->references('id')->on('subscription_plans')->onDelete('cascade');
-            
+
             // Indexes
             $table->index(['user_id', 'status']);
             $table->index('expires_at');

@@ -14,6 +14,7 @@ class UpdateLastSeen
             $user = auth()->user();
             $user->forceFill(['last_seen' => now()])->saveQuietly();
         }
+
         return $next($request);
     }
 }

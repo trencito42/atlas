@@ -6,4 +6,3 @@ class SbServer extends BaseModel
 {
     protected string $baseTable = 'servers';
 }
-

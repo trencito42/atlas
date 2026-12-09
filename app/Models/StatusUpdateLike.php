@@ -10,9 +10,15 @@ class StatusUpdateLike extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['status_update_id','user_id'];
+    protected $fillable = ['status_update_id', 'user_id'];
 
-    public function status(): BelongsTo { return $this->belongsTo(StatusUpdate::class, 'status_update_id'); }
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function status(): BelongsTo
+    {
+        return $this->belongsTo(StatusUpdate::class, 'status_update_id');
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }
-

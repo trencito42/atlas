@@ -25,8 +25,10 @@ class AchievementController extends Controller
             // TODO: Add your achievement sync logic here
             $count++;
         }
+
         return back()->with('success', "Achievements resynced for {$count} users.");
     }
+
     public function __construct()
     {
         $this->middleware(['auth', 'role:Admin']);
@@ -42,7 +44,7 @@ class AchievementController extends Controller
         $breadcrumbs = [
             ['title' => 'Home', 'url' => route('home')],
             ['title' => 'Admin', 'url' => route('admin.dashboard'), 'icon' => 'admin_panel_settings'],
-            ['title' => 'Achievements', 'url' => null]
+            ['title' => 'Achievements', 'url' => null],
         ];
 
         return view('admin.achievements.index', compact('achievements', 'breadcrumbs'));
@@ -69,25 +71,25 @@ class AchievementController extends Controller
             'points' => 'required|integer|min:0|max:1000',
             'type' => 'required|in:manual,automatic',
         ]);
-        
+
         $validated['is_active'] = $request->has('is_active');
-        
+
         // Handle criteria for automatic achievements
         if ($validated['type'] === 'automatic') {
             $criteriaData = $request->input('criteria', []);
-            
+
             // Process multi-criteria format
             if (isset($criteriaData['items']) && is_array($criteriaData['items'])) {
                 // Filter out any empty items
-                $criteriaData['items'] = array_filter($criteriaData['items'], function($item) {
-                    return !empty($item['type']);
+                $criteriaData['items'] = array_filter($criteriaData['items'], function ($item) {
+                    return ! empty($item['type']);
                 });
-                
+
                 // Make sure logic is either AND or OR
-                $criteriaData['logic'] = in_array(strtoupper($criteriaData['logic'] ?? ''), ['AND', 'OR']) 
-                    ? strtoupper($criteriaData['logic']) 
+                $criteriaData['logic'] = in_array(strtoupper($criteriaData['logic'] ?? ''), ['AND', 'OR'])
+                    ? strtoupper($criteriaData['logic'])
                     : 'AND';
-                
+
                 // If no valid criteria items, set to null
                 if (empty($criteriaData['items'])) {
                     $validated['criteria'] = null;
@@ -96,10 +98,10 @@ class AchievementController extends Controller
                 }
             } else {
                 // Legacy single-criteria format
-                if (!empty($criteriaData['type'])) {
+                if (! empty($criteriaData['type'])) {
                     $validated['criteria'] = [
                         'logic' => 'AND',
-                        'items' => [$criteriaData]
+                        'items' => [$criteriaData],
                     ];
                 } else {
                     $validated['criteria'] = null;
@@ -112,7 +114,7 @@ class AchievementController extends Controller
         Achievement::create($validated);
 
         return redirect()->route('admin.achievements.index')
-                        ->with('success', 'Achievement created successfully!');
+            ->with('success', 'Achievement created successfully!');
     }
 
     /**
@@ -122,10 +124,10 @@ class AchievementController extends Controller
     {
         $achievement->loadCount('users');
         $recentRecipients = $achievement->users()
-                                       ->latest('user_achievements.awarded_at')
-                                       ->limit(10)
-                                       ->get();
-        
+            ->latest('user_achievements.awarded_at')
+            ->limit(10)
+            ->get();
+
         return view('admin.achievements.show', compact('achievement', 'recentRecipients'));
     }
 
@@ -150,25 +152,25 @@ class AchievementController extends Controller
             'points' => 'required|integer|min:0|max:1000',
             'type' => 'required|in:manual,automatic',
         ]);
-        
+
         $validated['is_active'] = $request->has('is_active');
 
         // Handle criteria for automatic achievements
         if ($validated['type'] === 'automatic') {
             $criteriaData = $request->input('criteria', []);
-            
+
             // Process multi-criteria format
             if (isset($criteriaData['items']) && is_array($criteriaData['items'])) {
                 // Filter out any empty items
-                $criteriaData['items'] = array_filter($criteriaData['items'], function($item) {
-                    return !empty($item['type']);
+                $criteriaData['items'] = array_filter($criteriaData['items'], function ($item) {
+                    return ! empty($item['type']);
                 });
-                
+
                 // Make sure logic is either AND or OR
-                $criteriaData['logic'] = in_array(strtoupper($criteriaData['logic'] ?? ''), ['AND', 'OR']) 
-                    ? strtoupper($criteriaData['logic']) 
+                $criteriaData['logic'] = in_array(strtoupper($criteriaData['logic'] ?? ''), ['AND', 'OR'])
+                    ? strtoupper($criteriaData['logic'])
                     : 'AND';
-                
+
                 // If no valid criteria items, set to null
                 if (empty($criteriaData['items'])) {
                     $validated['criteria'] = null;
@@ -177,10 +179,10 @@ class AchievementController extends Controller
                 }
             } else {
                 // Legacy single-criteria format
-                if (!empty($criteriaData['type'])) {
+                if (! empty($criteriaData['type'])) {
                     $validated['criteria'] = [
                         'logic' => 'AND',
-                        'items' => [$criteriaData]
+                        'items' => [$criteriaData],
                     ];
                 } else {
                     $validated['criteria'] = null;
@@ -193,7 +195,7 @@ class AchievementController extends Controller
         $achievement->update($validated);
 
         return redirect()->route('admin.achievements.index')
-                        ->with('success', 'Achievement updated successfully!');
+            ->with('success', 'Achievement updated successfully!');
     }
 
     /**
@@ -204,7 +206,7 @@ class AchievementController extends Controller
         $achievement->delete();
 
         return redirect()->route('admin.achievements.index')
-                        ->with('success', 'Achievement deleted successfully!');
+            ->with('success', 'Achievement deleted successfully!');
     }
 
     /**
@@ -217,7 +219,7 @@ class AchievementController extends Controller
         ]);
 
         $user = User::findOrFail($validated['user_id']);
-        
+
         if ($user->awardAchievement($achievement, Auth::user())) {
             return back()->with('success', "Achievement '{$achievement->name}' awarded to {$user->name}!");
         } else {
@@ -235,7 +237,7 @@ class AchievementController extends Controller
         ]);
 
         $user = User::findOrFail($validated['user_id']);
-        
+
         if ($user->achievements()->detach($achievement->id)) {
             return back()->with('success', "Achievement '{$achievement->name}' removed from {$user->name}!");
         } else {
@@ -249,19 +251,19 @@ class AchievementController extends Controller
     public function searchRecipients(Request $request, Achievement $achievement)
     {
         $query = $request->get('q', '');
-        
+
         if (strlen($query) < 2) {
             return response()->json([]);
         }
-        
+
         $users = $achievement->users()
-                            ->where(function($q) use ($query) {
-                                $q->where('name', 'LIKE', "%{$query}%")
-                                  ->orWhere('email', 'LIKE', "%{$query}%");
-                            })
-                            ->limit(10)
-                            ->get(['users.id', 'users.name', 'users.email', 'users.avatar']);
-        
+            ->where(function ($q) use ($query) {
+                $q->where('name', 'LIKE', "%{$query}%")
+                    ->orWhere('email', 'LIKE', "%{$query}%");
+            })
+            ->limit(10)
+            ->get(['users.id', 'users.name', 'users.email', 'users.avatar']);
+
         return response()->json($users);
     }
 }

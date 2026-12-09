@@ -29,15 +29,16 @@ class RecalculateUserXp extends Command
 
         if ($userId) {
             $user = \App\Models\User::find($userId);
-            if (!$user) {
+            if (! $user) {
                 $this->error("User with ID {$userId} not found.");
+
                 return 1;
             }
 
             $this->info("Recalculating XP for user: {$user->name}");
             $user->recalculateTotalXp();
             $user->assignLevel();
-            $this->info("XP recalculated: {$user->total_xp} XP, Level: " . ($user->level ? $user->level->name : 'None'));
+            $this->info("XP recalculated: {$user->total_xp} XP, Level: ".($user->level ? $user->level->name : 'None'));
         } else {
             $this->info('Recalculating XP for all users...');
 

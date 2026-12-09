@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use Database\Seeders\BanBypassPermissionSeeder;
+use Illuminate\Console\Command;
 
 class SeedBanBypassPermissions extends Command
 {
@@ -27,13 +27,13 @@ class SeedBanBypassPermissions extends Command
     public function handle()
     {
         $this->info('Seeding ban bypass permissions...');
-        
-        $seeder = new BanBypassPermissionSeeder();
+
+        $seeder = new BanBypassPermissionSeeder;
         $seeder->setCommand($this);
         $seeder->run();
-        
+
         $this->info('Ban bypass permissions have been seeded successfully!');
-        
+
         return Command::SUCCESS;
     }
 }

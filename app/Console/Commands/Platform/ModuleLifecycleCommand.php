@@ -25,12 +25,14 @@ class ModuleLifecycleCommand extends Command
 
         if ($action === 'refresh') {
             $registry->rebuild();
-            $this->info('Module cache rebuilt: ' . $registry->cacheFile());
+            $this->info('Module cache rebuilt: '.$registry->cacheFile());
+
             return self::SUCCESS;
         }
 
         if ($id === '') {
             $this->error('A module id is required.');
+
             return self::INVALID;
         }
 
@@ -54,10 +56,11 @@ class ModuleLifecycleCommand extends Command
                             $this->line("  - table {$t}");
                         }
                         foreach ($m->ownedColumns as $t => $cols) {
-                            $this->line("  - columns {$t}." . implode(", {$t}.", $cols));
+                            $this->line("  - columns {$t}.".implode(", {$t}.", $cols));
                         }
                         if (! $this->option('force') && ! $this->confirm('Delete this data permanently?', false)) {
                             $this->info('Cancelled. Nothing was changed.');
+
                             return self::FAILURE;
                         }
                     }
@@ -65,14 +68,16 @@ class ModuleLifecycleCommand extends Command
                     break;
                 default:
                     $this->error("Unknown action '{$action}'.");
+
                     return self::INVALID;
             }
         } catch (ModuleException $e) {
             $this->error($e->getMessage());
+
             return self::FAILURE;
         }
 
-        $this->info("{$id}: " . $manager->state($id)->value);
+        $this->info("{$id}: ".$manager->state($id)->value);
 
         return self::SUCCESS;
     }

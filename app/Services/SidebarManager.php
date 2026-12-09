@@ -3,18 +3,17 @@
 namespace App\Services;
 
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
 
 class SidebarManager
 {
     protected Collection $widgets;
-    
+
     public function __construct()
     {
         $this->widgets = collect([]);
         $this->registerDefaultWidgets();
     }
-    
+
     /**
      * Register a widget with the sidebar manager
      */
@@ -27,19 +26,20 @@ class SidebarManager
             'sort_order' => $sortOrder,
             'permissions' => $permissions,
         ]);
-        
+
         return $this;
     }
-    
+
     /**
      * Deregister a widget by ID
      */
     public function deregister(string $id): self
     {
         $this->widgets->forget($id);
+
         return $this;
     }
-    
+
     /**
      * Get all registered widgets
      */
@@ -47,7 +47,7 @@ class SidebarManager
     {
         return $this->widgets->sortBy('sort_order');
     }
-    
+
     /**
      * Get all widgets that the user has permission to see
      */
@@ -59,24 +59,24 @@ class SidebarManager
                 if (empty($widget['permissions'])) {
                     return true;
                 }
-                
+
                 // Check if logged in
-                if (!$user) {
+                if (! $user) {
                     return false;
                 }
-                
+
                 // Check if user has any of the required permissions or roles
                 foreach ($widget['permissions'] as $permission) {
                     if ($user->hasPermissionTo($permission) || $user->hasRole($permission)) {
                         return true;
                     }
                 }
-                
+
                 return false;
             })
             ->sortBy('sort_order');
     }
-    
+
     /**
      * Register default widgets
      */
@@ -89,7 +89,7 @@ class SidebarManager
             'widgets.followed_users_online',
             5
         );
-        
+
         // Online Players Widget
         $this->register(
             'online_players',
@@ -97,7 +97,7 @@ class SidebarManager
             'widgets.online_players',
             10
         );
-        
+
         // Server Status Widget
         $this->register(
             'server_status',
@@ -105,7 +105,7 @@ class SidebarManager
             'widgets.server_status',
             20
         );
-        
+
         // Players on Servers Widget
         $this->register(
             'server_players',
@@ -113,7 +113,7 @@ class SidebarManager
             'widgets.server_players',
             25
         );
-        
+
         // Recent Topics Widget
         $this->register(
             'recent_topics',
@@ -122,7 +122,7 @@ class SidebarManager
             30
         );
     }
-    
+
     /**
      * Get a specific widget by ID
      */

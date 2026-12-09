@@ -11,12 +11,13 @@ class CosmeticAdminController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['auth','admin.access']);
+        $this->middleware(['auth', 'admin.access']);
     }
 
     public function index()
     {
         $cosmetics = Cosmetic::orderByDesc('created_at')->paginate(25);
+
         return view('admin.cosmetics.index', compact('cosmetics'));
     }
 
@@ -35,10 +36,10 @@ class CosmeticAdminController extends Controller
             'image' => 'nullable|image|max:2048',
             'price' => 'nullable|integer|min:0',
             'is_active' => 'sometimes|boolean',
-            'data_json' => 'nullable|string'
+            'data_json' => 'nullable|string',
         ]);
         $slug = $data['slug'] ?? Str::slug($data['name']);
-        if (Cosmetic::where('slug',$slug)->exists()) {
+        if (Cosmetic::where('slug', $slug)->exists()) {
             $slug .= '-'.Str::lower(Str::random(4));
         }
         $payload = [
@@ -50,20 +51,21 @@ class CosmeticAdminController extends Controller
             'is_active' => $request->boolean('is_active'),
         ];
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('cosmetics','public');
+            $path = $request->file('image')->store('cosmetics', 'public');
             $payload['image_path'] = '/storage/'.$path;
         }
         $payload['data'] = [];
-        if (!empty($data['data_json'])) {
+        if (! empty($data['data_json'])) {
             try {
                 $decoded = json_decode($data['data_json'], true, 512, JSON_THROW_ON_ERROR);
                 $payload['data'] = $decoded ?: [];
-            } catch(\Throwable $e) {
+            } catch (\Throwable $e) {
                 return back()->withErrors(['data_json' => 'Invalid JSON: '.$e->getMessage()])->withInput();
             }
         }
         $cosmetic = Cosmetic::create($payload);
-        return redirect()->route('admin.cosmetics.edit', $cosmetic)->with('status','Cosmetic created');
+
+        return redirect()->route('admin.cosmetics.edit', $cosmetic)->with('status', 'Cosmetic created');
     }
 
     public function edit(Cosmetic $cosmetic)
@@ -81,7 +83,7 @@ class CosmeticAdminController extends Controller
             'image' => 'nullable|image|max:2048',
             'price' => 'nullable|integer|min:0',
             'is_active' => 'sometimes|boolean',
-            'data_json' => 'nullable|string'
+            'data_json' => 'nullable|string',
         ]);
         $payload = [
             'type' => $data['type'],
@@ -92,25 +94,27 @@ class CosmeticAdminController extends Controller
             'is_active' => $request->boolean('is_active'),
         ];
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('cosmetics','public');
+            $path = $request->file('image')->store('cosmetics', 'public');
             $payload['image_path'] = '/storage/'.$path;
         }
         $payload['data'] = [];
-        if (!empty($data['data_json'])) {
+        if (! empty($data['data_json'])) {
             try {
                 $decoded = json_decode($data['data_json'], true, 512, JSON_THROW_ON_ERROR);
                 $payload['data'] = $decoded ?: [];
-            } catch(\Throwable $e) {
+            } catch (\Throwable $e) {
                 return back()->withErrors(['data_json' => 'Invalid JSON: '.$e->getMessage()])->withInput();
             }
         }
         $cosmetic->update($payload);
-        return redirect()->route('admin.cosmetics.edit', $cosmetic)->with('status','Cosmetic updated');
+
+        return redirect()->route('admin.cosmetics.edit', $cosmetic)->with('status', 'Cosmetic updated');
     }
 
     public function destroy(Cosmetic $cosmetic)
     {
         $cosmetic->delete();
-        return redirect()->route('admin.cosmetics.index')->with('status','Cosmetic deleted');
+
+        return redirect()->route('admin.cosmetics.index')->with('status', 'Cosmetic deleted');
     }
 }

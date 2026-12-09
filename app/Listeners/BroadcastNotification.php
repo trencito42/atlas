@@ -27,7 +27,7 @@ class BroadcastNotification implements ShouldQueue
         if ($event->channel === 'database' && isset($event->notifiable) && method_exists($event->notifiable, 'getKey')) {
             // Get the most recent notification for this user
             $notification = $event->notifiable->notifications()->latest()->first();
-            
+
             if ($notification) {
                 event(new NotificationReceived($notification, $event->notifiable));
             }

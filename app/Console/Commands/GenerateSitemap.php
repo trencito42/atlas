@@ -2,13 +2,13 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Forum;
+use App\Models\Server;
+use App\Models\SubscriptionPlan;
+use App\Models\Topic;
 use Illuminate\Console\Command;
 use Spatie\Sitemap\SitemapGenerator;
 use Spatie\Sitemap\Tags\Url;
-use App\Models\Server;
-use App\Models\Forum;
-use App\Models\Topic;
-use App\Models\SubscriptionPlan;
 
 class GenerateSitemap extends Command
 {
@@ -32,31 +32,31 @@ class GenerateSitemap extends Command
     public function handle()
     {
         $this->info('Generating sitemap...');
-        
+
         $sitemap = SitemapGenerator::create(config('app.url'))
             ->getSitemap();
-        
+
         // Add high-priority static pages
         $sitemap->add(Url::create('/')
-                ->setPriority(1.0)
-                ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));
-                
+            ->setPriority(1.0)
+            ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));
+
         $sitemap->add(Url::create('/servers')
-                ->setPriority(0.9)
-                ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));
-                
+            ->setPriority(0.9)
+            ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));
+
         $sitemap->add(Url::create('/forums')
-                ->setPriority(0.9)
-                ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));
-                
+            ->setPriority(0.9)
+            ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));
+
         $sitemap->add(Url::create('/leaderboard')
-                ->setPriority(0.8)
-                ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));
-                
+            ->setPriority(0.8)
+            ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));
+
         $sitemap->add(Url::create('/subscriptions/plans')
-                ->setPriority(0.8)
-                ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
-        
+            ->setPriority(0.8)
+            ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
+
         // Add dynamic content
         // Add servers
         if (class_exists('App\Models\Server')) {
@@ -68,10 +68,10 @@ class GenerateSitemap extends Command
                         ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
                 });
             } catch (\Exception $e) {
-                $this->error('Error adding servers: ' . $e->getMessage());
+                $this->error('Error adding servers: '.$e->getMessage());
             }
         }
-        
+
         // Add forums
         if (class_exists('App\Models\Forum')) {
             $this->info('Adding forums to sitemap...');
@@ -82,10 +82,10 @@ class GenerateSitemap extends Command
                         ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));
                 });
             } catch (\Exception $e) {
-                $this->error('Error adding forums: ' . $e->getMessage());
+                $this->error('Error adding forums: '.$e->getMessage());
             }
         }
-        
+
         // Add topics (with pagination)
         if (class_exists('App\Models\Topic')) {
             $this->info('Adding topics to sitemap...');
@@ -97,10 +97,10 @@ class GenerateSitemap extends Command
                         ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
                 });
             } catch (\Exception $e) {
-                $this->error('Error adding topics: ' . $e->getMessage());
+                $this->error('Error adding topics: '.$e->getMessage());
             }
         }
-        
+
         // Add subscription plans
         if (class_exists('App\Models\SubscriptionPlan')) {
             $this->info('Adding subscription plans to sitemap...');
@@ -111,13 +111,13 @@ class GenerateSitemap extends Command
                         ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
                 });
             } catch (\Exception $e) {
-                $this->error('Error adding subscription plans: ' . $e->getMessage());
+                $this->error('Error adding subscription plans: '.$e->getMessage());
             }
         }
 
         // Write the sitemap to a file
         $sitemap->writeToFile(public_path('sitemap.xml'));
-        
+
         $this->info('Sitemap generated successfully!');
     }
 }

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\SubscriptionPlan;
-use Illuminate\Http\Request;
 
 class SubscriptionPlanController extends Controller
 {
@@ -16,9 +15,9 @@ class SubscriptionPlanController extends Controller
             ->active()
             ->ordered()
             ->get();
-        
+
         return view('subscriptions.plans', [
-            'plans' => $plans
+            'plans' => $plans,
         ]);
     }
 
@@ -28,12 +27,12 @@ class SubscriptionPlanController extends Controller
     public function show(SubscriptionPlan $plan)
     {
         // Abort if plan is not active
-        if (!$plan->is_active) {
+        if (! $plan->is_active) {
             abort(404);
         }
-        
+
         return view('subscriptions.show', [
-            'plan' => $plan
+            'plan' => $plan,
         ]);
     }
 
@@ -43,7 +42,7 @@ class SubscriptionPlanController extends Controller
     public function checkout(SubscriptionPlan $plan)
     {
         // Abort if plan is not active
-        if (!$plan->is_active) {
+        if (! $plan->is_active) {
             abort(404);
         }
 
@@ -52,9 +51,9 @@ class SubscriptionPlanController extends Controller
             return redirect()->route('subscriptions.my')
                 ->with('error', 'You already have an active subscription.');
         }
-        
+
         return view('subscriptions.checkout', [
-            'plan' => $plan
+            'plan' => $plan,
         ]);
     }
 }

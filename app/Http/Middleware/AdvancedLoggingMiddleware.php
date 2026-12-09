@@ -2,11 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\AdvancedLogger;
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
-use App\Services\AdvancedLogger;
 use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
 
 class AdvancedLoggingMiddleware
 {
@@ -14,16 +14,16 @@ class AdvancedLoggingMiddleware
 
     // Routes that should be logged (important actions only)
     private $importantRoutes = [
-        'login', 'logout', 'register', 'password.', 
+        'login', 'logout', 'register', 'password.',
         'admin.', 'profile.', 'subscriptions.',
         'topics.store', 'posts.store', 'conversations.store',
-        'chat.store', 'appeals.', 'payments.'
+        'chat.store', 'appeals.', 'payments.',
     ];
 
     // Skip logging for these routes (performance critical or too frequent)
     private $skipRoutes = [
-        'chat.index', 'notifications.', 'api.', 
-        'livewire.', 'telescope.', '.css', '.js', '.png', '.jpg', '.ico'
+        'chat.index', 'notifications.', 'api.',
+        'livewire.', 'telescope.', '.css', '.js', '.png', '.jpg', '.ico',
     ];
 
     public function __construct(AdvancedLogger $logger)
@@ -37,20 +37,20 @@ class AdvancedLoggingMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         // Skip logging for unauthenticated users completely
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return $next($request);
         }
 
         // Skip logging for performance-critical or frequent routes
         $path = $request->path();
         $route = $request->route() ? $request->route()->getName() : null;
-        
+
         if ($this->shouldSkipLogging($path, $route)) {
             return $next($request);
         }
 
         $startTime = microtime(true);
-        
+
         // Only log important actions
         if ($this->shouldLogRequest($request, $route)) {
             $this->logger->logPageView();
@@ -68,7 +68,7 @@ class AdvancedLoggingMiddleware
                 'response_code' => $response->getStatusCode(),
                 'path' => $path,
                 'route' => $route,
-                'slow_request' => $duration > 2000
+                'slow_request' => $duration > 2000,
             ]);
         }
 
@@ -82,6 +82,7 @@ class AdvancedLoggingMiddleware
                 return true;
             }
         }
+
         return false;
     }
 

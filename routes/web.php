@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\{ProfileController, AdminController};
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-
 
 /*
 |--------------------------------------------------------------------------
@@ -75,9 +75,7 @@ Route::middleware(['auth', 'role:Admin'])->prefix('admin/mail-logs')->name('admi
     Route::post('/cleanup', [\App\Http\Controllers\Admin\MailLogController::class, 'cleanup'])->name('cleanup');
 });
 
-
 Route::post('/bbcode/preview', [\App\Http\Controllers\BbcodeController::class, 'preview'])->name('bbcode.preview');
-
 
 Route::get('/servers', [\App\Http\Controllers\ServerController::class, 'index'])->name('servers.index');
 Route::get('/servers/create', [\App\Http\Controllers\ServerController::class, 'create'])->name('servers.create')->middleware(['auth', 'verified']);
@@ -88,9 +86,9 @@ Route::put('/servers/{server}', [\App\Http\Controllers\ServerController::class, 
 Route::delete('/servers/{server}', [\App\Http\Controllers\ServerController::class, 'destroy'])->name('servers.destroy')->middleware(['auth', 'verified']);
 Route::get('/forums', [\App\Http\Controllers\ForumController::class, 'index'])->name('forums.index')->middleware(['check.banned']);
 Route::get('/forums/{forum}', [\App\Http\Controllers\ForumController::class, 'show'])->name('forums.show')->middleware(['check.banned']);
-Route::get('/topics/create', [\App\Http\Controllers\TopicController::class, 'create'])->name('topics.create')->middleware(['auth','verified','site.ban.enforce','group.permission:create_topics']);
-Route::get('/forums/{forum}/topics/create', [\App\Http\Controllers\TopicController::class, 'create'])->name('forums.topics.create')->middleware(['auth','verified','site.ban.enforce','group.permission:create_topics']);
-Route::post('/topics', [\App\Http\Controllers\TopicController::class, 'store'])->name('topics.store')->middleware(['auth','verified','site.ban.enforce','group.permission:create_topics']);
+Route::get('/topics/create', [\App\Http\Controllers\TopicController::class, 'create'])->name('topics.create')->middleware(['auth', 'verified', 'site.ban.enforce', 'group.permission:create_topics']);
+Route::get('/forums/{forum}/topics/create', [\App\Http\Controllers\TopicController::class, 'create'])->name('forums.topics.create')->middleware(['auth', 'verified', 'site.ban.enforce', 'group.permission:create_topics']);
+Route::post('/topics', [\App\Http\Controllers\TopicController::class, 'store'])->name('topics.store')->middleware(['auth', 'verified', 'site.ban.enforce', 'group.permission:create_topics']);
 Route::get('/topics/{topic}', [\App\Http\Controllers\TopicController::class, 'show'])->name('topics.show')->middleware(['check.banned']);
 Route::get('/posts/{post}', [\App\Http\Controllers\PostController::class, 'show'])->name('posts.show')->middleware(['check.banned']);
 Route::get('/topics/{topic}/edit', [\App\Http\Controllers\TopicController::class, 'edit'])->name('topics.edit')->middleware('auth');
@@ -105,13 +103,13 @@ Route::middleware(['auth', 'role:Admin|Moderator'])->group(function () {
     Route::post('/topics/{topic}/pin', [\App\Http\Controllers\TopicController::class, 'pin'])->name('topics.pin');
     Route::post('/topics/{topic}/unpin', [\App\Http\Controllers\TopicController::class, 'unpin'])->name('topics.unpin');
 });
-Route::post('/posts', [\App\Http\Controllers\PostController::class, 'store'])->name('posts.store')->middleware(['auth','site.ban.enforce','group.permission:create_posts']);
+Route::post('/posts', [\App\Http\Controllers\PostController::class, 'store'])->name('posts.store')->middleware(['auth', 'site.ban.enforce', 'group.permission:create_posts']);
 Route::get('/posts/{post}/edit', [\App\Http\Controllers\PostController::class, 'edit'])->name('posts.edit')->middleware('auth');
 Route::put('/posts/{post}', [\App\Http\Controllers\PostController::class, 'update'])->name('posts.update')->middleware('auth');
 Route::delete('/posts/{post}', [\App\Http\Controllers\PostController::class, 'destroy'])->name('posts.destroy')->middleware('auth');
 
 // Best Answer
-Route::middleware(['auth'])->group(function(){
+Route::middleware(['auth'])->group(function () {
     Route::post('/posts/{post}/best', [\App\Http\Controllers\BestAnswerController::class, 'mark'])->name('posts.best.mark');
     Route::delete('/posts/{post}/best', [\App\Http\Controllers\BestAnswerController::class, 'unmark'])->name('posts.best.unmark');
 });
@@ -127,7 +125,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/conversations/{conversation}/reply', [\App\Http\Controllers\ConversationController::class, 'reply'])->middleware('site.ban.enforce')->name('conversations.reply');
     Route::post('/conversations/{conversation}/leave', [\App\Http\Controllers\ConversationController::class, 'leave'])->name('conversations.leave');
     Route::delete('/conversations/{conversation}', [\App\Http\Controllers\ConversationController::class, 'destroy'])->name('conversations.destroy');
-    
+
     // Conversation participants management
     Route::post('/conversations/{conversation}/participants', [\App\Http\Controllers\ConversationController::class, 'addParticipant'])
         ->middleware(['site.ban.enforce', 'can:add-participant,conversation'])->name('conversations.participants.add');
@@ -139,19 +137,18 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/mark-all-read', [\App\Http\Controllers\NotificationController::class, 'readAll'])->name('notifications.readAll');
 });
 
-
 // Shoutbox Chat
 Route::get('/chat/messages', [\App\Http\Controllers\ChatController::class, 'index'])->name('chat.messages.index');
-Route::post('/chat/messages', [\App\Http\Controllers\ChatController::class, 'store'])->middleware(['auth','site.ban.enforce'])->name('chat.messages.store');
-Route::delete('/chat/messages/{message}', [\App\Http\Controllers\ChatController::class, 'destroy'])->middleware(['auth','site.ban.enforce'])->name('chat.messages.destroy');
-Route::delete('/chat/messages', [\App\Http\Controllers\ChatController::class, 'prune'])->middleware(['auth','site.ban.enforce'])->name('chat.messages.prune');
-Route::post('/chat/messages/{message}/like', [\App\Http\Controllers\ChatController::class, 'toggleLike'])->middleware(['auth','site.ban.enforce'])->name('chat.messages.like');
-Route::get('/chat/messages/{message}/likes', [\App\Http\Controllers\ChatController::class, 'getLikes'])->middleware(['auth','site.ban.enforce'])->name('chat.messages.likes');
+Route::post('/chat/messages', [\App\Http\Controllers\ChatController::class, 'store'])->middleware(['auth', 'site.ban.enforce'])->name('chat.messages.store');
+Route::delete('/chat/messages/{message}', [\App\Http\Controllers\ChatController::class, 'destroy'])->middleware(['auth', 'site.ban.enforce'])->name('chat.messages.destroy');
+Route::delete('/chat/messages', [\App\Http\Controllers\ChatController::class, 'prune'])->middleware(['auth', 'site.ban.enforce'])->name('chat.messages.prune');
+Route::post('/chat/messages/{message}/like', [\App\Http\Controllers\ChatController::class, 'toggleLike'])->middleware(['auth', 'site.ban.enforce'])->name('chat.messages.like');
+Route::get('/chat/messages/{message}/likes', [\App\Http\Controllers\ChatController::class, 'getLikes'])->middleware(['auth', 'site.ban.enforce'])->name('chat.messages.likes');
 Route::get('/chat/rooms', [\App\Http\Controllers\ChatController::class, 'rooms'])->name('chat.rooms.index');
-Route::post('/chat/rooms', [\App\Http\Controllers\ChatController::class, 'createRoom'])->middleware(['auth','site.ban.enforce'])->name('chat.rooms.store');
+Route::post('/chat/rooms', [\App\Http\Controllers\ChatController::class, 'createRoom'])->middleware(['auth', 'site.ban.enforce'])->name('chat.rooms.store');
 
 // Draft autosave endpoints
-Route::middleware(['auth','site.ban.enforce'])->group(function() {
+Route::middleware(['auth', 'site.ban.enforce'])->group(function () {
     Route::get('/drafts', [\App\Http\Controllers\DraftController::class, 'show'])->name('drafts.show');
     Route::post('/drafts', [\App\Http\Controllers\DraftController::class, 'upsert'])->name('drafts.upsert');
     Route::delete('/drafts', [\App\Http\Controllers\DraftController::class, 'destroy'])->name('drafts.destroy');
@@ -160,15 +157,14 @@ Route::middleware(['auth','site.ban.enforce'])->group(function() {
 // Mentions
 Route::get('/mentions/search', [\App\Http\Controllers\MentionController::class, 'search'])->middleware(['auth'])->name('mentions.search');
 
-
 // Post Likes
-Route::middleware(['auth','site.ban.enforce','throttle:60,1'])->group(function(){
+Route::middleware(['auth', 'site.ban.enforce', 'throttle:60,1'])->group(function () {
     Route::post('/posts/{post}/like', [\App\Http\Controllers\PostLikeController::class, 'store'])->name('posts.like');
     Route::delete('/posts/{post}/like', [\App\Http\Controllers\PostLikeController::class, 'destroy'])->name('posts.unlike');
 });
 
 // Status Updates
-Route::middleware(['auth','site.ban.enforce','throttle:45,1'])->group(function(){
+Route::middleware(['auth', 'site.ban.enforce', 'throttle:45,1'])->group(function () {
     Route::post('/status', [\App\Http\Controllers\StatusUpdateController::class, 'store'])->name('status.store');
     Route::post('/status/{status}/like', [\App\Http\Controllers\StatusUpdateController::class, 'like'])->name('status.like');
     Route::delete('/status/{status}/like', [\App\Http\Controllers\StatusUpdateController::class, 'unlike'])->name('status.unlike');
@@ -178,8 +174,6 @@ Route::middleware(['auth','site.ban.enforce','throttle:45,1'])->group(function()
     Route::post('/status/replies/{reply}/like', [\App\Http\Controllers\StatusUpdateController::class, 'likeReply'])->name('status.replies.like');
     Route::delete('/status/replies/{reply}/like', [\App\Http\Controllers\StatusUpdateController::class, 'unlikeReply'])->name('status.replies.unlike');
 });
-
-
 
 // Support pages
 Route::get('/support', [\App\Http\Controllers\SupportController::class, 'help'])->name('support.help');
@@ -192,10 +186,10 @@ Route::view('/privacy', 'privacy')->name('privacy');
 Route::get('/profile/{username}', [\App\Http\Controllers\ProfilePublicController::class, 'show'])
     ->name('profile.public')
     ->middleware(['check.banned']);
-    
+
 Route::get('/profile/{username}/minecraft-stats', [\App\Http\Controllers\ProfilePublicController::class, 'getMinecraftStats'])
-    ->name('profile.minecraft-stats')
-    ->middleware(['check.banned']);
+        ->name('profile.minecraft-stats')
+        ->middleware(['check.banned']);
 
 Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
@@ -203,10 +197,12 @@ Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'ind
 
 // Personalized Feed
 // Feed merged into dashboard; keep legacy URL redirect
-Route::get('/feed', function(){ return redirect()->route('dashboard'); })->middleware(['auth'])->name('feed.index');
+Route::get('/feed', function () {
+    return redirect()->route('dashboard');
+})->middleware(['auth'])->name('feed.index');
 
 // Follow System
-Route::middleware(['auth'])->group(function(){
+Route::middleware(['auth'])->group(function () {
     Route::post('/users/{user}/follow', [\App\Http\Controllers\FollowController::class, 'followUser'])->name('users.follow');
     Route::delete('/users/{user}/follow', [\App\Http\Controllers\FollowController::class, 'unfollowUser'])->name('users.unfollow');
     Route::post('/topics/{topic}/follow', [\App\Http\Controllers\FollowController::class, 'followTopic'])->name('topics.follow');
@@ -225,7 +221,6 @@ Route::get('/cosmetics', [\App\Http\Controllers\CosmeticController::class, 'inde
 Route::post('/cosmetics/{cosmetic}/equip', [\App\Http\Controllers\CosmeticController::class, 'equip'])->middleware(['auth'])->name('cosmetics.equip');
 Route::post('/cosmetics/{cosmetic}/unequip', [\App\Http\Controllers\CosmeticController::class, 'unequip'])->middleware(['auth'])->name('cosmetics.unequip');
 
-
 // Admin area
 Route::middleware(['auth', 'admin.access'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('dashboard');
@@ -236,7 +231,7 @@ Route::middleware(['auth', 'admin.access'])->prefix('admin')->name('admin.')->gr
     Route::put('/users/{user}', [AdminController::class, 'updateUser'])->name('users.update');
     Route::get('/servers', [AdminController::class, 'servers'])->name('servers.index');
     Route::post('/servers/{server}/ping', [AdminController::class, 'pingServer'])->name('servers.ping');
-    
+
     // Server Management (RCON)
     Route::get('/servers/{server}/console', [\App\Http\Controllers\Admin\ServerManagementController::class, 'console'])->name('servers.console');
     Route::post('/servers/{server}/execute-command', [\App\Http\Controllers\Admin\ServerManagementController::class, 'executeCommand'])->name('servers.execute-command');
@@ -250,7 +245,7 @@ Route::middleware(['auth', 'admin.access'])->prefix('admin')->name('admin.')->gr
     Route::post('/servers/{server}/kick-player', [\App\Http\Controllers\Admin\ServerManagementController::class, 'kickPlayer'])->name('servers.kick-player');
     Route::post('/servers/{server}/say', [\App\Http\Controllers\Admin\ServerManagementController::class, 'sayToAll'])->name('servers.say');
     Route::get('/servers/{server}/test-connection', [\App\Http\Controllers\Admin\ServerManagementController::class, 'testConnection'])->name('servers.test-connection');
-    
+
     Route::get('/topics', [AdminController::class, 'topics'])->name('topics');
     Route::get('/posts', [AdminController::class, 'posts'])->name('posts');
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
@@ -311,7 +306,7 @@ Route::middleware(['auth', 'admin.access'])->prefix('admin')->name('admin.')->gr
 
     // Sidebar manager
     Route::resource('sidebar', \App\Http\Controllers\Admin\SidebarWidgetController::class)->parameters([
-        'sidebar' => 'sidebar'
+        'sidebar' => 'sidebar',
     ]);
 
     // User management
@@ -340,7 +335,7 @@ Route::middleware(['auth', 'admin.access'])->prefix('admin')->name('admin.')->gr
     Route::post('/badges/import', [\App\Http\Controllers\Admin\BadgeController::class, 'importFromStorage'])->name('badges.import');
     Route::post('/badges/assign', [\App\Http\Controllers\Admin\BadgeController::class, 'assign'])->name('badges.assign');
     Route::post('/badges/revoke', [\App\Http\Controllers\Admin\BadgeController::class, 'revoke'])->name('badges.revoke');
-    
+
     // Chat room management
     Route::prefix('chat')->name('chat.')->group(function () {
         Route::resource('rooms', \App\Http\Controllers\Admin\ChatRoomController::class);
@@ -352,7 +347,6 @@ Route::middleware(['auth', 'admin.access'])->prefix('admin')->name('admin.')->gr
     });
 
 });
-
 
 // Steam Authentication Routes
 // Accept POST from login form (with Turnstile token) for redirect to Steam
@@ -369,21 +363,21 @@ Route::post('/auth/minecraft/unlink', [\App\Http\Controllers\Api\MinecraftLinkCo
 
 Route::middleware('auth')->group(function () {
 
-// Appeals
-Route::middleware('auth')->group(function () {
-    // Appeals routes
-    Route::get('/appeals', [\App\Http\Controllers\AppealController::class, 'index'])->name('appeals.index');
-    Route::get('/appeals/create', [\App\Http\Controllers\AppealController::class, 'create'])->name('appeals.create');
-    Route::post('/appeals', [\App\Http\Controllers\AppealController::class, 'store'])->name('appeals.store');
-    Route::get('/appeals/{appeal}', [\App\Http\Controllers\AppealController::class, 'show'])->name('appeals.show');
-});
+    // Appeals
+    Route::middleware('auth')->group(function () {
+        // Appeals routes
+        Route::get('/appeals', [\App\Http\Controllers\AppealController::class, 'index'])->name('appeals.index');
+        Route::get('/appeals/create', [\App\Http\Controllers\AppealController::class, 'create'])->name('appeals.create');
+        Route::post('/appeals', [\App\Http\Controllers\AppealController::class, 'store'])->name('appeals.store');
+        Route::get('/appeals/{appeal}', [\App\Http\Controllers\AppealController::class, 'show'])->name('appeals.show');
+    });
 
-// Appeals admin
-Route::middleware(['auth','role:Admin|Moderator'])->group(function () {
-    Route::get('/admin/appeals', [\App\Http\Controllers\AppealController::class, 'adminIndex'])->name('appeals.admin.index');
-    Route::get('/admin/appeals/{appeal}', [\App\Http\Controllers\AppealController::class, 'show'])->name('appeals.admin.show');
-    Route::post('/admin/appeals/{appeal}/status', [\App\Http\Controllers\AppealController::class, 'updateStatus'])->name('appeals.admin.update-status');
-});
+    // Appeals admin
+    Route::middleware(['auth', 'role:Admin|Moderator'])->group(function () {
+        Route::get('/admin/appeals', [\App\Http\Controllers\AppealController::class, 'adminIndex'])->name('appeals.admin.index');
+        Route::get('/admin/appeals/{appeal}', [\App\Http\Controllers\AppealController::class, 'show'])->name('appeals.admin.show');
+        Route::post('/admin/appeals/{appeal}/status', [\App\Http\Controllers\AppealController::class, 'updateStatus'])->name('appeals.admin.update-status');
+    });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -411,14 +405,14 @@ Route::prefix('subscriptions')->name('subscriptions.')->group(function () {
     // Public routes
     Route::get('/plans', [\App\Http\Controllers\SubscriptionPlanController::class, 'index'])->name('plans');
     Route::get('/plans/{plan:slug}', [\App\Http\Controllers\SubscriptionPlanController::class, 'show'])->name('show');
-    
+
     // PayPal IPN and return routes (no middleware needed)
     Route::post('/ipn', [\App\Http\Controllers\PayPalController::class, 'handleIPN'])->name('ipn');
     Route::get('/success', [\App\Http\Controllers\PayPalController::class, 'success'])->name('success');
     Route::get('/cancelled', [\App\Http\Controllers\PayPalController::class, 'cancel'])->name('cancelled');
-    
+
     // Authenticated routes
-    Route::middleware(['auth', 'verified', 'check.banned'])->group(function() {
+    Route::middleware(['auth', 'verified', 'check.banned'])->group(function () {
         Route::get('/my', [\App\Http\Controllers\UserSubscriptionController::class, 'index'])->name('my');
         Route::get('/plans/{plan:slug}/checkout', [\App\Http\Controllers\SubscriptionPlanController::class, 'checkout'])->name('checkout');
         Route::post('/plans/{plan:slug}/purchase', [\App\Http\Controllers\UserSubscriptionController::class, 'purchase'])->name('purchase');
@@ -427,7 +421,7 @@ Route::prefix('subscriptions')->name('subscriptions.')->group(function () {
 });
 
 // Attachment routes
-Route::middleware(['auth', 'verified', 'check.banned'])->prefix('attachments')->name('attachments.')->group(function() {
+Route::middleware(['auth', 'verified', 'check.banned'])->prefix('attachments')->name('attachments.')->group(function () {
     Route::post('/upload', [\App\Http\Controllers\AttachmentController::class, 'upload'])->name('upload');
     Route::get('/{attachment}/download', [\App\Http\Controllers\AttachmentController::class, 'download'])->name('download');
     Route::delete('/{attachment}', [\App\Http\Controllers\AttachmentController::class, 'destroy'])->name('delete');
@@ -443,4 +437,3 @@ Route::get('/{keyword}', [\App\Http\Controllers\UrlRedirectController::class, 'r
 Route::fallback(function () {
     return response()->view('errors.404', [], 404);
 });
-

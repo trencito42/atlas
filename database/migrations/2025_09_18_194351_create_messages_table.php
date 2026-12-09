@@ -18,7 +18,7 @@ return new class extends Migration
             $table->text('content');
             $table->timestamp('read_at')->nullable();
             $table->timestamps();
-            
+
             $table->foreign('conversation_id')->references('id')->on('conversations')->onDelete('cascade');
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });

@@ -27,7 +27,7 @@ class SourceBansServiceProvider extends ModuleServiceProvider
 
     public function register(): void
     {
-        $this->mergeConfigFrom($this->modulePath() . '/config/sourcebans.php', 'sourcebans');
+        $this->mergeConfigFrom($this->modulePath().'/config/sourcebans.php', 'sourcebans');
         $this->app->singleton(SourcebansRepository::class);
 
         // Optional global SourceBans++ connection (per-server connections are

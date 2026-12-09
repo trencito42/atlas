@@ -13,7 +13,7 @@ class Topic extends Model
     use HasFactory;
 
     protected $fillable = [
-        'forum_id','user_id','title','slug','is_sticky','is_locked','is_important','views','last_post_at','best_post_id'
+        'forum_id', 'user_id', 'title', 'slug', 'is_sticky', 'is_locked', 'is_important', 'views', 'last_post_at', 'best_post_id',
     ];
 
     protected $casts = [
@@ -67,33 +67,33 @@ class Topic extends Model
     protected static function boot()
     {
         parent::boot();
-        
+
         static::creating(function ($topic) {
             if (empty($topic->slug)) {
                 $topic->slug = static::generateUniqueSlug($topic->title);
             }
         });
-        
+
         static::updating(function ($topic) {
             if ($topic->isDirty('title')) {
                 $topic->slug = static::generateUniqueSlug($topic->title, $topic->id);
             }
         });
     }
-    
+
     public static function generateUniqueSlug($title, $excludeId = null)
     {
         $slug = \Illuminate\Support\Str::slug($title);
         $originalSlug = $slug;
         $counter = 1;
-        
-        while (static::where('slug', $slug)->when($excludeId, function($q) use ($excludeId) {
+
+        while (static::where('slug', $slug)->when($excludeId, function ($q) use ($excludeId) {
             return $q->where('id', '!=', $excludeId);
         })->exists()) {
-            $slug = $originalSlug . '-' . $counter;
+            $slug = $originalSlug.'-'.$counter;
             $counter++;
         }
-        
+
         return $slug;
     }
 

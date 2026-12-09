@@ -3,10 +3,13 @@
 namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Forum;
+use App\Models\Post;
+use App\Models\Server;
+use App\Models\Topic;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use App\Models\{User, Forum, Topic, Post, Server};
-use Spatie\Permission\Models\Role;
 
 /**
  * Demo accounts and sample content for local development and automated tests.
@@ -22,6 +25,7 @@ class DemoContentSeeder extends Seeder
     {
         if (! app()->environment(['local', 'testing'])) {
             $this->command?->warn('DemoContentSeeder skipped: only runs in local/testing.');
+
             return;
         }
 
@@ -32,11 +36,13 @@ class DemoContentSeeder extends Seeder
         $admin->assignRole('Admin');
         // Attach Administrator group if present
         if (class_exists(\App\Models\Group::class)) {
-            $g = \App\Models\Group::where('name','Administrator')->first();
-            if ($g) { $admin->groups()->syncWithoutDetaching([$g->id]); }
+            $g = \App\Models\Group::where('name', 'Administrator')->first();
+            if ($g) {
+                $admin->groups()->syncWithoutDetaching([$g->id]);
+            }
         }
         // Ensure level is assigned
-        if (!$admin->level_id) {
+        if (! $admin->level_id) {
             $admin->assignLevel();
         }
 
@@ -46,11 +52,13 @@ class DemoContentSeeder extends Seeder
         );
         $member->assignRole('Member');
         if (class_exists(\App\Models\Group::class)) {
-            $g = \App\Models\Group::where('name','Member')->first();
-            if ($g) { $member->groups()->syncWithoutDetaching([$g->id]); }
+            $g = \App\Models\Group::where('name', 'Member')->first();
+            if ($g) {
+                $member->groups()->syncWithoutDetaching([$g->id]);
+            }
         }
         // Ensure level is assigned
-        if (!$member->level_id) {
+        if (! $member->level_id) {
             $member->assignLevel();
         }
 
@@ -60,7 +68,7 @@ class DemoContentSeeder extends Seeder
         $topic = Topic::firstOrCreate([
             'forum_id' => $news->id,
             'user_id' => $admin->id,
-            'title' => 'Welcome to ' . config('product.community.name'),
+            'title' => 'Welcome to '.config('product.community.name'),
         ], [
             'is_sticky' => true,
             'is_locked' => false,
@@ -70,7 +78,7 @@ class DemoContentSeeder extends Seeder
         Post::firstOrCreate([
             'topic_id' => $topic->id,
             'user_id' => $admin->id,
-            'content' => 'This is the first post. Have fun!'
+            'content' => 'This is the first post. Have fun!',
         ]);
 
         Server::firstOrCreate([

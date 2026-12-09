@@ -2,10 +2,9 @@
 
 namespace App\Policies;
 
-use App\Models\Topic;
 use App\Models\Forum;
+use App\Models\Topic;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 use Illuminate\Support\Facades\Gate;
 
 class TopicPolicy
@@ -24,18 +23,22 @@ class TopicPolicy
     public function view(?User $user, Topic $topic): bool
     {
         // Guests: allow public viewing; Authenticated users must have explicit access to the forum
-        if (!$user) {
+        if (! $user) {
             return true;
         }
+
         return Gate::forUser($user)->allows('access-forum', $topic->forum);
     }
 
     /**
      * Determine whether the user can create models.
      */
-    public function create(?User $user, Forum $forum = null): bool
+    public function create(?User $user, ?Forum $forum = null): bool
     {
-        if (!$user || !$forum) return false;
+        if (! $user || ! $forum) {
+            return false;
+        }
+
         return Gate::forUser($user)->allows('create-topic', $forum);
     }
 
@@ -44,7 +47,10 @@ class TopicPolicy
      */
     public function update(?User $user, Topic $topic): bool
     {
-        if (!$user) return false;
+        if (! $user) {
+            return false;
+        }
+
         return $user->id === $topic->user_id || Gate::forUser($user)->allows('moderate-forum', $topic->forum);
     }
 
@@ -53,7 +59,10 @@ class TopicPolicy
      */
     public function delete(?User $user, Topic $topic): bool
     {
-        if (!$user) return false;
+        if (! $user) {
+            return false;
+        }
+
         return Gate::forUser($user)->allows('moderate-forum', $topic->forum);
     }
 

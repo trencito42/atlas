@@ -2,10 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\UserSubscription;
-use App\Models\SubscriptionTransaction;
-use App\Models\User;
+use Illuminate\Console\Command;
 
 class ApplyGiftSubscriptionPerks extends Command
 {
@@ -29,7 +27,7 @@ class ApplyGiftSubscriptionPerks extends Command
     public function handle()
     {
         $dryRun = $this->option('dry-run');
-        
+
         if ($dryRun) {
             $this->info('🔍 DRY RUN MODE - No changes will be made');
         }
@@ -44,26 +42,27 @@ class ApplyGiftSubscriptionPerks extends Command
 
         if ($giftedSubscriptions->isEmpty()) {
             $this->info('✅ No gifted subscriptions found.');
+
             return;
         }
 
         $this->info("📊 Found {$giftedSubscriptions->count()} gifted subscriptions to process");
 
         $updated = 0;
-        
+
         foreach ($giftedSubscriptions as $subscription) {
             $user = $subscription->user;
             $plan = $subscription->plan;
-            
+
             $this->line("👤 Processing {$user->name} - {$plan->name}");
-            
+
             $changes = [];
 
             // Check and apply group membership
             if ($plan->group_id) {
-                if (!$user->groups->contains($plan->group_id)) {
+                if (! $user->groups->contains($plan->group_id)) {
                     $changes[] = "Add to group ID {$plan->group_id}";
-                    if (!$dryRun) {
+                    if (! $dryRun) {
                         $user->groups()->attach($plan->group_id);
                     }
                 }
@@ -71,9 +70,9 @@ class ApplyGiftSubscriptionPerks extends Command
 
             // Check and apply badge
             if ($plan->badge_id) {
-                if (!$user->badges->contains($plan->badge_id)) {
+                if (! $user->badges->contains($plan->badge_id)) {
                     $changes[] = "Add badge ID {$plan->badge_id}";
-                    if (!$dryRun) {
+                    if (! $dryRun) {
                         $user->badges()->syncWithoutDetaching([$plan->badge_id]);
                     }
                 }
@@ -83,23 +82,23 @@ class ApplyGiftSubscriptionPerks extends Command
             if ($plan->xp_multiplier && $plan->xp_multiplier > 1) {
                 if ($user->individual_xp_multiplier != $plan->xp_multiplier) {
                     $changes[] = "Set XP multiplier to {$plan->xp_multiplier}";
-                    if (!$dryRun) {
+                    if (! $dryRun) {
                         $user->update(['individual_xp_multiplier' => $plan->xp_multiplier]);
                     }
                 }
             }
 
-            if (!empty($changes)) {
+            if (! empty($changes)) {
                 $updated++;
-                $this->info("   ✅ " . implode(', ', $changes));
+                $this->info('   ✅ '.implode(', ', $changes));
             } else {
-                $this->line("   ⏭️  Already has all perks");
+                $this->line('   ⏭️  Already has all perks');
             }
         }
 
         if ($dryRun) {
             $this->info("🔍 DRY RUN COMPLETE: {$updated} subscriptions would be updated");
-            $this->info("💡 Run without --dry-run to apply changes");
+            $this->info('💡 Run without --dry-run to apply changes');
         } else {
             $this->info("✅ COMPLETE: Updated {$updated} gifted subscriptions with missing perks");
         }

@@ -13,6 +13,7 @@ class NotificationController extends Controller
     public function count(Request $request)
     {
         $count = $request->user()->unreadNotifications()->count();
+
         return response()->json(['count' => $count]);
     }
 }

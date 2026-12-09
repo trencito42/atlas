@@ -20,7 +20,7 @@ class Group extends Model
         'can_upload_attachments', 'can_download_attachments', 'can_delete_own_attachments', 'can_delete_any_attachments',
         'max_attachment_size', 'max_attachments_per_post', 'daily_attachment_quota',
         'allowed_attachment_types', 'blocked_attachment_types',
-        'attachments_require_approval', 'can_upload_executable_files', 'bypass_virus_scan'
+        'attachments_require_approval', 'can_upload_executable_files', 'bypass_virus_scan',
     ];
 
     protected $casts = [
@@ -66,14 +66,14 @@ class Group extends Model
     public function getStyledNameAttribute($userName = null): string
     {
         $displayName = $userName ?? $this->name;
-        
-        if ($this->use_custom_css && (!empty($this->css_prefix) || !empty($this->css_suffix))
+
+        if ($this->use_custom_css && (! empty($this->css_prefix) || ! empty($this->css_suffix))
             && self::isSafeStyleMarkup((string) $this->css_prefix, (string) $this->css_suffix)) {
-            return $this->css_prefix . e($displayName) . $this->css_suffix;
+            return $this->css_prefix.e($displayName).$this->css_suffix;
         }
-        
+
         // Fallback to simple color styling
-        return '<span style="color: ' . e($this->color) . ';">' . e($displayName) . '</span>';
+        return '<span style="color: '.e($this->color).';">'.e($displayName).'</span>';
     }
 
     /**
@@ -87,10 +87,10 @@ class Group extends Model
         $tags = 'span|b|strong|i|em|u|s|small';
         $attr = '\s+(?:class|style)\s*=\s*"[^"<>]*"';
 
-        if (! preg_match('#^(?:\s*<(?:' . $tags . ')(?:' . $attr . ')*\s*>)*\s*$#i', $prefix)) {
+        if (! preg_match('#^(?:\s*<(?:'.$tags.')(?:'.$attr.')*\s*>)*\s*$#i', $prefix)) {
             return false;
         }
-        if (! preg_match('#^(?:\s*</(?:' . $tags . ')\s*>)*\s*$#i', $suffix)) {
+        if (! preg_match('#^(?:\s*</(?:'.$tags.')\s*>)*\s*$#i', $suffix)) {
             return false;
         }
         if (preg_match('#url\s*\(|expression|javascript:|@import|behavior|\\\\|&#i', $prefix)) {
@@ -109,4 +109,3 @@ class Group extends Model
         return $this->getStyledNameAttribute($userName);
     }
 }
-

@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ChatMessageLike extends Model
 {
     use HasFactory;
-    
+
     protected $fillable = ['user_id', 'chat_message_id'];
-    
+
     /**
      * Get the message that this like belongs to
      */
@@ -19,7 +19,7 @@ class ChatMessageLike extends Model
     {
         return $this->belongsTo(ChatMessage::class, 'chat_message_id');
     }
-    
+
     /**
      * Get the user who created this like
      */

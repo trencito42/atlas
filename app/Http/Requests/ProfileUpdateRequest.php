@@ -33,24 +33,24 @@ class ProfileUpdateRequest extends FormRequest
             'theme_preference' => ['nullable', 'in:dark,light'],
 
             // Display preferences
-            'member_title' => ['nullable','string','max:50'],
+            'member_title' => ['nullable', 'string', 'max:50'],
             'favorite_achievement_id' => [
                 'nullable',
                 'exists:achievements,id',
                 function ($attribute, $value, $fail) {
-                    if ($value && !$this->user()->achievements()->where('achievements.id', $value)->exists()) {
+                    if ($value && ! $this->user()->achievements()->where('achievements.id', $value)->exists()) {
                         $fail('You can only select achievements you have earned.');
                     }
-                }
+                },
             ],
             'favorite_badge_id' => [
                 'nullable',
                 'exists:badges,id',
                 function ($attribute, $value, $fail) {
-                    if ($value && !$this->user()->badges()->where('badges.id', $value)->exists()) {
+                    if ($value && ! $this->user()->badges()->where('badges.id', $value)->exists()) {
                         $fail('You can only select badges you own.');
                     }
-                }
+                },
             ],
 
             // Notification preferences

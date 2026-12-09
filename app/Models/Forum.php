@@ -14,13 +14,15 @@ class Forum extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'type', 'description','parent_id','server_id','icon','icon_type','sort_order'];
-    
+    protected $fillable = ['name', 'type', 'description', 'parent_id', 'server_id', 'icon', 'icon_type', 'sort_order'];
+
     /**
      * Forum types
      */
     const TYPE_CATEGORY = 'category';
+
     const TYPE_FORUM = 'forum';
+
     const TYPE_SUBFORUM = 'subforum';
 
     public function parent(): BelongsTo
@@ -48,11 +50,11 @@ class Forum extends Model
      */
     public function getAllTopicsCount(): int
     {
-        return Cache::remember("forum_topics_count_{$this->id}", 600, function() {
+        return Cache::remember("forum_topics_count_{$this->id}", 600, function () {
             // Get all child forum IDs in one query to avoid N+1
             $forumIds = $this->getAllChildForumIds();
             $forumIds[] = $this->id;
-            
+
             return Topic::whereIn('forum_id', $forumIds)->count();
         });
     }
@@ -62,30 +64,31 @@ class Forum extends Model
      */
     public function getAllPostsCount(): int
     {
-        return Cache::remember("forum_posts_count_{$this->id}", 600, function() {
+        return Cache::remember("forum_posts_count_{$this->id}", 600, function () {
             // Get all child forum IDs in one query to avoid N+1
             $forumIds = $this->getAllChildForumIds();
             $forumIds[] = $this->id;
-            
+
             return \DB::table('posts')
                 ->join('topics', 'posts.topic_id', '=', 'topics.id')
                 ->whereIn('topics.forum_id', $forumIds)
                 ->count();
         });
     }
-    
+
     /**
      * Get all child forum IDs efficiently
      */
     private function getAllChildForumIds(): array
     {
-        return Cache::remember("forum_children_ids_{$this->id}", 1800, function() {
+        return Cache::remember("forum_children_ids_{$this->id}", 1800, function () {
             $ids = [];
             $this->collectChildIds($this, $ids);
+
             return $ids;
         });
     }
-    
+
     /**
      * Recursively collect child forum IDs
      */
@@ -120,7 +123,7 @@ class Forum extends Model
         // Check all child forums recursively
         foreach ($this->children as $child) {
             $childLatest = $child->getLatestTopicFromAllForums();
-            if ($childLatest && (!$latestUpdated || $childLatest->updated_at > $latestUpdated)) {
+            if ($childLatest && (! $latestUpdated || $childLatest->updated_at > $latestUpdated)) {
                 $latestTopic = $childLatest;
                 $latestUpdated = $childLatest->updated_at;
             }
@@ -134,11 +137,11 @@ class Forum extends Model
      */
     public function getIconHtml(string $additionalClasses = '', string $size = 'text-base'): string
     {
-        if (!$this->icon) {
+        if (! $this->icon) {
             return '';
         }
 
-        $classes = trim($additionalClasses . ' ' . $size);
+        $classes = trim($additionalClasses.' '.$size);
 
         if ($this->icon_type === 'fontawesome') {
             return "<i class=\"{$this->icon} {$classes}\"></i>";
@@ -157,8 +160,8 @@ class Forum extends Model
             return $this->getIconHtml($additionalClasses, $size);
         }
 
-        $classes = trim($additionalClasses . ' ' . $size);
-        
+        $classes = trim($additionalClasses.' '.$size);
+
         // Determine default icon based on forum type
         if ($this->server_id) {
             return "<span class=\"material-icons {$classes}\">dns</span>";
@@ -170,16 +173,16 @@ class Forum extends Model
             return "<span class=\"material-icons {$classes}\">chat</span>";
         }
     }
-    
+
     /**
      * Check if this is a category
      */
     public function isCategory(): bool
     {
-        return $this->type === self::TYPE_CATEGORY || 
+        return $this->type === self::TYPE_CATEGORY ||
                ($this->parent_id === null && $this->server_id === null);
     }
-    
+
     /**
      * Check if this is a forum
      */
@@ -187,7 +190,7 @@ class Forum extends Model
     {
         return $this->type === self::TYPE_FORUM;
     }
-    
+
     /**
      * Check if this is a subforum
      */
@@ -195,7 +198,7 @@ class Forum extends Model
     {
         return $this->type === self::TYPE_SUBFORUM;
     }
-    
+
     /**
      * Check if this is a server forum
      */

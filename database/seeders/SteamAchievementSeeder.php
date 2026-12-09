@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Achievement;
+use Illuminate\Database\Seeder;
 
 class SteamAchievementSeeder extends Seeder
 {
@@ -21,13 +20,13 @@ class SteamAchievementSeeder extends Seeder
                 'type' => 'automatic',
                 'criteria' => json_encode([
                     'type' => 'steam_linked',
-                    'required' => true
+                    'required' => true,
                 ]),
                 'points' => 10,
                 'is_active' => true,
             ]
         );
-        
+
         $this->command->info('Steam achievement created!');
     }
 }

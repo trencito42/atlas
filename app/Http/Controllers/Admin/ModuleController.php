@@ -46,7 +46,7 @@ class ModuleController extends Controller
             return back()->withErrors(['module' => $e->getMessage()]);
         }
 
-        AuditLogger::logAdmin('module.' . $action, 'module', null, ['module' => $module], $request);
+        AuditLogger::logAdmin('module.'.$action, 'module', null, ['module' => $module], $request);
 
         $verb = ['enable' => 'enabled', 'disable' => 'disabled', 'uninstall' => 'uninstalled (data kept)'][$action];
 

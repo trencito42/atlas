@@ -11,7 +11,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
@@ -63,7 +62,7 @@ class RegisteredUserController extends Controller
             }
         } catch (\Throwable $e) {
             // Don't block registration if role/group assignment fails; just log
-            \Log::warning('Failed to assign default member role/group: ' . $e->getMessage());
+            \Log::warning('Failed to assign default member role/group: '.$e->getMessage());
         }
 
         event(new Registered($user));

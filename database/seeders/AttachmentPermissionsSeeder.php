@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Group;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class AttachmentPermissionsSeeder extends Seeder
@@ -27,14 +26,14 @@ class AttachmentPermissionsSeeder extends Seeder
             // Audio
             'audio/mpeg', 'audio/wav', 'audio/ogg',
             // Video (limited)
-            'video/mp4', 'video/webm'
+            'video/mp4', 'video/webm',
         ];
 
         // Dangerous file types to block by default
         $blockedTypes = [
             'application/x-executable', 'application/x-msdownload', 'application/x-msdos-program',
             'application/x-winexe', 'application/x-bat', 'application/x-sh', 'text/x-script.sh',
-            'application/x-php', 'text/x-php', 'application/x-httpd-php'
+            'application/x-php', 'text/x-php', 'application/x-httpd-php',
         ];
 
         // Update groups with attachment permissions based on their role
@@ -54,7 +53,7 @@ class AttachmentPermissionsSeeder extends Seeder
                 'can_upload_executable_files' => true,
                 'bypass_virus_scan' => true,
             ],
-            
+
             // Moderator - High permissions
             'moderator' => [
                 'can_upload_attachments' => true,
@@ -97,7 +96,7 @@ class AttachmentPermissionsSeeder extends Seeder
                 'max_attachments_per_post' => 5,
                 'daily_attachment_quota' => 50 * 1024 * 1024, // 50MB
                 'allowed_attachment_types' => array_diff($defaultAllowedTypes, [
-                    'video/mp4', 'video/webm' // Remove video for basic members
+                    'video/mp4', 'video/webm', // Remove video for basic members
                 ]),
                 'blocked_attachment_types' => $blockedTypes,
                 'attachments_require_approval' => false,
@@ -125,8 +124,8 @@ class AttachmentPermissionsSeeder extends Seeder
         foreach ($groupPermissions as $groupSlug => $permissions) {
             // Find groups by slug or name (case insensitive)
             $groups = Group::whereRaw('LOWER(slug) = ? OR LOWER(name) = ?', [
-                strtolower($groupSlug), 
-                strtolower($groupSlug)
+                strtolower($groupSlug),
+                strtolower($groupSlug),
             ])->get();
 
             if ($groups->isEmpty()) {
@@ -136,16 +135,16 @@ class AttachmentPermissionsSeeder extends Seeder
                     'moderator' => ['moderators', 'mod', 'mods'],
                     'vip' => ['premium', 'supporter', 'donator'],
                     'member' => ['members', 'user', 'users', 'default'],
-                    'guest' => ['guests', 'new', 'unverified']
+                    'guest' => ['guests', 'new', 'unverified'],
                 ];
 
                 if (isset($alternativeNames[$groupSlug])) {
                     foreach ($alternativeNames[$groupSlug] as $altName) {
                         $groups = Group::whereRaw('LOWER(slug) = ? OR LOWER(name) = ?', [
-                            strtolower($altName), 
-                            strtolower($altName)
+                            strtolower($altName),
+                            strtolower($altName),
                         ])->get();
-                        
+
                         if ($groups->isNotEmpty()) {
                             break;
                         }

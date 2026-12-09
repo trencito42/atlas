@@ -17,6 +17,7 @@ class AppealController extends Controller
     public function index()
     {
         $appeals = UnbanAppeal::where('user_id', Auth::id())->latest()->paginate(10);
+
         return view('appeals.index', compact('appeals'));
     }
 
@@ -24,10 +25,10 @@ class AppealController extends Controller
     {
         $user = Auth::user();
         $sb_bid = $request->query('bid');
-        
+
         // Get list of servers for server ban appeals
         $servers = \App\Models\Server::orderBy('name')->get(['id', 'name']);
-        
+
         return view('appeals.create', compact('sb_bid', 'user', 'servers'));
     }
 
@@ -58,31 +59,33 @@ class AppealController extends Controller
     // Admin views
     public function adminIndex()
     {
-        $this->middleware(['auth','role:Admin|Moderator']);
+        $this->middleware(['auth', 'role:Admin|Moderator']);
         $appeals = UnbanAppeal::latest()->paginate(20);
+
         return view('appeals.admin_index', compact('appeals'));
     }
 
     public function show(UnbanAppeal $appeal)
     {
         // Check if the user has permission to view this appeal
-        if (!Auth::user()->hasRole(['Admin','Moderator']) && $appeal->user_id !== Auth::id()) {
+        if (! Auth::user()->hasRole(['Admin', 'Moderator']) && $appeal->user_id !== Auth::id()) {
             abort(403);
         }
+
         return view('appeals.show', compact('appeal'));
     }
 
     public function updateStatus(Request $request, UnbanAppeal $appeal)
     {
         // Check if user has permission to update appeal status
-        if (!Auth::user()->hasRole(['Admin','Moderator'])) {
+        if (! Auth::user()->hasRole(['Admin', 'Moderator'])) {
             abort(403);
         }
-        
+
         $data = $request->validate([
             'status' => 'required|in:approved,denied',
         ]);
-        
+
         $appeal->status = $data['status'];
         $appeal->reviewed_by = Auth::id();
         $appeal->reviewed_at = now();
@@ -103,11 +106,11 @@ class AppealController extends Controller
 
                 // Modules lift the bans they manage (e.g. gaming.sourcebans).
                 event(new \App\Events\AppealApproved($appeal, Auth::user()));
-                
+
                 // Send notification to the user
                 $user->notify(new \App\Notifications\AppealStatusChanged($appeal));
             }
-        } else if ($data['status'] === 'denied' && $appeal->user) {
+        } elseif ($data['status'] === 'denied' && $appeal->user) {
             // Send notification about denied appeal
             $appeal->user->notify(new \App\Notifications\AppealStatusChanged($appeal));
         }
@@ -115,4 +118,3 @@ class AppealController extends Controller
         return redirect()->route('appeals.admin.index')->with('status', 'Appeal updated.');
     }
 }
-

@@ -13,7 +13,7 @@ class MailLog extends Model
         'body',
         'status',
         'error_message',
-        'sent_at'
+        'sent_at',
     ];
 
     protected $casts = [
@@ -27,7 +27,7 @@ class MailLog extends Model
             'from_email' => $from,
             'subject' => $subject,
             'body' => $body,
-            'status' => $status
+            'status' => $status,
         ]);
     }
 
@@ -38,7 +38,7 @@ class MailLog extends Model
     {
         return $this->update([
             'status' => 'failed',
-            'error_message' => $errorMessage
+            'error_message' => $errorMessage,
         ]);
     }
 
@@ -49,7 +49,7 @@ class MailLog extends Model
     {
         return $this->update([
             'status' => 'bounced',
-            'error_message' => $bounceReason
+            'error_message' => $bounceReason,
         ]);
     }
 

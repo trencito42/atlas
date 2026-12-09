@@ -49,4 +49,3 @@ class CleanupTestUserAwardsSeeder extends Seeder
         $this->command?->info('Cleanup complete.');
     }
 }
-

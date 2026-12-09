@@ -13,29 +13,29 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         // Ping servers every minute; direct call avoids queue worker requirement
-        $schedule->call([new \App\Jobs\PingServersJob(), 'handle'])
+        $schedule->call([new \App\Jobs\PingServersJob, 'handle'])
             ->name('ping-servers')
             ->everyMinute()
             ->withoutOverlapping();
-            
+
         // Detect players on servers every 2 minutes
         $schedule->command('servers:detect-players --queue')
             ->name('detect-server-players')
             ->everyTwoMinutes()
             ->withoutOverlapping();
-            
+
         // Refresh server players cache for forums widget every 5 minutes
         $schedule->command('server:refresh-players-cache')
             ->name('refresh-server-players-cache')
             ->everyFiveMinutes()
             ->withoutOverlapping();
-            
+
         // Generate sitemap daily
         $schedule->command('sitemap:generate')
             ->name('generate-sitemap')
             ->daily()
             ->withoutOverlapping();
-            
+
         // Check subscription expirations daily
         $schedule->command('subscriptions:check-expirations')
             ->name('check-subscription-expirations')

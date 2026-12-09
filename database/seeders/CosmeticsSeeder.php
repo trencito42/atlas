@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Cosmetic;
+use Illuminate\Database\Seeder;
 
 class CosmeticsSeeder extends Seeder
 {
@@ -46,7 +46,7 @@ class CosmeticsSeeder extends Seeder
                     'name' => $f['name'],
                     'rarity' => $f['rarity'],
                     'image_path' => null,
-                    'data' => [ 'style' => $f['style'] ],
+                    'data' => ['style' => $f['style']],
                     'price' => 0,
                 ]
             );
@@ -61,7 +61,7 @@ class CosmeticsSeeder extends Seeder
                 'rarity' => 'common',
                 'image_path' => null,
                 'data' => [
-                    'class' => 'profile-bg-grid-dark'
+                    'class' => 'profile-bg-grid-dark',
                 ],
                 'price' => 0,
             ]
@@ -75,7 +75,7 @@ class CosmeticsSeeder extends Seeder
                 'rarity' => 'rare',
                 'image_path' => null,
                 'data' => [
-                    'class' => 'profile-bg-stars'
+                    'class' => 'profile-bg-stars',
                 ],
                 'price' => 0,
             ]

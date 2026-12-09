@@ -14,6 +14,7 @@ class Ban extends BaseModel
         // SB++: length 0 => permanent; or ends 0
         $length = (int) ($this->attributes['length'] ?? 0);
         $ends = (int) ($this->attributes['ends'] ?? 0);
+
         return $length === 0 || $ends === 0;
     }
 
@@ -22,4 +23,3 @@ class Ban extends BaseModel
         return (int) ($this->attributes['RemoveType'] ?? 0) !== 0;
     }
 }
-

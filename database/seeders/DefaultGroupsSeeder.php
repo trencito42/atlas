@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Group;
+use Illuminate\Database\Seeder;
 
 class DefaultGroupsSeeder extends Seeder
 {
@@ -33,10 +33,10 @@ class DefaultGroupsSeeder extends Seeder
                 'priority' => 80,
                 'description' => 'Forum moderators',
                 'permissions' => [
-                    'create_topics','create_posts','edit_posts','delete_posts','lock_topics','move_posts',
-                    'send_private_messages','upload_avatars','upload_covers',
-                    'view_chat','send_chat','moderate_chat',
-                    'access_category_*','moderate_category_*',
+                    'create_topics', 'create_posts', 'edit_posts', 'delete_posts', 'lock_topics', 'move_posts',
+                    'send_private_messages', 'upload_avatars', 'upload_covers',
+                    'view_chat', 'send_chat', 'moderate_chat',
+                    'access_category_*', 'moderate_category_*',
                     'can_mention_users',
                 ],
             ],
@@ -46,9 +46,9 @@ class DefaultGroupsSeeder extends Seeder
                 'priority' => 60,
                 'description' => 'Premium members',
                 'permissions' => [
-                    'create_topics','create_posts','edit_posts',
-                    'send_private_messages','upload_avatars','upload_covers',
-                    'view_chat','send_chat',
+                    'create_topics', 'create_posts', 'edit_posts',
+                    'send_private_messages', 'upload_avatars', 'upload_covers',
+                    'view_chat', 'send_chat',
                     'can_mention_users',
                 ],
             ],
@@ -58,8 +58,8 @@ class DefaultGroupsSeeder extends Seeder
                 'priority' => 50,
                 'description' => 'Default registered users',
                 'permissions' => [
-                    'create_topics','create_posts','send_private_messages','upload_avatars',
-                    'view_chat','send_chat',
+                    'create_topics', 'create_posts', 'send_private_messages', 'upload_avatars',
+                    'view_chat', 'send_chat',
                     'can_mention_users',
                 ],
             ],
@@ -83,4 +83,3 @@ class DefaultGroupsSeeder extends Seeder
         }
     }
 }
-

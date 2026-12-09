@@ -3,8 +3,6 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
 
 class EnforceVerification extends Command
 {
@@ -28,21 +26,21 @@ class EnforceVerification extends Command
     public function handle()
     {
         $this->info('Applying email verification and ban handling changes...');
-        
+
         // Clear cached routes
         $this->call('route:clear');
-        
+
         // Clear cached views
         $this->call('view:clear');
-        
+
         // Clear config cache
         $this->call('config:clear');
-        
+
         // Clear application cache
         $this->call('cache:clear');
-        
+
         $this->info('All caches cleared successfully.');
-        
+
         $this->info('Changes applied successfully! Email verification is now enforced for all protected routes.');
         $this->info('Banned users will now be redirected to the banned page.');
     }

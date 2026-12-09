@@ -2,24 +2,26 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Post, PostLike, User};
+use App\Models\Post;
+use App\Models\PostLike;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Gate;
 
 class PostLikeController extends Controller
 {
     public function store(Post $post, Request $request)
     {
         $user = Auth::user();
-        if (!$user) return response()->json(['error' => 'Unauthorized'], 401);
+        if (! $user) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
 
         // Permissions: cannot like own post unless allowed
         $isOwn = $post->user_id === $user->id;
-        if ($isOwn && !$user->hasGroupPermission('can_like_own_posts')) {
+        if ($isOwn && ! $user->hasGroupPermission('can_like_own_posts')) {
             return response()->json(['error' => "You can't like your own post."], 403);
         }
-        if (!$isOwn && !$user->hasGroupPermission('can_like_posts')) {
+        if (! $isOwn && ! $user->hasGroupPermission('can_like_posts')) {
             return response()->json(['error' => "You don't have permission to like posts."], 403);
         }
 
@@ -40,13 +42,16 @@ class PostLikeController extends Controller
             $user->addActivityXp(config('xp.per_like_given', 1));
             $user->assignLevel();
         }
+
         return response()->json(['success' => true, 'like_count' => (int) $post->fresh()->like_count]);
     }
 
     public function destroy(Post $post)
     {
         $user = Auth::user();
-        if (!$user) return response()->json(['error' => 'Unauthorized'], 401);
+        if (! $user) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
 
         $like = PostLike::where(['post_id' => $post->id, 'user_id' => $user->id])->first();
         if ($like) {
@@ -64,7 +69,7 @@ class PostLikeController extends Controller
             $user->addActivityXp(-1 * config('xp.per_like_given', 1));
             $user->assignLevel();
         }
+
         return response()->json(['success' => true, 'like_count' => max(0, (int) $post->fresh()->like_count)]);
     }
 }
-

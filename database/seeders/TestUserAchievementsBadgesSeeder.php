@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\Achievement;
+use App\Models\Badge;
+use App\Models\User;
 use Illuminate\Database\Seeder;
-use App\Models\{User, Achievement, Badge};
 
 class TestUserAchievementsBadgesSeeder extends Seeder
 {
@@ -11,9 +13,10 @@ class TestUserAchievementsBadgesSeeder extends Seeder
     {
         // Get all users
         $users = User::all();
-        
+
         if ($users->isEmpty()) {
             echo "No users found. Please create users first.\n";
+
             return;
         }
 
@@ -42,8 +45,8 @@ class TestUserAchievementsBadgesSeeder extends Seeder
                     $achievement->id => [
                         'awarded_at' => now()->subDays(rand(1, 30)),
                         'awarded_by' => 1, // Admin user
-                        'progress_data' => null
-                    ]
+                        'progress_data' => null,
+                    ],
                 ]);
             }
 
@@ -54,12 +57,12 @@ class TestUserAchievementsBadgesSeeder extends Seeder
                     $badge->id => [
                         'awarded_at' => now()->subDays(rand(1, 60)),
                         'awarded_by' => 1, // Admin user
-                        'note' => 'Test badge assignment'
-                    ]
+                        'note' => 'Test badge assignment',
+                    ],
                 ]);
             }
 
-            echo "Assigned " . $userAchievements->count() . " achievements and " . $userBadges->count() . " badges to {$user->name}\n";
+            echo 'Assigned '.$userAchievements->count().' achievements and '.$userBadges->count()." badges to {$user->name}\n";
         }
     }
 
@@ -74,7 +77,7 @@ class TestUserAchievementsBadgesSeeder extends Seeder
                 'points' => 10,
                 'type' => 'manual',
                 'criteria' => ['posts_count' => 1],
-                'is_active' => true
+                'is_active' => true,
             ],
             [
                 'name' => 'Getting Active',
@@ -84,7 +87,7 @@ class TestUserAchievementsBadgesSeeder extends Seeder
                 'points' => 25,
                 'type' => 'manual',
                 'criteria' => ['posts_count' => 10],
-                'is_active' => true
+                'is_active' => true,
             ],
             [
                 'name' => 'Topic Starter',
@@ -94,7 +97,7 @@ class TestUserAchievementsBadgesSeeder extends Seeder
                 'points' => 15,
                 'type' => 'manual',
                 'criteria' => ['topics_count' => 1],
-                'is_active' => true
+                'is_active' => true,
             ],
             [
                 'name' => 'Community Member',
@@ -104,7 +107,7 @@ class TestUserAchievementsBadgesSeeder extends Seeder
                 'points' => 20,
                 'type' => 'manual',
                 'criteria' => ['days_registered' => 30],
-                'is_active' => true
+                'is_active' => true,
             ],
             [
                 'name' => 'Popular',
@@ -114,8 +117,8 @@ class TestUserAchievementsBadgesSeeder extends Seeder
                 'points' => 30,
                 'type' => 'manual',
                 'criteria' => ['likes_received' => 50],
-                'is_active' => true
-            ]
+                'is_active' => true,
+            ],
         ];
 
         foreach ($achievements as $achievement) {
@@ -131,36 +134,36 @@ class TestUserAchievementsBadgesSeeder extends Seeder
                 'slug' => 'early-adopter',
                 'description' => 'One of the first members',
                 'image_path' => '/storage/badges/early-adopter.png',
-                'is_active' => true
+                'is_active' => true,
             ],
             [
                 'name' => 'VIP Member',
                 'slug' => 'vip-member',
                 'description' => 'VIP supporter',
                 'image_path' => '/storage/badges/vip.png',
-                'is_active' => true
+                'is_active' => true,
             ],
             [
                 'name' => 'Forum Veteran',
                 'slug' => 'forum-veteran',
                 'description' => 'Long-time forum member',
                 'image_path' => '/storage/badges/veteran.png',
-                'is_active' => true
+                'is_active' => true,
             ],
             [
                 'name' => 'Helper',
                 'slug' => 'helper',
                 'description' => 'Helps other community members',
                 'image_path' => '/storage/badges/helper.png',
-                'is_active' => true
+                'is_active' => true,
             ],
             [
                 'name' => 'Steam Connected',
                 'slug' => 'steam-connected',
                 'description' => 'Connected Steam account',
                 'image_path' => '/storage/badges/steam.png',
-                'is_active' => true
-            ]
+                'is_active' => true,
+            ],
         ];
 
         foreach ($badges as $badge) {

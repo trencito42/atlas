@@ -3,20 +3,27 @@
 namespace App\Services;
 
 use Exception;
-use Illuminate\Support\Facades\Log;
 
 class RconService
 {
     private $socket;
+
     private $host;
+
     private $port;
+
     private $password;
+
     private $timeout;
+
     private $requestId = 1;
 
     const SERVERDATA_AUTH = 3;
+
     const SERVERDATA_EXECCOMMAND = 2;
+
     const SERVERDATA_AUTH_RESPONSE = 2;
+
     const SERVERDATA_RESPONSE_VALUE = 0;
 
     public function __construct($host, $port, $password, $timeout = 5)
@@ -33,25 +40,25 @@ class RconService
     public function connect()
     {
         $this->socket = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
-        
-        if (!$this->socket) {
-            throw new Exception('Failed to create socket: ' . socket_strerror(socket_last_error()));
+
+        if (! $this->socket) {
+            throw new Exception('Failed to create socket: '.socket_strerror(socket_last_error()));
         }
 
         socket_set_option($this->socket, SOL_SOCKET, SO_RCVTIMEO, [
             'sec' => $this->timeout,
-            'usec' => 0
+            'usec' => 0,
         ]);
 
         socket_set_option($this->socket, SOL_SOCKET, SO_SNDTIMEO, [
             'sec' => $this->timeout,
-            'usec' => 0
+            'usec' => 0,
         ]);
 
         $result = socket_connect($this->socket, $this->host, $this->port);
-        
-        if (!$result) {
-            throw new Exception('Failed to connect: ' . socket_strerror(socket_last_error($this->socket)));
+
+        if (! $result) {
+            throw new Exception('Failed to connect: '.socket_strerror(socket_last_error($this->socket)));
         }
 
         return $this->authenticate();
@@ -67,8 +74,8 @@ class RconService
 
         // Read auth response
         $response = $this->readPacket();
-        
-        if (!$response || $response['id'] !== $this->requestId - 1) {
+
+        if (! $response || $response['id'] !== $this->requestId - 1) {
             throw new Exception('Authentication failed - Invalid credentials');
         }
 
@@ -80,7 +87,7 @@ class RconService
      */
     public function command($command)
     {
-        if (!$this->socket) {
+        if (! $this->socket) {
             throw new Exception('Not connected to server');
         }
 
@@ -88,8 +95,8 @@ class RconService
         $this->sendPacket($packet);
 
         $response = $this->readPacket();
-        
-        if (!$response) {
+
+        if (! $response) {
             throw new Exception('No response from server');
         }
 
@@ -103,17 +110,18 @@ class RconService
     {
         try {
             $status = $this->command('status');
+
             return [
                 'online' => true,
                 'response' => $status,
-                'parsed' => $this->parseStatusResponse($status)
+                'parsed' => $this->parseStatusResponse($status),
             ];
         } catch (Exception $e) {
             return [
                 'online' => false,
                 'error' => $e->getMessage(),
                 'response' => null,
-                'parsed' => null
+                'parsed' => null,
             ];
         }
     }
@@ -125,17 +133,18 @@ class RconService
     {
         try {
             $players = $this->command('users');
+
             return [
                 'success' => true,
                 'response' => $players,
-                'parsed' => $this->parsePlayersResponse($players)
+                'parsed' => $this->parsePlayersResponse($players),
             ];
         } catch (Exception $e) {
             return [
                 'success' => false,
                 'error' => $e->getMessage(),
                 'response' => null,
-                'parsed' => []
+                'parsed' => [],
             ];
         }
     }
@@ -147,6 +156,7 @@ class RconService
     {
         try {
             $this->command('_restart');
+
             return ['success' => true, 'message' => 'Server restart initiated'];
         } catch (Exception $e) {
             return ['success' => false, 'error' => $e->getMessage()];
@@ -160,6 +170,7 @@ class RconService
     {
         try {
             $response = $this->command("changelevel {$mapName}");
+
             return ['success' => true, 'response' => $response];
         } catch (Exception $e) {
             return ['success' => false, 'error' => $e->getMessage()];
@@ -173,6 +184,7 @@ class RconService
     {
         try {
             $response = $this->command("kickid {$playerId} \"{$reason}\"");
+
             return ['success' => true, 'response' => $response];
         } catch (Exception $e) {
             return ['success' => false, 'error' => $e->getMessage()];
@@ -186,6 +198,7 @@ class RconService
     {
         try {
             $response = $this->command("banid {$duration} {$playerId} kick \"{$reason}\"");
+
             return ['success' => true, 'response' => $response];
         } catch (Exception $e) {
             return ['success' => false, 'error' => $e->getMessage()];
@@ -199,6 +212,7 @@ class RconService
     {
         try {
             $response = $this->command("say \"{$message}\"");
+
             return ['success' => true, 'response' => $response];
         } catch (Exception $e) {
             return ['success' => false, 'error' => $e->getMessage()];
@@ -212,6 +226,7 @@ class RconService
     {
         try {
             $response = $this->command($cvarName);
+
             return ['success' => true, 'response' => $response];
         } catch (Exception $e) {
             return ['success' => false, 'error' => $e->getMessage()];
@@ -225,6 +240,7 @@ class RconService
     {
         try {
             $response = $this->command("{$cvarName} {$value}");
+
             return ['success' => true, 'response' => $response];
         } catch (Exception $e) {
             return ['success' => false, 'error' => $e->getMessage()];
@@ -239,12 +255,12 @@ class RconService
         try {
             $status = $this->command('status');
             $stats = $this->command('stats');
-            
+
             return [
                 'success' => true,
                 'status' => $status,
                 'stats' => $stats,
-                'parsed' => $this->parseStatusResponse($status)
+                'parsed' => $this->parseStatusResponse($status),
             ];
         } catch (Exception $e) {
             return ['success' => false, 'error' => $e->getMessage()];
@@ -263,19 +279,19 @@ class RconService
             } else {
                 $commands = ['mp_unpause_match', 'setpause 0', 'unpause'];
             }
-            
+
             $response = '';
             foreach ($commands as $command) {
                 try {
                     $response = $this->command($command);
-                    if (!empty(trim($response))) {
+                    if (! empty(trim($response))) {
                         break;
                     }
                 } catch (Exception $e) {
                     continue;
                 }
             }
-            
+
             return ['success' => true, 'response' => $response];
         } catch (Exception $e) {
             return ['success' => false, 'error' => $e->getMessage()];
@@ -289,6 +305,7 @@ class RconService
     {
         try {
             $response = $this->command('mp_restartgame 1');
+
             return ['success' => true, 'response' => $response];
         } catch (Exception $e) {
             return ['success' => false, 'error' => $e->getMessage()];
@@ -304,18 +321,18 @@ class RconService
             // Try different commands that might work for CS2
             $commands = ['maps *', 'find . -name "*.bsp"', 'dir maps'];
             $response = '';
-            
+
             foreach ($commands as $command) {
                 try {
                     $response = $this->command($command);
-                    if (!empty(trim($response))) {
+                    if (! empty(trim($response))) {
                         break;
                     }
                 } catch (Exception $e) {
                     continue;
                 }
             }
-            
+
             return ['success' => true, 'response' => $response];
         } catch (Exception $e) {
             return ['success' => false, 'error' => $e->getMessage()];
@@ -328,9 +345,9 @@ class RconService
     private function buildPacket($type, $body)
     {
         $id = $this->requestId++;
-        $packet = pack('VV', $id, $type) . $body . "\x00\x00";
-        $packet = pack('V', strlen($packet)) . $packet;
-        
+        $packet = pack('VV', $id, $type).$body."\x00\x00";
+        $packet = pack('V', strlen($packet)).$packet;
+
         return $packet;
     }
 
@@ -340,9 +357,9 @@ class RconService
     private function sendPacket($packet)
     {
         $sent = socket_write($this->socket, $packet, strlen($packet));
-        
+
         if ($sent === false) {
-            throw new Exception('Failed to send packet: ' . socket_strerror(socket_last_error($this->socket)));
+            throw new Exception('Failed to send packet: '.socket_strerror(socket_last_error($this->socket)));
         }
 
         return $sent;
@@ -360,11 +377,11 @@ class RconService
         }
 
         $size = unpack('V', $sizeData)[1];
-        
+
         // Read packet data
         $packetData = '';
         $bytesRead = 0;
-        
+
         while ($bytesRead < $size) {
             $data = socket_read($this->socket, $size - $bytesRead);
             if ($data === false) {
@@ -396,12 +413,14 @@ class RconService
             'bots' => 0,
             'fps' => null,
             'cpu' => null,
-            'uptime' => null
+            'uptime' => null,
         ];
 
         foreach ($lines as $line) {
             $line = trim($line);
-            if (empty($line)) continue;
+            if (empty($line)) {
+                continue;
+            }
 
             // Try different patterns for different CS2 status formats
             if (preg_match('/hostname[:\s]+(.+)/i', $line, $matches)) {
@@ -454,7 +473,9 @@ class RconService
 
         foreach ($lines as $line) {
             $line = trim($line);
-            if (empty($line)) continue;
+            if (empty($line)) {
+                continue;
+            }
 
             // Try multiple patterns for different server configurations
             // Pattern 1: Standard format: # userid name uniqueid connected ping loss state rate
@@ -467,7 +488,7 @@ class RconService
                     'ping' => (int) $matches[5],
                     'loss' => (int) $matches[6],
                     'state' => $matches[7],
-                    'rate' => (int) $matches[8]
+                    'rate' => (int) $matches[8],
                 ];
             }
             // Pattern 2: Simplified format: # userid name
@@ -480,7 +501,7 @@ class RconService
                     'ping' => 0,
                     'loss' => 0,
                     'state' => 'active',
-                    'rate' => 0
+                    'rate' => 0,
                 ];
             }
             // Pattern 3: CS2 format might be different
@@ -493,7 +514,7 @@ class RconService
                     'ping' => 0,
                     'loss' => 0,
                     'state' => 'active',
-                    'rate' => 0
+                    'rate' => 0,
                 ];
             }
         }
@@ -530,16 +551,16 @@ class RconService
             $rcon->connect();
             $status = $rcon->getStatus();
             $rcon->disconnect();
-            
+
             return [
                 'success' => true,
                 'message' => 'RCON connection successful',
-                'status' => $status
+                'status' => $status,
             ];
         } catch (Exception $e) {
             return [
                 'success' => false,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
         }
     }

@@ -9,13 +9,13 @@ return new class extends Migration
     public function up()
     {
         Schema::table('audit_logs', function (Blueprint $table) {
-            if (Schema::hasColumn('audit_logs', 'details') && !Schema::hasColumn('audit_logs', 'new_values')) {
+            if (Schema::hasColumn('audit_logs', 'details') && ! Schema::hasColumn('audit_logs', 'new_values')) {
                 $table->renameColumn('details', 'new_values');
             }
         });
-        
+
         Schema::table('audit_logs', function (Blueprint $table) {
-            if (!Schema::hasColumn('audit_logs', 'old_values')) {
+            if (! Schema::hasColumn('audit_logs', 'old_values')) {
                 $table->json('old_values')->nullable()->after('new_values');
             }
         });

@@ -11,7 +11,7 @@ class RequireGroupPermission
     public function handle(Request $request, Closure $next, string $permission)
     {
         $user = $request->user();
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('login');
         }
 
@@ -27,4 +27,3 @@ class RequireGroupPermission
         throw new HttpException(403, 'You do not have permission to access this resource.');
     }
 }
-

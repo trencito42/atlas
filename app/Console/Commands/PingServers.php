@@ -27,12 +27,12 @@ class PingServers extends Command
     public function handle()
     {
         $this->info('Starting server ping job...');
-        
-        $job = new PingServersJob();
+
+        $job = new PingServersJob;
         $job->handle();
-        
+
         $this->info('Server ping job completed!');
-        
+
         return 0;
     }
 }

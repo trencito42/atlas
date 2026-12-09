@@ -2,15 +2,15 @@
 
 namespace App\Listeners;
 
-use Illuminate\Mail\Events\MessageSent;
 use App\Models\MailLog;
+use Illuminate\Mail\Events\MessageSent;
 
 class LogSentMessage
 {
     public function handle(MessageSent $event)
     {
         $message = $event->message;
-        
+
         MailLog::create([
             'to_email' => $this->formatAddress($message->getTo()),
             'from_email' => $this->formatAddress($message->getFrom()),
@@ -26,7 +26,7 @@ class LogSentMessage
         if (empty($addresses)) {
             return null;
         }
-        
+
         return collect($addresses)->map(function ($address) {
             return $address->getAddress();
         })->implode(', ');
@@ -44,14 +44,18 @@ class LogSentMessage
                 }
                 if (method_exists($message, 'getBody')) {
                     $body = $message->getBody();
-                    if (is_string($body)) return $body;
+                    if (is_string($body)) {
+                        return $body;
+                    }
                     if (is_object($body) && method_exists($body, 'toString')) {
                         return $body->toString();
                     }
                 }
+
                 // Symfony Mime Email and other objects can be cast to string
                 return (string) $message;
             }
+
             return (string) $message;
         } catch (\Throwable $e) {
             return '';

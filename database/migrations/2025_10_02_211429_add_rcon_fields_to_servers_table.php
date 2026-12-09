@@ -28,10 +28,10 @@ return new class extends Migration
         Schema::table('servers', function (Blueprint $table) {
             $table->dropColumn([
                 'rcon_password',
-                'rcon_port', 
+                'rcon_port',
                 'rcon_enabled',
                 'last_rcon_check',
-                'rcon_status'
+                'rcon_status',
             ]);
         });
     }

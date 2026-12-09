@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Forum;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 use Illuminate\Support\Facades\Gate;
 
 class ForumPolicy
@@ -23,9 +22,10 @@ class ForumPolicy
     public function view(?User $user, Forum $forum): bool
     {
         // Guests: allow public viewing; Authenticated users must have explicit access
-        if (!$user) {
+        if (! $user) {
             return true;
         }
+
         return Gate::forUser($user)->allows('access-forum', $forum);
     }
 

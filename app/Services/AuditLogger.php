@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Models\AuditLog;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AuditLogger
 {
@@ -16,7 +16,7 @@ class AuditLogger
         $userId = Auth::id();
 
         // If no request provided, try to get it from the container
-        if (!$request) {
+        if (! $request) {
             $request = app(Request::class);
         }
 

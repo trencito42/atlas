@@ -2,8 +2,9 @@
 
 namespace App\Listeners;
 
+use App\Models\Group;
+use App\Models\User;
 use Illuminate\Auth\Events\Login;
-use App\Models\{Group, User};
 
 class SyncGroupsFromRolesOnLogin
 {
@@ -11,7 +12,9 @@ class SyncGroupsFromRolesOnLogin
     {
         /** @var User $user */
         $user = $event->user;
-        if (!$user) { return; }
+        if (! $user) {
+            return;
+        }
 
         $map = [
             'Admin' => 'Administrator',
@@ -21,7 +24,9 @@ class SyncGroupsFromRolesOnLogin
 
         foreach ($map as $roleName => $groupName) {
             $group = Group::where('name', $groupName)->first();
-            if (!$group) { continue; }
+            if (! $group) {
+                continue;
+            }
 
             if (method_exists($user, 'hasRole') && $user->hasRole($roleName)) {
                 // Ensure membership exists if role present
@@ -38,4 +43,3 @@ class SyncGroupsFromRolesOnLogin
         }
     }
 }
-

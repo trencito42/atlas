@@ -4,10 +4,11 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
-        Schema::create('cosmetics', function(Blueprint $table){
+        Schema::create('cosmetics', function (Blueprint $table) {
             $table->id();
             $table->string('type'); // badge_frame, profile_background, avatar_frame
             $table->string('name');
@@ -20,13 +21,13 @@ return new class extends Migration {
             $table->timestamps();
         });
 
-        Schema::create('cosmetic_user', function(Blueprint $table){
+        Schema::create('cosmetic_user', function (Blueprint $table) {
             $table->id();
             $table->foreignId('cosmetic_id')->constrained('cosmetics')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->boolean('is_equipped')->default(false);
             $table->timestamps();
-            $table->unique(['cosmetic_id','user_id']);
+            $table->unique(['cosmetic_id', 'user_id']);
         });
     }
 

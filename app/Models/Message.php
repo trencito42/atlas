@@ -15,12 +15,12 @@ class Message extends Model
         'user_id',
         'content',
         'is_system',
-        'read_at'
+        'read_at',
     ];
 
     protected $casts = [
         'read_at' => 'datetime',
-        'is_system' => 'boolean'
+        'is_system' => 'boolean',
     ];
 
     public function conversation(): BelongsTo

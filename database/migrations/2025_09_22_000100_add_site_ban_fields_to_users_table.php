@@ -24,8 +24,7 @@ return new class extends Migration
             if (Schema::hasColumn('users', 'site_banned_by')) {
                 $table->dropForeign(['site_banned_by']);
             }
-            $table->dropColumn(['site_banned_at','site_banned_until','site_ban_reason','site_banned_by']);
+            $table->dropColumn(['site_banned_at', 'site_banned_until', 'site_ban_reason', 'site_banned_by']);
         });
     }
 };
-

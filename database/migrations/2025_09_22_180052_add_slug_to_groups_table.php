@@ -12,28 +12,28 @@ return new class extends Migration
     public function up(): void
     {
         // Check if slug column already exists
-        if (!Schema::hasColumn('groups', 'slug')) {
+        if (! Schema::hasColumn('groups', 'slug')) {
             Schema::table('groups', function (Blueprint $table) {
                 $table->string('slug')->nullable()->after('name');
             });
         }
-        
+
         // Populate slugs for existing groups
         $groups = \App\Models\Group::whereNull('slug')->orWhere('slug', '')->get();
         foreach ($groups as $group) {
             $slug = \Illuminate\Support\Str::slug($group->name);
             $originalSlug = $slug;
             $counter = 1;
-            
+
             // Ensure unique slug
             while (\App\Models\Group::where('slug', $slug)->where('id', '!=', $group->id)->exists()) {
-                $slug = $originalSlug . '-' . $counter;
+                $slug = $originalSlug.'-'.$counter;
                 $counter++;
             }
-            
+
             $group->update(['slug' => $slug]);
         }
-        
+
         // Now add the unique constraint
         try {
             Schema::table('groups', function (Blueprint $table) {

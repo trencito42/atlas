@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SidebarWidget;
-use App\Models\Topic;
-use App\Models\Post;
 use Illuminate\Http\Request;
 
 class SidebarWidgetController extends Controller
@@ -18,6 +16,7 @@ class SidebarWidgetController extends Controller
     public function index()
     {
         $widgets = SidebarWidget::orderBy('location')->orderBy('position')->get();
+
         return view('admin.sidebar.index', compact('widgets'));
     }
 
@@ -30,6 +29,7 @@ class SidebarWidgetController extends Controller
     {
         $data = $this->validateData($request);
         SidebarWidget::create($data);
+
         return redirect()->route('admin.sidebar.index')->with('status', 'Widget created.');
     }
 
@@ -42,12 +42,14 @@ class SidebarWidgetController extends Controller
     {
         $data = $this->validateData($request);
         $sidebar->update($data);
+
         return redirect()->route('admin.sidebar.index')->with('status', 'Widget updated.');
     }
 
     public function destroy(SidebarWidget $sidebar)
     {
         $sidebar->delete();
+
         return redirect()->route('admin.sidebar.index')->with('status', 'Widget removed.');
     }
 
@@ -73,10 +75,10 @@ class SidebarWidgetController extends Controller
                 $validated['settings'] = ['raw' => $settings];
             }
         }
-        if (!isset($validated['is_active'])) {
+        if (! isset($validated['is_active'])) {
             $validated['is_active'] = false;
         }
+
         return $validated;
     }
 }
-

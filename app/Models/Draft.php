@@ -10,6 +10,6 @@ class Draft extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id','draftable_type','draftable_id','key','content'
+        'user_id', 'draftable_type', 'draftable_id', 'key', 'content',
     ];
 }

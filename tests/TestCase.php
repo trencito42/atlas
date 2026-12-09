@@ -21,9 +21,9 @@ abstract class TestCase extends BaseTestCase
 
         // Safety net: tests drop and recreate tables. Refuse to run against
         // anything that is not clearly a disposable test database.
-        $database = (string) config('database.connections.' . config('database.default') . '.database');
+        $database = (string) config('database.connections.'.config('database.default').'.database');
         if (! app()->environment('testing') || ! (str_ends_with($database, '_test') || $database === ':memory:')) {
-            $this->fail("Refusing to run tests against database '{$database}' (APP_ENV=" . app()->environment() . ').');
+            $this->fail("Refusing to run tests against database '{$database}' (APP_ENV=".app()->environment().').');
         }
     }
 }

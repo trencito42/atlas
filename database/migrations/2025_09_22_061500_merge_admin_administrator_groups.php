@@ -1,10 +1,8 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use App\Models\Group;
 use App\Models\User;
+use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
 {
@@ -13,7 +11,7 @@ return new class extends Migration
         // Find both Admin and Administrator groups
         $adminGroup = Group::where('name', 'Admin')->first();
         $administratorGroup = Group::where('name', 'Administrator')->first();
-        
+
         if ($adminGroup && $administratorGroup) {
             // Merge users from Admin group to Administrator group
             $adminUsers = $adminGroup->users;
@@ -23,17 +21,17 @@ return new class extends Migration
                 // Remove from Admin group
                 $adminGroup->users()->detach($user->id);
             }
-            
+
             // Delete the Admin group
             $adminGroup->delete();
-            
+
             echo "Merged Admin group into Administrator group\n";
-        } elseif ($adminGroup && !$administratorGroup) {
+        } elseif ($adminGroup && ! $administratorGroup) {
             // Rename Admin to Administrator
             $adminGroup->update(['name' => 'Administrator']);
             echo "Renamed Admin group to Administrator\n";
         }
-        
+
         // Ensure Administrator group has proper permissions
         $administratorGroup = Group::where('name', 'Administrator')->first();
         if ($administratorGroup) {
@@ -48,7 +46,7 @@ return new class extends Migration
                 ),
                 'priority' => 100,
                 'color' => '#ef4444',
-                'description' => 'Full system administrators'
+                'description' => 'Full system administrators',
             ]);
             echo "Updated Administrator group permissions\n";
         }

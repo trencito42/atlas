@@ -11,7 +11,7 @@ class EnsureAdminAccess
     public function handle(Request $request, Closure $next)
     {
         $user = $request->user();
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('login');
         }
 
@@ -23,4 +23,3 @@ class EnsureAdminAccess
         throw new HttpException(403, 'Admin access required.');
     }
 }
-

@@ -21,16 +21,16 @@ return new class extends Migration
         // First, we'll modify the achievements table to include new fields
         Schema::table('achievements', function (Blueprint $table) {
             // Add a new field for achievement condition logic (all/any) if it doesn't exist
-            if (!Schema::hasColumn('achievements', 'criteria_logic')) {
+            if (! Schema::hasColumn('achievements', 'criteria_logic')) {
                 $table->string('criteria_logic')->default('all')->after('criteria');
             }
-            
+
             // Ensure the criteria field is JSON
             $table->json('criteria')->nullable()->change();
         });
-        
+
         // Create a new table for achievement criteria for more complex achievements (if it doesn't exist)
-        if (!Schema::hasTable('achievement_criteria')) {
+        if (! Schema::hasTable('achievement_criteria')) {
             Schema::create('achievement_criteria', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('achievement_id')->constrained()->onDelete('cascade');
@@ -43,10 +43,10 @@ return new class extends Migration
                 $table->timestamps();
             });
         }
-        
+
         // Update user_achievements table to support progress tracking for each criterion
         Schema::table('user_achievements', function (Blueprint $table) {
-            if (!Schema::hasColumn('user_achievements', 'progress_data')) {
+            if (! Schema::hasColumn('user_achievements', 'progress_data')) {
                 $table->json('progress_data')->nullable()->after('awarded_by');
             }
         });

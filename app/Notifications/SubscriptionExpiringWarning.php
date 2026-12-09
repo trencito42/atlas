@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use App\Models\UserSubscription;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -13,6 +12,7 @@ class SubscriptionExpiringWarning extends Notification
     use Queueable;
 
     public UserSubscription $subscription;
+
     public int $daysRemaining;
 
     /**
@@ -39,15 +39,15 @@ class SubscriptionExpiringWarning extends Notification
      */
     public function toMail(object $notifiable): MailMessage
     {
-        $subject = $this->daysRemaining === 1 
-            ? 'Your subscription expires tomorrow!' 
+        $subject = $this->daysRemaining === 1
+            ? 'Your subscription expires tomorrow!'
             : "Your subscription expires in {$this->daysRemaining} days";
 
         return (new MailMessage)
             ->subject($subject)
             ->greeting('Subscription Expiring Soon')
-            ->line("Your {$this->subscription->plan->name} subscription will expire in {$this->daysRemaining} day" . ($this->daysRemaining > 1 ? 's' : '') . '.')
-            ->line('Expiration Date: ' . $this->subscription->expires_at->format('F j, Y \a\t g:i A'))
+            ->line("Your {$this->subscription->plan->name} subscription will expire in {$this->daysRemaining} day".($this->daysRemaining > 1 ? 's' : '').'.')
+            ->line('Expiration Date: '.$this->subscription->expires_at->format('F j, Y \a\t g:i A'))
             ->line('Don\'t lose access to your premium features!')
             ->action('Renew Subscription', route('subscriptions.checkout', $this->subscription->plan->slug))
             ->line('If you have any questions, please contact our support team.');
@@ -58,7 +58,7 @@ class SubscriptionExpiringWarning extends Notification
      */
     public function toArray(object $notifiable): array
     {
-        $message = $this->daysRemaining === 1 
+        $message = $this->daysRemaining === 1
             ? "Your {$this->subscription->plan->name} subscription expires tomorrow!"
             : "Your {$this->subscription->plan->name} subscription expires in {$this->daysRemaining} days.";
 
@@ -73,7 +73,7 @@ class SubscriptionExpiringWarning extends Notification
             'icon' => 'schedule',
             'color' => '#f59e0b', // Amber warning color
             'action_url' => route('subscriptions.checkout', $this->subscription->plan->slug),
-            'action_text' => 'Renew Now'
+            'action_text' => 'Renew Now',
         ];
     }
 }

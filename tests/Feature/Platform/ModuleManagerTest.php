@@ -30,14 +30,14 @@ class ModuleManagerTest extends TestCase
     {
         parent::setUp();
 
-        $this->fixtures = storage_path('framework/testing/module-fixtures-' . bin2hex(random_bytes(4)));
-        $this->cache = $this->fixtures . '/modules-cache.php';
+        $this->fixtures = storage_path('framework/testing/module-fixtures-'.bin2hex(random_bytes(4)));
+        $this->cache = $this->fixtures.'/modules-cache.php';
 
         $this->fixture('Alpha', ['id' => 'test.alpha', 'version' => '1.2.0']);
         $this->fixture('Beta', ['id' => 'test.beta', 'version' => '1.0.0', 'dependencies' => ['test.alpha' => '^1.0']]);
         $this->fixture('Gamma', ['id' => 'test.gamma', 'version' => '1.0.0', 'dependencies' => ['test.alpha' => '^2.0']]);
         $this->fixture('Future', ['id' => 'test.future', 'version' => '1.0.0', 'requires' => ['platform' => '^9.0']]);
-        File::put($this->fixtures . '/Broken/module.json', '{ not json');
+        File::put($this->fixtures.'/Broken/module.json', '{ not json');
 
         $repo = new ModuleRepository($this->fixtures);
         $this->app->instance(ModuleRepository::class, $repo);
@@ -133,7 +133,8 @@ class ModuleManagerTest extends TestCase
 
     public function test_entitlements_can_block_enabling(): void
     {
-        $this->app->instance(Entitlements::class, new class implements Entitlements {
+        $this->app->instance(Entitlements::class, new class implements Entitlements
+        {
             public function denialReason(ModuleManifest $manifest): ?string
             {
                 return $manifest->id === 'test.alpha' ? 'no licence for this module' : null;
@@ -155,7 +156,7 @@ class ModuleManagerTest extends TestCase
         ] as $raw) {
             try {
                 ModuleManifest::fromArray($raw, '/tmp');
-                $this->fail('Invalid manifest accepted: ' . json_encode($raw));
+                $this->fail('Invalid manifest accepted: '.json_encode($raw));
             } catch (ModuleException) {
                 $this->addToAssertionCount(1);
             }
@@ -167,14 +168,14 @@ class ModuleManagerTest extends TestCase
         return new ModuleManager(
             $this->app->make(ModuleRepository::class),
             $this->app->make(ModuleRegistry::class),
-            $this->app->make(Entitlements::class) ?? new AllowAllEntitlements(),
+            $this->app->make(Entitlements::class) ?? new AllowAllEntitlements,
         );
     }
 
     private function fixture(string $folder, array $manifest): void
     {
-        File::ensureDirectoryExists($this->fixtures . '/' . $folder);
-        File::ensureDirectoryExists($this->fixtures . '/Broken');
-        File::put($this->fixtures . '/' . $folder . '/module.json', json_encode($manifest + ['name' => $folder]));
+        File::ensureDirectoryExists($this->fixtures.'/'.$folder);
+        File::ensureDirectoryExists($this->fixtures.'/Broken');
+        File::put($this->fixtures.'/'.$folder.'/module.json', json_encode($manifest + ['name' => $folder]));
     }
 }

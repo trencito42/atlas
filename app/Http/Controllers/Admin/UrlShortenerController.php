@@ -39,7 +39,7 @@ class UrlShortenerController extends Controller
             'short_keyword' => 'nullable|string|max:100|regex:/^[a-zA-Z0-9-_]+$/',
             'title' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:1000',
-            'expires_at' => 'nullable|date|after:now'
+            'expires_at' => 'nullable|date|after:now',
         ]);
 
         if ($validator->fails()) {
@@ -49,7 +49,7 @@ class UrlShortenerController extends Controller
         }
 
         $preferredKeyword = $request->input('short_keyword');
-        
+
         // Check for route conflicts
         if ($preferredKeyword && ShortenedUrl::conflictsWithRoute($preferredKeyword)) {
             return redirect()->back()
@@ -72,11 +72,11 @@ class UrlShortenerController extends Controller
             'created_by' => auth()->id(),
             'title' => $request->input('title'),
             'description' => $request->input('description'),
-            'expires_at' => $request->input('expires_at')
+            'expires_at' => $request->input('expires_at'),
         ]);
 
         return redirect()->route('admin.url-shortener.index')
-            ->with('success', "URL shortened successfully! Short URL: " . $shortenedUrl->shortened_url);
+            ->with('success', 'URL shortened successfully! Short URL: '.$shortenedUrl->shortened_url);
     }
 
     /**
@@ -85,6 +85,7 @@ class UrlShortenerController extends Controller
     public function show(ShortenedUrl $shortenedUrl)
     {
         $shortenedUrl->load('creator');
+
         return view('admin.url-shortener.show', compact('shortenedUrl'));
     }
 
@@ -106,7 +107,7 @@ class UrlShortenerController extends Controller
             'title' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:1000',
             'is_active' => 'boolean',
-            'expires_at' => 'nullable|date|after:now'
+            'expires_at' => 'nullable|date|after:now',
         ]);
 
         if ($validator->fails()) {
@@ -117,10 +118,10 @@ class UrlShortenerController extends Controller
 
         $shortenedUrl->update($request->only([
             'original_url',
-            'title', 
+            'title',
             'description',
             'is_active',
-            'expires_at'
+            'expires_at',
         ]));
 
         return redirect()->route('admin.url-shortener.index')
@@ -143,10 +144,10 @@ class UrlShortenerController extends Controller
      */
     public function toggle(ShortenedUrl $shortenedUrl)
     {
-        $shortenedUrl->update(['is_active' => !$shortenedUrl->is_active]);
+        $shortenedUrl->update(['is_active' => ! $shortenedUrl->is_active]);
 
         $status = $shortenedUrl->is_active ? 'activated' : 'deactivated';
-        
+
         return redirect()->back()
             ->with('success', "Shortened URL {$status} successfully!");
     }

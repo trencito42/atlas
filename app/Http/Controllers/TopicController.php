@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\AuditLogger;
-
-use App\Models\Topic;
+use App\Events\UserActivityEvent;
 use App\Models\Forum;
 use App\Models\Post;
-use App\Events\UserActivityEvent;
+use App\Models\Topic;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -26,38 +25,39 @@ class TopicController extends Controller
         // Check if we have a post parameter for direct post linking
         if (request()->has('post')) {
             $postId = (int) request()->get('post');
-            
+
             // Find the post and calculate which page it's on
             $post = $topic->posts()->where('id', $postId)->first();
             if ($post) {
                 // Count posts before this one to determine page
                 $postsBeforeCount = $topic->posts()
                     ->where('created_at', '<', $post->created_at)
-                    ->orWhere(function($query) use ($post) {
+                    ->orWhere(function ($query) use ($post) {
                         $query->where('created_at', '=', $post->created_at)
                             ->where('id', '<', $post->id);
                     })
                     ->count();
-                
+
                 $postsPerPage = 10;
                 $correctPage = floor($postsBeforeCount / $postsPerPage) + 1;
-                
+
                 // Redirect to the correct page with anchor
                 $url = route('topics.show', $topic);
                 if ($correctPage > 1) {
-                    $url .= '?page=' . $correctPage;
+                    $url .= '?page='.$correctPage;
                 }
-                $url .= '#post-' . $postId;
+                $url .= '#post-'.$postId;
+
                 return redirect($url);
             }
         }
 
         // Paginate posts (10 per page) with user counts and like state for auth user
-        $postsQuery = $topic->posts()->with(['user' => function($query) {
+        $postsQuery = $topic->posts()->with(['user' => function ($query) {
             $query->withCount(['posts', 'topics'])->with(['groups', 'favoriteAchievement', 'favoriteBadge', 'level']);
         }, 'attachments']);
         if (auth()->check()) {
-            $postsQuery->with(['likes' => function($q) {
+            $postsQuery->with(['likes' => function ($q) {
                 $q->where('user_id', auth()->id());
             }]);
         }
@@ -71,7 +71,7 @@ class TopicController extends Controller
             ['title' => 'Home', 'url' => route('home')],
             ['title' => 'Forums', 'url' => route('forums.index')],
             ['title' => $topic->forum->name, 'url' => route('forums.show', $topic->forum), 'icon' => $topic->forum->icon ?? 'forum'],
-            ['title' => $topic->title, 'url' => null]
+            ['title' => $topic->title, 'url' => null],
         ];
 
         return view('topics.show', compact('topic', 'posts', 'breadcrumbs'));
@@ -80,11 +80,11 @@ class TopicController extends Controller
     public function create(Request $request, ?Forum $forum = null)
     {
         // If forum_id is passed as query parameter, use that instead
-        if ($request->has('forum_id') && !$forum) {
+        if ($request->has('forum_id') && ! $forum) {
             $forum = Forum::findOrFail($request->forum_id);
         }
 
-        if (!$forum) {
+        if (! $forum) {
             return redirect()->route('forums.index')->with('error', 'Please select a forum to post in.');
         }
 
@@ -99,7 +99,7 @@ class TopicController extends Controller
             ['title' => 'Home', 'url' => route('home')],
             ['title' => 'Forums', 'url' => route('forums.index')],
             ['title' => $forum->name, 'url' => route('forums.show', $forum), 'icon' => $forum->icon ?? 'forum'],
-            ['title' => 'Create Topic', 'url' => null]
+            ['title' => 'Create Topic', 'url' => null],
         ];
 
         return view('topics.create', compact('forum', 'breadcrumbs'));
@@ -120,8 +120,8 @@ class TopicController extends Controller
         // Determine minimum content length
         $minContentLength = 10; // Default
         $canBypassMinLength = $user->hasGroupPermission('bypass_min_content_length');
-        
-        if (!$canBypassMinLength) {
+
+        if (! $canBypassMinLength) {
             // Get minimum content length from user's groups
             foreach ($user->groups as $group) {
                 if (isset($group->min_topic_content_length) && $group->min_topic_content_length > $minContentLength) {
@@ -129,11 +129,11 @@ class TopicController extends Controller
                 }
             }
         }
-        
+
         $validated = $request->validate([
             'forum_id' => 'required|exists:forums,id',
             'title' => 'required|string|max:255',
-            'content' => 'required|string|min:' . ($canBypassMinLength ? 1 : $minContentLength),
+            'content' => 'required|string|min:'.($canBypassMinLength ? 1 : $minContentLength),
             'is_sticky' => 'sometimes|boolean',
             'is_locked' => 'sometimes|boolean',
             'is_important' => 'sometimes|boolean',
@@ -143,22 +143,24 @@ class TopicController extends Controller
         try {
             $user = auth()->user();
             $canBypass = $user && $user->hasGroupPermission('bypass_language_filter');
-            if (!$canBypass) {
+            if (! $canBypass) {
                 $filter = app(\App\Services\ContentFilterService::class);
                 $off = $filter->findInFields([
                     'title' => $validated['title'],
                     'content' => $validated['content'],
                 ]);
-                if (!empty($off)) {
+                if (! empty($off)) {
                     $errs = [];
                     foreach ($off as $field => $w) {
                         $label = $field === 'title' ? 'title' : 'content';
                         $errs[$field] = "Your topic {$label} contains a banned word: '{$w}'. Please revise.";
                     }
+
                     return back()->withErrors($errs)->withInput();
                 }
             }
-        } catch (\Throwable $e) { /* ignore filter failures */ }
+        } catch (\Throwable $e) { /* ignore filter failures */
+        }
 
         // Create topic
         $topic = Topic::create([
@@ -184,7 +186,7 @@ class TopicController extends Controller
             foreach ($request->file('attachments') as $file) {
                 if ($file->isValid()) {
                     $attachment = \App\Models\Attachment::createFromUpload($file, $firstPost, auth()->user());
-                    if (!$attachment) {
+                    if (! $attachment) {
                         return back()->withErrors(['attachments' => 'Failed to upload one or more attachments.'])->withInput();
                     }
                 }
@@ -198,10 +200,10 @@ class TopicController extends Controller
             'forum_name' => $forum->name,
         ], $request);
 
-    // Incremental XP: treat topic creation as a post XP (reuse per_post) plus optional bonus (future)
-    $actor = auth()->user();
-    $actor->addActivityXp(config('xp.per_post', 5));
-    $actor->assignLevel();
+        // Incremental XP: treat topic creation as a post XP (reuse per_post) plus optional bonus (future)
+        $actor = auth()->user();
+        $actor->addActivityXp(config('xp.per_post', 5));
+        $actor->assignLevel();
 
         // Mentions in first post content (requires permission)
         try {
@@ -209,7 +211,7 @@ class TopicController extends Controller
             if ($actor && $actor->hasGroupPermission('can_mention_users')) {
                 if (preg_match_all('/@([A-Za-z0-9_\.\-]{2,32})/', $validated['content'], $m)) {
                     $names = array_unique($m[1] ?? []);
-                    if (!empty($names)) {
+                    if (! empty($names)) {
                         $users = \App\Models\User::whereIn('name', $names)->get();
                         foreach ($users as $u) {
                             if ($u->id !== $actor->id && ($u->notify_mentions ?? true)) {
@@ -218,15 +220,19 @@ class TopicController extends Controller
                                     'topic_title' => $topic->title,
                                     'by_user_id' => $actor->id,
                                     'by_user_name' => $actor->name,
-                                    'url' => route('topics.show', $topic) . '#post-' . $firstPost->id,
+                                    'url' => route('topics.show', $topic).'#post-'.$firstPost->id,
                                 ];
-                                try { $u->notify(new \App\Notifications\Mentioned('topic', $ctx)); } catch (\Throwable $e) { /* ignore */ }
+                                try {
+                                    $u->notify(new \App\Notifications\Mentioned('topic', $ctx));
+                                } catch (\Throwable $e) { /* ignore */
+                                }
                             }
                         }
                     }
                 }
             }
-        } catch (\Throwable $e) { /* ignore mention failures */ }
+        } catch (\Throwable $e) { /* ignore mention failures */
+        }
 
         // Fire event for achievement checking
         event(new UserActivityEvent(auth()->user(), 'topic_created'));
@@ -244,6 +250,7 @@ class TopicController extends Controller
     public function edit(Topic $topic)
     {
         $this->authorize('update', $topic);
+
         return view('topics.edit', compact('topic'));
     }
 
@@ -255,8 +262,8 @@ class TopicController extends Controller
         // Determine minimum content length
         $minContentLength = 10; // Default
         $canBypassMinLength = $user->hasGroupPermission('bypass_min_content_length');
-        
-        if (!$canBypassMinLength) {
+
+        if (! $canBypassMinLength) {
             // Get minimum content length from user's groups
             foreach ($user->groups as $group) {
                 if (isset($group->min_topic_content_length) && $group->min_topic_content_length > $minContentLength) {
@@ -267,7 +274,7 @@ class TopicController extends Controller
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'content' => 'sometimes|required|string|min:' . ($canBypassMinLength ? 1 : $minContentLength),
+            'content' => 'sometimes|required|string|min:'.($canBypassMinLength ? 1 : $minContentLength),
             'is_sticky' => 'sometimes|boolean',
             'is_locked' => 'sometimes|boolean',
             'is_important' => 'sometimes|boolean',
@@ -312,10 +319,11 @@ class TopicController extends Controller
     {
         $this->authorize('moderate', $topic->forum);
         $validated = $request->validate([
-            'forum_id' => 'required|exists:forums,id'
+            'forum_id' => 'required|exists:forums,id',
         ]);
         $topic->forum_id = $validated['forum_id'];
         $topic->save();
+
         return redirect()->route('topics.show', $topic)->with('status', 'Topic moved successfully!');
     }
 
@@ -323,6 +331,7 @@ class TopicController extends Controller
     {
         $this->authorize('moderate', $topic->forum);
         $topic->update(['is_locked' => true]);
+
         return back()->with('status', 'Topic locked');
     }
 
@@ -330,6 +339,7 @@ class TopicController extends Controller
     {
         $this->authorize('moderate', $topic->forum);
         $topic->update(['is_locked' => false]);
+
         return back()->with('status', 'Topic unlocked');
     }
 
@@ -337,6 +347,7 @@ class TopicController extends Controller
     {
         $this->authorize('moderate', $topic->forum);
         $topic->update(['is_sticky' => true]);
+
         return back()->with('status', 'Topic pinned');
     }
 
@@ -344,8 +355,7 @@ class TopicController extends Controller
     {
         $this->authorize('moderate', $topic->forum);
         $topic->update(['is_sticky' => false]);
+
         return back()->with('status', 'Topic unpinned');
     }
-
-
 }

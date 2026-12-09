@@ -4,33 +4,30 @@ namespace App\Models;
 
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Cache;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Support\Facades\Cache;
-use App\Models\Level;
-use App\Models\UserSubscription;
 
-
-
-class User extends Authenticatable implements MustVerifyEmail {
-
+class User extends Authenticatable implements MustVerifyEmail
+{
     /**
      * Check if the username is allowed (not spammy/dangerous).
      */
     public function isNameAllowed(): bool
     {
         // Must match registration regex
-        if (!preg_match('/^[A-Za-z0-9_\-\. ]+$/', $this->name)) {
+        if (! preg_match('/^[A-Za-z0-9_\-\. ]+$/', $this->name)) {
             return false;
         }
         // Use \/ for forward slash and \\ for backslash in the pattern
         if (preg_match('/(http|www|\.com|\.net|\.ru|\.xyz|\.info|@|\*|gift|grab|free|promo|motorola|promocion|index\.php|\/|\\\\)/i', $this->name)) {
             return false;
         }
+
         return true;
     }
 
@@ -39,11 +36,12 @@ class User extends Authenticatable implements MustVerifyEmail {
      */
     public function scopeSpammyName($query)
     {
-        return $query->where(function($q) {
+        return $query->where(function ($q) {
             $q->whereRaw("name REGEXP '[^A-Za-z0-9_\-\. ]'")
-              ->orWhereRaw("name REGEXP 'http|www|\\.com|\\.net|\\.ru|\\.xyz|\\.info|@|\\*|gift|grab|free|promo|motorola|promocion|index\\.php|/|\\\\'");
+                ->orWhereRaw("name REGEXP 'http|www|\\.com|\\.net|\\.ru|\\.xyz|\\.info|@|\\*|gift|grab|free|promo|motorola|promocion|index\\.php|/|\\\\'");
         });
     }
+
     use HasApiTokens, HasFactory, Notifiable;
     use HasRoles; // keep backward-compatibility with existing roles
 
@@ -162,11 +160,12 @@ class User extends Authenticatable implements MustVerifyEmail {
         try {
             if ($cosmetic = $this->equippedCosmetic('avatar_frame')) {
                 $data = $cosmetic->data ?? [];
-                if (is_array($data) && !empty($data['style'])) {
+                if (is_array($data) && ! empty($data['style'])) {
                     return $data['style'];
                 }
             }
-        } catch (\Throwable $e) { /* ignore cosmetic layer */ }
+        } catch (\Throwable $e) { /* ignore cosmetic layer */
+        }
 
         // Fallback: supporter / special group provided frame
         try {
@@ -174,8 +173,11 @@ class User extends Authenticatable implements MustVerifyEmail {
                 ->whereNotNull('avatar_frame_style')
                 ->orderByDesc('priority')
                 ->value('avatar_frame_style');
-            if ($groupStyle) { return $groupStyle; }
-        } catch (\Throwable $e) { /* ignore */ }
+            if ($groupStyle) {
+                return $groupStyle;
+            }
+        } catch (\Throwable $e) { /* ignore */
+        }
 
         return null;
     }
@@ -187,7 +189,9 @@ class User extends Authenticatable implements MustVerifyEmail {
     {
         try {
             return $this->groups()->where('is_supporter', true)->exists();
-        } catch (\Throwable $e) { return false; }
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     /**
@@ -198,20 +202,23 @@ class User extends Authenticatable implements MustVerifyEmail {
         try {
             // Get group multiplier
             $groupMultiplier = (float) ($this->groups()->max('xp_multiplier') ?? 1.0);
-            
+
             // Get individual multiplier (if active)
             $individualMultiplier = 1.0;
-            if ($this->individual_xp_multiplier && 
-                (!$this->individual_xp_multiplier_expires_at || $this->individual_xp_multiplier_expires_at->isFuture())) {
+            if ($this->individual_xp_multiplier &&
+                (! $this->individual_xp_multiplier_expires_at || $this->individual_xp_multiplier_expires_at->isFuture())) {
                 $individualMultiplier = (float) $this->individual_xp_multiplier;
             }
-            
+
             // Use the highest multiplier
             $finalMultiplier = max($groupMultiplier, $individualMultiplier);
+
             return $finalMultiplier > 0 ? $finalMultiplier : 1.0;
-        } catch (\Throwable $e) { return 1.0; }
+        } catch (\Throwable $e) {
+            return 1.0;
+        }
     }
-    
+
     /**
      * Get the active XP multiplier source (group or individual)
      */
@@ -221,32 +228,33 @@ class User extends Authenticatable implements MustVerifyEmail {
             $groupMultiplier = (float) ($this->groups()->max('xp_multiplier') ?? 1.0);
             $individualMultiplier = 1.0;
             $individualActive = false;
-            
-            if ($this->individual_xp_multiplier && 
-                (!$this->individual_xp_multiplier_expires_at || $this->individual_xp_multiplier_expires_at->isFuture())) {
+
+            if ($this->individual_xp_multiplier &&
+                (! $this->individual_xp_multiplier_expires_at || $this->individual_xp_multiplier_expires_at->isFuture())) {
                 $individualMultiplier = (float) $this->individual_xp_multiplier;
                 $individualActive = true;
             }
-            
+
             if ($individualMultiplier > $groupMultiplier && $individualActive) {
                 return [
                     'type' => 'individual',
                     'multiplier' => $individualMultiplier,
                     'reason' => $this->individual_xp_multiplier_reason,
-                    'expires_at' => $this->individual_xp_multiplier_expires_at
+                    'expires_at' => $this->individual_xp_multiplier_expires_at,
                 ];
-            } else if ($groupMultiplier > 1.0) {
+            } elseif ($groupMultiplier > 1.0) {
                 $group = $this->groups()->where('xp_multiplier', $groupMultiplier)->first();
+
                 return [
                     'type' => 'group',
                     'multiplier' => $groupMultiplier,
-                    'group' => $group
+                    'group' => $group,
                 ];
             }
-            
+
             return [
                 'type' => 'none',
-                'multiplier' => 1.0
+                'multiplier' => 1.0,
             ];
         } catch (\Throwable $e) {
             return ['type' => 'none', 'multiplier' => 1.0];
@@ -261,15 +269,19 @@ class User extends Authenticatable implements MustVerifyEmail {
         $base = (int) config('xp.status_default_length', 2000);
         try {
             $groupMax = (int) ($this->groups()->max('max_status_length') ?? 0);
-            if ($groupMax > $base) { $base = $groupMax; }
-        } catch (\Throwable $e) { /* ignore */ }
+            if ($groupMax > $base) {
+                $base = $groupMax;
+            }
+        } catch (\Throwable $e) { /* ignore */
+        }
+
         return $base;
     }
 
     public function getAvatarUrlAttribute(): string
     {
         // If user prefers custom avatar and has one, use it even if Steam avatar exists
-        if ($this->prefer_custom_avatar && !empty($this->avatar)) {
+        if ($this->prefer_custom_avatar && ! empty($this->avatar)) {
             // If avatar already has full URL, return it
             if (str_starts_with($this->avatar, 'http') || str_starts_with($this->avatar, '//')) {
                 return $this->avatar;
@@ -278,16 +290,17 @@ class User extends Authenticatable implements MustVerifyEmail {
             if (str_starts_with($this->avatar, '/storage/')) {
                 return url($this->avatar);
             }
+
             // Otherwise, prepend the storage path
-            return asset('storage/' . $this->avatar);
+            return asset('storage/'.$this->avatar);
         }
 
         // Priority: steam_avatar > custom avatar > gravatar
-        if (!empty($this->steam_avatar)) {
+        if (! empty($this->steam_avatar)) {
             return $this->steam_avatar;
         }
 
-        if (!empty($this->avatar)) {
+        if (! empty($this->avatar)) {
             // If avatar already has full URL, return it
             if (str_starts_with($this->avatar, 'http') || str_starts_with($this->avatar, '//')) {
                 return $this->avatar;
@@ -296,11 +309,13 @@ class User extends Authenticatable implements MustVerifyEmail {
             if (str_starts_with($this->avatar, '/storage/')) {
                 return url($this->avatar);
             }
+
             // Otherwise, prepend the storage path
-            return asset('storage/' . $this->avatar);
+            return asset('storage/'.$this->avatar);
         }
 
         $hash = md5(strtolower(trim($this->email ?? $this->name)));
+
         return "https://www.gravatar.com/avatar/{$hash}?d=identicon";
     }
 
@@ -322,9 +337,9 @@ class User extends Authenticatable implements MustVerifyEmail {
     public function conversations(): BelongsToMany
     {
         return $this->belongsToMany(Conversation::class, 'conversation_participants')
-                    ->withPivot('last_read_at', 'left_at')
-                    ->wherePivotNull('left_at')
-                    ->withTimestamps();
+            ->withPivot('last_read_at', 'left_at')
+            ->wherePivotNull('left_at')
+            ->withTimestamps();
     }
 
     /**
@@ -374,7 +389,10 @@ class User extends Authenticatable implements MustVerifyEmail {
 
     public function isFollowingUser(User $other): bool
     {
-        if ($this->id === $other->id) return false;
+        if ($this->id === $other->id) {
+            return false;
+        }
+
         return $this->follows()->where('followed_id', $other->id)->exists();
     }
 
@@ -382,7 +400,7 @@ class User extends Authenticatable implements MustVerifyEmail {
     {
         return $this->followedTopics()->where('topic_id', $topic->id)->exists();
     }
-    
+
     /**
      * Get server presence records for this user
      */
@@ -390,7 +408,7 @@ class User extends Authenticatable implements MustVerifyEmail {
     {
         return $this->hasMany(ServerPresence::class);
     }
-    
+
     /**
      * Get current online server presence for this user
      */
@@ -398,19 +416,19 @@ class User extends Authenticatable implements MustVerifyEmail {
     {
         return $this->hasOne(ServerPresence::class)->where('is_online', true)->latest('last_seen_at');
     }
-    
+
     /**
      * Get users this user is following who are currently online on servers
      */
     public function followedUsersOnline()
     {
         return $this->follows()
-            ->whereHas('serverPresence', function($query) {
+            ->whereHas('serverPresence', function ($query) {
                 $query->where('is_online', true);
             })
             ->with(['activeServerPresence.server']);
     }
-    
+
     /**
      * Current online server presence records
      */
@@ -427,9 +445,9 @@ class User extends Authenticatable implements MustVerifyEmail {
     public function unreadConversationsCount(): int
     {
         return $this->conversations()
-            ->where(function($query) {
+            ->where(function ($query) {
                 $query->whereNull('conversation_participants.last_read_at')
-                      ->orWhereColumn('conversation_participants.last_read_at', '<', 'conversations.last_message_at');
+                    ->orWhereColumn('conversation_participants.last_read_at', '<', 'conversations.last_message_at');
             })
             ->count();
     }
@@ -443,6 +461,7 @@ class User extends Authenticatable implements MustVerifyEmail {
     {
         // Determine a color class based on the highest-priority role
         $role = $this->getRoleNames()->first();
+
         return match ($role) {
             'Admin' => 'text-red-400 hover:text-red-300',
             'Moderator' => 'text-indigo-400 hover:text-indigo-300',
@@ -459,8 +478,13 @@ class User extends Authenticatable implements MustVerifyEmail {
 
     public function getIsSiteBannedAttribute(): bool
     {
-        if (!$this->site_banned_at) return false;
-        if ($this->site_banned_until && $this->site_banned_until->isPast()) return false;
+        if (! $this->site_banned_at) {
+            return false;
+        }
+        if ($this->site_banned_until && $this->site_banned_until->isPast()) {
+            return false;
+        }
+
         return true;
     }
 
@@ -475,9 +499,9 @@ class User extends Authenticatable implements MustVerifyEmail {
     public function achievements(): BelongsToMany
     {
         return $this->belongsToMany(Achievement::class, 'user_achievements')
-                    ->withPivot(['awarded_at', 'awarded_by', 'progress_data'])
-                    ->withTimestamps()
-                    ->orderBy('user_achievements.awarded_at', 'desc');
+            ->withPivot(['awarded_at', 'awarded_by', 'progress_data'])
+            ->withTimestamps()
+            ->orderBy('user_achievements.awarded_at', 'desc');
     }
 
     /**
@@ -486,8 +510,8 @@ class User extends Authenticatable implements MustVerifyEmail {
     public function badges(): BelongsToMany
     {
         return $this->belongsToMany(Badge::class, 'user_badge')
-                    ->withPivot(['awarded_at','awarded_by','note'])
-                    ->withTimestamps();
+            ->withPivot(['awarded_at', 'awarded_by', 'note'])
+            ->withTimestamps();
     }
 
     /**
@@ -505,7 +529,6 @@ class User extends Authenticatable implements MustVerifyEmail {
     {
         return $this->belongsTo(Badge::class, 'favorite_badge_id');
     }
-
 
     /**
      * Get total achievement points for this user
@@ -555,6 +578,7 @@ class User extends Authenticatable implements MustVerifyEmail {
     public function primaryGroup(): ?Group
     {
         $groups = $this->relationLoaded('groups') ? $this->groups : $this->groups()->orderByDesc('priority')->get();
+
         return $groups->sortByDesc('priority')->first();
     }
 
@@ -572,14 +596,15 @@ class User extends Authenticatable implements MustVerifyEmail {
     public function getStyledNameAttribute(): string
     {
         $primaryGroup = $this->primaryGroup();
-        
+
         if ($primaryGroup && method_exists($primaryGroup, 'renderUserName')) {
             return $primaryGroup->renderUserName($this->name);
         }
-        
+
         // Fallback to simple color styling
         $color = $this->group_color ?? '#22c55e';
-        return '<span style="color: ' . e($color) . ';">' . e($this->name) . '</span>';
+
+        return '<span style="color: '.e($color).';">'.e($this->name).'</span>';
     }
 
     /**
@@ -597,12 +622,12 @@ class User extends Authenticatable implements MustVerifyEmail {
     {
         // Cache the user's permissions for 15 minutes to avoid repeated database queries
         $cacheKey = "user_permissions_{$this->id}";
-        $allPermissions = Cache::remember($cacheKey, 900, function() {
+        $allPermissions = Cache::remember($cacheKey, 900, function () {
             $permissions = [];
-            
+
             // First: individual user-level permissions (optional per-user overrides)
             $ownPerms = $this->user_permissions ?? [];
-            if (is_array($ownPerms) && !empty($ownPerms)) {
+            if (is_array($ownPerms) && ! empty($ownPerms)) {
                 $permissions = array_merge($permissions, $ownPerms);
             }
 
@@ -612,7 +637,7 @@ class User extends Authenticatable implements MustVerifyEmail {
                 $groupPerms = $group->permissions ?? [];
                 $permissions = array_merge($permissions, $groupPerms);
             }
-            
+
             return array_unique($permissions);
         });
 
@@ -623,7 +648,9 @@ class User extends Authenticatable implements MustVerifyEmail {
 
         // Check wildcard permissions
         foreach ($allPermissions as $p) {
-            if (!is_string($p)) continue;
+            if (! is_string($p)) {
+                continue;
+            }
             if (str_ends_with($p, '*')) {
                 $prefix = rtrim($p, '*');
                 if (str_starts_with($permission, $prefix)) {
@@ -631,15 +658,15 @@ class User extends Authenticatable implements MustVerifyEmail {
                 }
             }
         }
-        
+
         return false;
     }
-    
+
     /**
      * Get a permission value from group settings
-     * 
-     * @param string $key The permission key
-     * @param mixed $default Default value if permission not found
+     *
+     * @param  string  $key  The permission key
+     * @param  mixed  $default  Default value if permission not found
      * @return mixed The permission value or default
      */
     public function getGroupPermissionValue(string $key, $default = null)
@@ -649,22 +676,21 @@ class User extends Authenticatable implements MustVerifyEmail {
         if (isset($userPermValues[$key])) {
             return $userPermValues[$key];
         }
-        
+
         // Then check each group, starting with highest priority
-        $groups = $this->relationLoaded('groups') 
-            ? $this->groups->sortByDesc('priority') 
+        $groups = $this->relationLoaded('groups')
+            ? $this->groups->sortByDesc('priority')
             : $this->groups()->orderByDesc('priority')->get();
-            
+
         foreach ($groups as $group) {
             $groupPermValues = $group->permission_values ?? [];
             if (isset($groupPermValues[$key])) {
                 return $groupPermValues[$key];
             }
         }
-        
+
         return $default;
     }
-
 
     /**
      * Ensure the user belongs to only a single group: the highest-priority one.
@@ -672,7 +698,7 @@ class User extends Authenticatable implements MustVerifyEmail {
     public function enforceSingleHighestGroup(): void
     {
         try {
-            $groups = $this->groups()->orderByDesc('priority')->get(['groups.id','priority']);
+            $groups = $this->groups()->orderByDesc('priority')->get(['groups.id', 'priority']);
             $keep = $groups->first();
             if ($keep) {
                 $this->groups()->sync([$keep->id]);
@@ -685,15 +711,18 @@ class User extends Authenticatable implements MustVerifyEmail {
     public function getPlayingServerAttribute(): ?\App\Models\Server
     {
         try {
-            $cacheKey = 'user:' . $this->id . ':playing_on_server';
+            $cacheKey = 'user:'.$this->id.':playing_on_server';
             $sid = Cache::get($cacheKey);
             if ($sid) {
                 $server = \App\Models\Server::find($sid);
-                if ($server) { return $server; }
+                if ($server) {
+                    return $server;
+                }
             }
         } catch (\Throwable $e) {
             // ignore
         }
+
         return null;
     }
 
@@ -702,11 +731,18 @@ class User extends Authenticatable implements MustVerifyEmail {
         // Cross-check the per-server list to avoid showing stale user presence
         try {
             $server = $this->playing_server; // existing accessor
-            if (!$server) { return null; }
-            $ids = \Illuminate\Support\Facades\Cache::get('server:' . $server->id . ':playing_user_ids', []);
-            if (!is_array($ids) || !in_array($this->id, $ids)) { return null; }
+            if (! $server) {
+                return null;
+            }
+            $ids = \Illuminate\Support\Facades\Cache::get('server:'.$server->id.':playing_user_ids', []);
+            if (! is_array($ids) || ! in_array($this->id, $ids)) {
+                return null;
+            }
+
             return $server;
-        } catch (\Throwable $e) { return null; }
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 
     /**
@@ -842,7 +878,7 @@ class User extends Authenticatable implements MustVerifyEmail {
         $today = now()->toDateString();
 
         // Only record if not already recorded today
-        if (!$this->userLogins()->where('login_date', $today)->exists()) {
+        if (! $this->userLogins()->where('login_date', $today)->exists()) {
             $this->userLogins()->create([
                 'login_date' => $today,
                 'ip_address' => request()->ip(),
@@ -864,9 +900,9 @@ class User extends Authenticatable implements MustVerifyEmail {
 
         $totalXp = (float) $this->total_xp;
         $level = Level::where('min_xp', '<=', $totalXp)
-            ->where(function($q) use ($totalXp) {
+            ->where(function ($q) use ($totalXp) {
                 $q->where('max_xp', '>=', $totalXp)
-                  ->orWhereNull('max_xp');
+                    ->orWhereNull('max_xp');
             })
             ->orderBy('sort_order', 'desc')
             ->first();
@@ -887,12 +923,12 @@ class User extends Authenticatable implements MustVerifyEmail {
         }
 
         // Send notification if level changed
-        if ($level && (!$previousLevel || $previousLevel->id !== $level->id)) {
+        if ($level && (! $previousLevel || $previousLevel->id !== $level->id)) {
             try {
                 $this->notify(new \App\Notifications\LevelUnlocked($level, $previousLevel));
             } catch (\Throwable $e) {
                 // Log the error but don't fail the level assignment
-                \Log::error('Failed to send level unlock notification: ' . $e->getMessage());
+                \Log::error('Failed to send level unlock notification: '.$e->getMessage());
             }
         }
     }
@@ -905,9 +941,9 @@ class User extends Authenticatable implements MustVerifyEmail {
     {
         $totalXp = (float) $this->total_xp;
         $level = Level::where('min_xp', '<=', $totalXp)
-            ->where(function($q) use ($totalXp) {
+            ->where(function ($q) use ($totalXp) {
                 $q->where('max_xp', '>=', $totalXp)
-                  ->orWhereNull('max_xp');
+                    ->orWhereNull('max_xp');
             })
             ->orderBy('sort_order', 'desc')
             ->first();
@@ -928,12 +964,12 @@ class User extends Authenticatable implements MustVerifyEmail {
         }
 
         // Send notification if level changed
-        if ($level && (!$previousLevel || $previousLevel->id !== $level->id)) {
+        if ($level && (! $previousLevel || $previousLevel->id !== $level->id)) {
             try {
                 $this->notify(new \App\Notifications\LevelUnlocked($level, $previousLevel));
             } catch (\Throwable $e) {
                 // Log the error but don't fail the level assignment
-                \Log::error('Failed to send level unlock notification: ' . $e->getMessage());
+                \Log::error('Failed to send level unlock notification: '.$e->getMessage());
             }
         }
     }
@@ -948,14 +984,18 @@ class User extends Authenticatable implements MustVerifyEmail {
         // Ignoring them let like/unlike cycles farm XP. Totals never go below 0.
         // Known limitation: a reversal uses the current multiplier, not the one
         // applied at award time; the planned XP ledger records both.
-        if ($rawDelta == 0) { return; }
+        if ($rawDelta == 0) {
+            return;
+        }
         // Seed baseline if needed
         if (is_null($this->base_xp)) {
             $this->base_xp = $this->calculated_xp;
             $this->total_xp = $this->base_xp;
         }
         $multiplier = $this->xpMultiplier();
-        if ($multiplier <= 0) { $multiplier = 1.0; }
+        if ($multiplier <= 0) {
+            $multiplier = 1.0;
+        }
         $gain = $rawDelta * $multiplier; // can be fractional
         $this->base_xp = max(0.0, (float) $this->base_xp + $rawDelta);
         $this->total_xp = max(0.0, (float) $this->total_xp + $gain);
@@ -1003,7 +1043,7 @@ class User extends Authenticatable implements MustVerifyEmail {
     {
         return $this->activeSubscriptions()->first();
     }
-    
+
     /**
      * Get the user's current subscription (alias for getActiveSubscription)
      */
@@ -1038,7 +1078,7 @@ class User extends Authenticatable implements MustVerifyEmail {
         $this->subscriptions()->save($subscription);
 
         // Create transaction record
-        if (!empty($paymentData['transaction_id'])) {
+        if (! empty($paymentData['transaction_id'])) {
             $transaction = new SubscriptionTransaction([
                 'subscription_id' => $subscription->id,
                 'transaction_id' => $paymentData['transaction_id'],
@@ -1071,7 +1111,7 @@ class User extends Authenticatable implements MustVerifyEmail {
         try {
             $this->notify(new \App\Notifications\SubscriptionActivated($subscription));
         } catch (\Throwable $e) {
-            \Log::error('Failed to send subscription activation notification: ' . $e->getMessage());
+            \Log::error('Failed to send subscription activation notification: '.$e->getMessage());
         }
 
         return $subscription;
@@ -1083,7 +1123,7 @@ class User extends Authenticatable implements MustVerifyEmail {
     public function cancelSubscription(UserSubscription $subscription, ?string $reason = null): bool
     {
         $plan = $subscription->plan;
-        
+
         // Update subscription status
         $subscription->status = 'cancelled';
         $subscription->is_cancelled = true;
@@ -1091,87 +1131,87 @@ class User extends Authenticatable implements MustVerifyEmail {
         $subscription->auto_renew = false;
         $subscription->cancellation_reason = $reason;
         $subscription->save();
-        
+
         // Remove benefits (groups and badges) associated with this subscription
         if ($plan->group_id) {
             // Only remove the group if user doesn't have other active subscriptions with the same group
             $otherActiveSubscriptionsWithGroup = $this->subscriptions()
                 ->whereNot('id', $subscription->id)
                 ->where('status', 'active')
-                ->whereHas('plan', function($query) use ($plan) {
+                ->whereHas('plan', function ($query) use ($plan) {
                     $query->where('group_id', $plan->group_id);
                 })
                 ->exists();
-                
-            if (!$otherActiveSubscriptionsWithGroup) {
+
+            if (! $otherActiveSubscriptionsWithGroup) {
                 $this->groups()->detach($plan->group_id);
             }
         }
-        
+
         if ($plan->badge_id) {
             // Only remove the badge if user doesn't have other active subscriptions with the same badge
             $otherActiveSubscriptionsWithBadge = $this->subscriptions()
                 ->whereNot('id', $subscription->id)
                 ->where('status', 'active')
-                ->whereHas('plan', function($query) use ($plan) {
+                ->whereHas('plan', function ($query) use ($plan) {
                     $query->where('badge_id', $plan->badge_id);
                 })
                 ->exists();
-                
+
             // Also check if the badge was manually assigned by admin
             $manuallyAssigned = $this->badges()
                 ->wherePivot('badge_id', $plan->badge_id)
                 ->wherePivot('awarded_by', '!=', null)
                 ->exists();
-                
-            if (!$otherActiveSubscriptionsWithBadge && !$manuallyAssigned) {
+
+            if (! $otherActiveSubscriptionsWithBadge && ! $manuallyAssigned) {
                 $this->badges()->detach($plan->badge_id);
             }
         }
-        
+
         // Reset XP multiplier if this was the only subscription providing it
         if ($plan->xp_multiplier && $plan->xp_multiplier > 1) {
             $hasOtherMultiplierSubscription = $this->subscriptions()
                 ->whereNot('id', $subscription->id)
                 ->where('status', 'active')
-                ->whereHas('plan', function($query) {
+                ->whereHas('plan', function ($query) {
                     $query->where('xp_multiplier', '>', 1);
                 })
                 ->exists();
-                
-            if (!$hasOtherMultiplierSubscription) {
+
+            if (! $hasOtherMultiplierSubscription) {
                 $this->update(['individual_xp_multiplier' => null]); // Reset to default
             } else {
                 // Find the highest multiplier from remaining active subscriptions
                 $highestMultiplier = $this->subscriptions()
                     ->where('status', 'active')
-                    ->whereHas('plan', function($query) {
+                    ->whereHas('plan', function ($query) {
                         $query->where('xp_multiplier', '>', 1);
                     })
                     ->with('plan')
                     ->get()
                     ->max('plan.xp_multiplier');
-                    
+
                 if ($highestMultiplier) {
                     $this->update(['individual_xp_multiplier' => $highestMultiplier]);
                 }
             }
         }
-        
+
         // Send cancellation notification
         try {
             $this->notify(new \App\Notifications\SubscriptionCancelled($subscription, $reason));
         } catch (\Throwable $e) {
-            \Log::error('Failed to send subscription cancellation notification: ' . $e->getMessage());
+            \Log::error('Failed to send subscription cancellation notification: '.$e->getMessage());
         }
-        
+
         \Log::info('Subscription cancelled and benefits revoked', [
             'user_id' => $this->id,
             'subscription_id' => $subscription->id,
             'plan_name' => $plan->name,
-            'reason' => $reason
+            'reason' => $reason,
         ]);
-        
+
         return true;
     }
 
@@ -1251,9 +1291,12 @@ class User extends Authenticatable implements MustVerifyEmail {
     public function hasAttachmentQuotaRemaining(int $additionalBytes = 0): bool
     {
         $quota = $this->getDailyAttachmentQuota();
-        if ($quota <= 0) return false;
+        if ($quota <= 0) {
+            return false;
+        }
 
         $used = $this->getTodayAttachmentUsage();
+
         return ($used + $additionalBytes) <= $quota;
     }
 
@@ -1265,7 +1308,7 @@ class User extends Authenticatable implements MustVerifyEmail {
         // Get all allowed types from user's groups
         $allowedTypes = [];
         foreach ($this->groups as $group) {
-            if (!empty($group->allowed_attachment_types)) {
+            if (! empty($group->allowed_attachment_types)) {
                 $allowedTypes = array_merge($allowedTypes, $group->allowed_attachment_types);
             }
         }
@@ -1291,7 +1334,7 @@ class User extends Authenticatable implements MustVerifyEmail {
         // Remove any blocked types
         $blockedTypes = [];
         foreach ($this->groups as $group) {
-            if (!empty($group->blocked_attachment_types)) {
+            if (! empty($group->blocked_attachment_types)) {
                 $blockedTypes = array_merge($blockedTypes, $group->blocked_attachment_types);
             }
         }

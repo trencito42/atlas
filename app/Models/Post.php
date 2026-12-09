@@ -11,7 +11,7 @@ class Post extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['topic_id','user_id','content','edited_at','is_best_answer'];
+    protected $fillable = ['topic_id', 'user_id', 'content', 'edited_at', 'is_best_answer'];
 
     public function likes(): HasMany
     {
@@ -67,6 +67,6 @@ class Post extends Model
      */
     public function getTopicAnchorUrlAttribute(): string
     {
-        return route('topics.show', $this->topic) . '#post-' . $this->id;
+        return route('topics.show', $this->topic).'#post-'.$this->id;
     }
 }

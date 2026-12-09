@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Builder;
 
 class SidebarWidget extends Model
 {
@@ -35,4 +35,3 @@ class SidebarWidget extends Model
         return $q->where('location', $location);
     }
 }
-

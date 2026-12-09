@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use App\Models\Level;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class LevelUnlocked extends Notification
@@ -23,10 +22,10 @@ class LevelUnlocked extends Notification
 
     public function toArray($notifiable): array
     {
-        $message = 'Congratulations! You reached ' . $this->level->name . ' level!';
+        $message = 'Congratulations! You reached '.$this->level->name.' level!';
 
         if ($this->previousLevel) {
-            $message = 'Congratulations! You leveled up from ' . $this->previousLevel->name . ' to ' . $this->level->name . '!';
+            $message = 'Congratulations! You leveled up from '.$this->previousLevel->name.' to '.$this->level->name.'!';
         }
 
         return [
@@ -40,7 +39,7 @@ class LevelUnlocked extends Notification
             'message' => $message,
         ];
     }
-    
+
     /**
      * Get the model associated with the notification.
      * Required by BroadcastNotification listener

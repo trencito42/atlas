@@ -23,7 +23,7 @@ return [
     'private_messages' => [
         // Default participant limit (can be overridden by group settings)
         'default_participant_limit' => 5,
-        
+
         // Group-specific participant limits
         // Format: 'group_id' => limit
         'participant_limits' => [

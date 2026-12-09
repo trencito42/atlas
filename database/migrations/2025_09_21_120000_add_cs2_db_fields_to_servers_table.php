@@ -35,9 +35,8 @@ return new class extends Migration
         Schema::table('servers', function (Blueprint $table) {
             $table->dropColumn([
                 'cs2_db_host', 'cs2_db_port', 'cs2_db_database', 'cs2_db_username', 'cs2_db_password',
-                'cs2_tbl_players', 'cs2_tbl_bans', 'cs2_tbl_admins'
+                'cs2_tbl_players', 'cs2_tbl_bans', 'cs2_tbl_admins',
             ]);
         });
     }
 };
-

@@ -13,7 +13,7 @@ class ServerStat extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'server_id','players','max_players','map','is_online','queried_at'
+        'server_id', 'players', 'max_players', 'map', 'is_online', 'queried_at',
     ];
 
     protected $casts = [

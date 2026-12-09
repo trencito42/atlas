@@ -15,11 +15,11 @@ class Conversation extends Model
     protected $fillable = [
         'subject',
         'created_by',
-        'last_message_at'
+        'last_message_at',
     ];
 
     protected $casts = [
-        'last_message_at' => 'datetime'
+        'last_message_at' => 'datetime',
     ];
 
     public function creator(): BelongsTo
@@ -30,16 +30,16 @@ class Conversation extends Model
     public function participants(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'conversation_participants')
-                    ->withPivot('last_read_at', 'left_at')
-                    ->wherePivotNull('left_at')
-                    ->withTimestamps();
+            ->withPivot('last_read_at', 'left_at')
+            ->wherePivotNull('left_at')
+            ->withTimestamps();
     }
 
     public function participantsAll(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'conversation_participants')
-                    ->withPivot('last_read_at', 'left_at')
-                    ->withTimestamps();
+            ->withPivot('last_read_at', 'left_at')
+            ->withTimestamps();
     }
 
     public function messages(): HasMany

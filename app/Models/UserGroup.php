@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class UserGroup extends Model
 {
     protected $table = 'group_user';
-    protected $fillable = ['user_id','group_id'];
+
+    protected $fillable = ['user_id', 'group_id'];
 
     public function user(): BelongsTo
     {
@@ -20,4 +21,3 @@ class UserGroup extends Model
         return $this->belongsTo(Group::class);
     }
 }
-

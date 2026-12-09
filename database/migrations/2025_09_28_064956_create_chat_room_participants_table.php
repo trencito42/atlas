@@ -19,7 +19,7 @@ return new class extends Migration
             $table->timestamp('joined_at')->useCurrent();
             $table->timestamp('last_read_at')->nullable();
             $table->timestamps();
-            
+
             // A user can only be added to a room once
             $table->unique(['chat_room_id', 'user_id']);
         });

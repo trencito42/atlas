@@ -33,8 +33,8 @@ class Achievement extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_achievements')
-                    ->withPivot(['awarded_at', 'awarded_by', 'progress_data'])
-                    ->withTimestamps();
+            ->withPivot(['awarded_at', 'awarded_by', 'progress_data'])
+            ->withTimestamps();
     }
 
     /**

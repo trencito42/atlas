@@ -33,7 +33,7 @@ return new class extends Migration
                 'all_servers_access',
                 'server_ids',
                 'theme',
-                'perks'
+                'perks',
             ]);
         });
     }

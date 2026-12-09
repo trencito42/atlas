@@ -2,6 +2,4 @@
 
 namespace App\Platform\Modules;
 
-class ModuleException extends \RuntimeException
-{
-}
+class ModuleException extends \RuntimeException {}

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\ShortenedUrl;
-use Illuminate\Http\Request;
 
 class UrlRedirectController extends Controller
 {
@@ -16,12 +15,12 @@ class UrlRedirectController extends Controller
             ->where('is_active', true)
             ->first();
 
-        if (!$shortenedUrl) {
+        if (! $shortenedUrl) {
             abort(404, 'Shortened URL not found or inactive');
         }
 
         // Check if URL is expired
-        if (!$shortenedUrl->isActive()) {
+        if (! $shortenedUrl->isActive()) {
             abort(404, 'Shortened URL has expired');
         }
 

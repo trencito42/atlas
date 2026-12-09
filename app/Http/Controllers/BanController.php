@@ -12,11 +12,11 @@ class BanController extends Controller
     public function show(Request $request)
     {
         $user = $request->user();
-        
-        if (!$user || !$user->is_site_banned) {
+
+        if (! $user || ! $user->is_site_banned) {
             return redirect()->route('home');
         }
-        
+
         return view('banned');
     }
 }

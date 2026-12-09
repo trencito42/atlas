@@ -4,11 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         Schema::table('posts', function (Blueprint $table) {
-            if (!Schema::hasColumn('posts', 'like_count')) {
+            if (! Schema::hasColumn('posts', 'like_count')) {
                 $table->unsignedInteger('like_count')->default(0)->after('edited_at');
             }
         });
@@ -23,4 +24,3 @@ return new class extends Migration {
         });
     }
 };
-

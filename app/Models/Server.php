@@ -12,14 +12,14 @@ class Server extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name','ip','port','game_type','description','image',
+        'name', 'ip', 'port', 'game_type', 'description', 'image',
         // Per-server SourceBans++ DB credentials
-        'sb_db_host','sb_db_port','sb_db_database','sb_db_username','sb_db_password','sb_db_prefix','sb_sid',
+        'sb_db_host', 'sb_db_port', 'sb_db_database', 'sb_db_username', 'sb_db_password', 'sb_db_prefix', 'sb_sid',
         // Per-server CS 1.6 UltimateStats DB credentials
-        'cs16_db_host','cs16_db_port','cs16_db_database','cs16_db_username','cs16_db_password',
-        'cs16_tbl_stats','cs16_tbl_weapons','cs16_tbl_maps',
+        'cs16_db_host', 'cs16_db_port', 'cs16_db_database', 'cs16_db_username', 'cs16_db_password',
+        'cs16_tbl_stats', 'cs16_tbl_weapons', 'cs16_tbl_maps',
         // RCON fields
-        'rcon_password','rcon_port','rcon_enabled','last_rcon_check','rcon_status',
+        'rcon_password', 'rcon_port', 'rcon_enabled', 'last_rcon_check', 'rcon_status',
     ];
 
     protected $hidden = [
@@ -53,21 +53,21 @@ class Server extends Model
     {
         return $this->hasMany(Forum::class);
     }
-    
+
     public function presence(): HasMany
     {
         return $this->hasMany(ServerPresence::class);
     }
-    
+
     public function onlinePlayers(): HasMany
     {
         return $this->hasMany(ServerPresence::class)->where('is_online', true);
     }
-    
+
     /**
      * Get most played maps for this server based on ping history.
-     * 
-     * @param int $limit Number of maps to return
+     *
+     * @param  int  $limit  Number of maps to return
      * @return array Array of maps with names and counts
      */
     public function getMostPlayedMaps(int $limit = 4): array
@@ -80,23 +80,23 @@ class Server extends Model
             ->orderByDesc('count')
             ->limit($limit)
             ->get();
-            
+
         $result = [];
-        
+
         foreach ($maps as $map) {
             // Get a simplified map name for image
             $imageCode = $this->simplifyMapName($map->map);
-            
+
             $result[] = [
                 'name' => $map->map,
                 'rounds' => $map->count * 10, // Approximation: each ping record represents ~10 rounds
-                'image' => $imageCode
+                'image' => $imageCode,
             ];
         }
-        
+
         return $result;
     }
-    
+
     /**
      * Simplify map name for image reference
      */
@@ -104,7 +104,7 @@ class Server extends Model
     {
         // Remove prefixes like de_, cs_, etc.
         $simplified = preg_replace('/^(de|cs|as|he|ka|fy|awp|aim|am|gg|scoutzknivez|35hp|1hp|ar)_/', '', strtolower($mapName));
-        
+
         // Common CS map names
         $commonMaps = [
             'dust2' => 'dust2',
@@ -123,9 +123,9 @@ class Server extends Model
             'assault' => 'assault',
             'militia' => 'militia',
             'shoots' => 'generic',
-            'deagle_complex' => 'generic'
+            'deagle_complex' => 'generic',
         ];
-        
+
         return $commonMaps[$simplified] ?? 'generic';
     }
 }

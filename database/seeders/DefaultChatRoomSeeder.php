@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\ChatRoom;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class DefaultChatRoomSeeder extends Seeder
 {
@@ -15,19 +15,21 @@ class DefaultChatRoomSeeder extends Seeder
             $query->where('name', 'Administrator');
         })->first();
 
-        if (!$admin) {
+        if (! $admin) {
             // If no admin, get first user
             $admin = User::first();
         }
 
-        if (!$admin) {
+        if (! $admin) {
             $this->command->info('No users found. Cannot create default chat room.');
+
             return;
         }
 
         // Check if a main room already exists
         if (ChatRoom::where('slug', 'main')->exists()) {
             $this->command->info('Main chat room already exists.');
+
             return;
         }
 

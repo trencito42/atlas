@@ -21,7 +21,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('settings')) {
+        if (! Schema::hasTable('settings')) {
             Schema::create('settings', function (Blueprint $table) {
                 $table->id();
                 $table->string('key')->unique();
@@ -29,7 +29,7 @@ return new class extends Migration
                 $table->string('group')->nullable();
                 $table->string('type')->default('string');
                 $table->timestamps();
-                
+
                 $table->index(['key']);
                 $table->index(['group']);
             });

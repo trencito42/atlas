@@ -1,4 +1,5 @@
 <?php
+
 // Artisan command: php artisan migrate:xenforo
 // Migrează date COMPLETE din baza XenForo în platformă
 // Importă: utilizatori, forumuri (cu ierarhie), subiecte, postări
@@ -6,24 +7,28 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Forum;
+use App\Models\Post;
+use App\Models\Topic;
+use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use App\Models\User;
-use App\Models\Forum;
-use App\Models\Topic;
-use App\Models\Post;
-use Carbon\Carbon;
 
 class MigrateXenforo extends Command
 {
     protected $signature = 'migrate:xenforo {--skip-emails : Nu trimite emailuri de resetare}';
+
     protected $description = 'Migrare COMPLETĂ din baza XenForo în platformă';
 
     private $userMap = [];
+
     private $forumMap = [];
+
     private $topicMap = [];
+
     private $nodeMap = [];
 
     public function handle()
@@ -33,15 +38,16 @@ class MigrateXenforo extends Command
         $this->info('========================================');
         $this->newLine();
 
-        if (!$this->confirm('Această operațiune va importa toate datele din XenForo. Continuăm?')) {
+        if (! $this->confirm('Această operațiune va importa toate datele din XenForo. Continuăm?')) {
             $this->info('Operațiune anulată.');
+
             return;
         }
 
         try {
             // Conectare la baza XenForo
             $xenforo = DB::connection('xenforo');
-            
+
             // Testează conexiunea
             $xenforo->getPdo();
             $this->info('✓ Conexiune reușită la baza XenForo');
@@ -67,12 +73,13 @@ class MigrateXenforo extends Command
             $this->info('✓ MIGRARE COMPLETĂ CU SUCCES!');
             $this->info('========================================');
             $this->newLine();
-            
+
             $this->displayStats();
 
         } catch (\Exception $e) {
-            $this->error('❌ EROARE la migrare: ' . $e->getMessage());
-            $this->error('Stack trace: ' . $e->getTraceAsString());
+            $this->error('❌ EROARE la migrare: '.$e->getMessage());
+            $this->error('Stack trace: '.$e->getTraceAsString());
+
             return 1;
         }
 
@@ -82,7 +89,7 @@ class MigrateXenforo extends Command
     private function migrateUsers($xenforo)
     {
         $this->info('📋 STEP 1: Migrez utilizatorii...');
-        
+
         $users = $xenforo->table('xf_user')->get();
         $bar = $this->output->createProgressBar(count($users));
         $bar->start();
@@ -94,11 +101,12 @@ class MigrateXenforo extends Command
             try {
                 // Verifică dacă userul există deja (după email)
                 $existingUser = User::where('email', $xuser->email)->first();
-                
+
                 if ($existingUser) {
                     $this->userMap[$xuser->user_id] = $existingUser->id;
                     $skipped++;
                     $bar->advance();
+
                     continue;
                 }
 
@@ -119,7 +127,7 @@ class MigrateXenforo extends Command
 
             } catch (\Exception $e) {
                 $this->newLine();
-                $this->warn("Eroare user {$xuser->username}: " . $e->getMessage());
+                $this->warn("Eroare user {$xuser->username}: ".$e->getMessage());
             }
 
             $bar->advance();
@@ -133,7 +141,7 @@ class MigrateXenforo extends Command
     private function migrateNodesAndForums($xenforo)
     {
         $this->info('📋 STEP 2: Migrez forumurile și ierarhia...');
-        
+
         // Mai întâi, obținem toate nodurile (categori + forumuri)
         $nodes = $xenforo->table('xf_node')
             ->orderBy('parent_node_id')
@@ -177,7 +185,7 @@ class MigrateXenforo extends Command
 
             } catch (\Exception $e) {
                 $this->newLine();
-                $this->warn("Eroare forum {$node->title}: " . $e->getMessage());
+                $this->warn("Eroare forum {$node->title}: ".$e->getMessage());
             }
 
             $bar->advance();
@@ -191,7 +199,7 @@ class MigrateXenforo extends Command
     private function migrateThreads($xenforo)
     {
         $this->info('📋 STEP 3: Migrez subiectele (threads -> topics)...');
-        
+
         $threads = $xenforo->table('xf_thread')
             ->where('discussion_state', 'visible') // Doar thread-uri vizibile
             ->get();
@@ -205,15 +213,17 @@ class MigrateXenforo extends Command
         foreach ($threads as $thread) {
             try {
                 // Verifică dacă avem forum și user valid
-                if (!isset($this->forumMap[$thread->node_id])) {
+                if (! isset($this->forumMap[$thread->node_id])) {
                     $skipped++;
                     $bar->advance();
+
                     continue;
                 }
 
-                if (!isset($this->userMap[$thread->user_id])) {
+                if (! isset($this->userMap[$thread->user_id])) {
                     $skipped++;
                     $bar->advance();
+
                     continue;
                 }
 
@@ -222,8 +232,8 @@ class MigrateXenforo extends Command
                     'user_id' => $this->userMap[$thread->user_id],
                     'title' => $thread->title,
                     'slug' => Str::slug($thread->title),
-                    'is_sticky' => (bool)$thread->sticky,
-                    'is_locked' => !(bool)$thread->discussion_open,
+                    'is_sticky' => (bool) $thread->sticky,
+                    'is_locked' => ! (bool) $thread->discussion_open,
                     'views' => $thread->view_count ?? 0,
                     'created_at' => Carbon::createFromTimestamp($thread->post_date),
                     'updated_at' => Carbon::createFromTimestamp($thread->last_post_date),
@@ -235,7 +245,7 @@ class MigrateXenforo extends Command
 
             } catch (\Exception $e) {
                 $this->newLine();
-                $this->warn("Eroare thread {$thread->title}: " . $e->getMessage());
+                $this->warn("Eroare thread {$thread->title}: ".$e->getMessage());
             }
 
             $bar->advance();
@@ -249,7 +259,7 @@ class MigrateXenforo extends Command
     private function migratePosts($xenforo)
     {
         $this->info('📋 STEP 4: Migrez postările...');
-        
+
         $posts = $xenforo->table('xf_post')
             ->where('message_state', 'visible')
             ->orderBy('post_date')
@@ -264,15 +274,17 @@ class MigrateXenforo extends Command
         foreach ($posts as $xpost) {
             try {
                 // Verifică dacă avem topic și user valid
-                if (!isset($this->topicMap[$xpost->thread_id])) {
+                if (! isset($this->topicMap[$xpost->thread_id])) {
                     $skipped++;
                     $bar->advance();
+
                     continue;
                 }
 
-                if (!isset($this->userMap[$xpost->user_id])) {
+                if (! isset($this->userMap[$xpost->user_id])) {
                     $skipped++;
                     $bar->advance();
+
                     continue;
                 }
 
@@ -281,11 +293,11 @@ class MigrateXenforo extends Command
                     'user_id' => $this->userMap[$xpost->user_id],
                     'content' => $xpost->message,
                     'created_at' => Carbon::createFromTimestamp($xpost->post_date),
-                    'updated_at' => $xpost->last_edit_date > 0 
-                        ? Carbon::createFromTimestamp($xpost->last_edit_date) 
+                    'updated_at' => $xpost->last_edit_date > 0
+                        ? Carbon::createFromTimestamp($xpost->last_edit_date)
                         : Carbon::createFromTimestamp($xpost->post_date),
-                    'edited_at' => $xpost->last_edit_date > 0 
-                        ? Carbon::createFromTimestamp($xpost->last_edit_date) 
+                    'edited_at' => $xpost->last_edit_date > 0
+                        ? Carbon::createFromTimestamp($xpost->last_edit_date)
                         : null,
                 ]);
 
@@ -293,7 +305,7 @@ class MigrateXenforo extends Command
 
             } catch (\Exception $e) {
                 $this->newLine();
-                $this->warn("Eroare post #{$xpost->post_id}: " . $e->getMessage());
+                $this->warn("Eroare post #{$xpost->post_id}: ".$e->getMessage());
             }
 
             $bar->advance();

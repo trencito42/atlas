@@ -19,7 +19,7 @@ return new class extends Migration
             $table->foreignId('awarded_by')->nullable()->constrained('users')->onDelete('set null'); // Admin who awarded it (for manual)
             $table->json('progress_data')->nullable(); // Store progress/context data
             $table->timestamps();
-            
+
             $table->unique(['user_id', 'achievement_id']);
         });
     }

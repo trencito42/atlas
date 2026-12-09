@@ -50,6 +50,7 @@ class PayPalController extends Controller
         $receiver = config('services.paypal.receiver_email');
         if (empty($receiver)) {
             Log::error('PayPal IPN rejected: services.paypal.receiver_email is not configured');
+
             return response('NOT CONFIGURED', 503);
         }
 
@@ -59,6 +60,7 @@ class PayPalController extends Controller
 
         if (strcasecmp((string) $request->input('receiver_email'), (string) $receiver) !== 0) {
             Log::warning('PayPal IPN: receiver mismatch', ['txn_id' => $txnId]);
+
             return response('INVALID', 400);
         }
 
@@ -70,6 +72,7 @@ class PayPalController extends Controller
 
         if ($paymentStatus === 'Refunded' || $paymentStatus === 'Reversed') {
             $this->handleRefund((string) $request->input('parent_txn_id', $txnId));
+
             return response('OK', 200);
         }
 
@@ -81,6 +84,7 @@ class PayPalController extends Controller
         $parts = explode('-', (string) $request->input('custom', ''));
         if (count($parts) < 2 || ! ctype_digit($parts[0]) || ! ctype_digit($parts[1])) {
             Log::warning('PayPal IPN: invalid custom field', ['txn_id' => $txnId]);
+
             return response('INVALID', 400);
         }
 
@@ -88,6 +92,7 @@ class PayPalController extends Controller
         $plan = SubscriptionPlan::find((int) $parts[1]);
         if (! $user || ! $plan) {
             Log::warning('PayPal IPN: user or plan not found', ['txn_id' => $txnId]);
+
             return response('INVALID', 400);
         }
 
@@ -97,11 +102,12 @@ class PayPalController extends Controller
         if ($paidCents !== $expectedCents
             || strcasecmp((string) $request->input('mc_currency'), (string) ($plan->currency ?: 'USD')) !== 0) {
             Log::warning('PayPal IPN: amount or currency mismatch', ['txn_id' => $txnId, 'plan_id' => $plan->id]);
+
             return response('INVALID', 400);
         }
 
         // Serialize processing of the same transaction id (PayPal retries IPNs).
-        $lock = Cache::lock('paypal-ipn:' . $txnId, 30);
+        $lock = Cache::lock('paypal-ipn:'.$txnId, 30);
         if (! $lock->get()) {
             return response('RETRY', 409);
         }
@@ -113,6 +119,7 @@ class PayPalController extends Controller
 
                 if ($alreadyProcessed) {
                     Log::info('PayPal IPN: duplicate transaction ignored', ['txn_id' => $txnId]);
+
                     return;
                 }
 
@@ -138,9 +145,11 @@ class PayPalController extends Controller
             }
 
             Log::warning('PayPal IPN verification failed', ['status' => $response->status()]);
+
             return false;
         } catch (\Throwable $e) {
             Log::error('PayPal IPN verification error', ['error' => $e->getMessage()]);
+
             return false;
         }
     }

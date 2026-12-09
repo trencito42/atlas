@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Services\BbcodeService;
+use Illuminate\Http\Request;
 
 class BbcodeController extends Controller
 {
-    public function __construct(private BbcodeService $bbcode)
-    {
-    }
+    public function __construct(private BbcodeService $bbcode) {}
 
     // POST /bbcode/preview
     public function preview(Request $request)
@@ -19,11 +17,10 @@ class BbcodeController extends Controller
         ]);
 
         $html = '';
-        if (!empty($data['content'])) {
+        if (! empty($data['content'])) {
             $html = $this->bbcode->parse($data['content']);
         }
 
         return response()->json(['html' => $html]);
     }
 }
-

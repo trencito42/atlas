@@ -10,9 +10,15 @@ class PostLike extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['post_id','user_id'];
+    protected $fillable = ['post_id', 'user_id'];
 
-    public function post(): BelongsTo { return $this->belongsTo(Post::class); }
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function post(): BelongsTo
+    {
+        return $this->belongsTo(Post::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }
-

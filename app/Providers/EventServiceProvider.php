@@ -32,11 +32,11 @@ class EventServiceProvider extends ServiceProvider
         \App\Events\UserActivityEvent::class => [
             \App\Listeners\CheckAutoAchievements::class,
         ],
-        
+
         \Illuminate\Mail\Events\MessageSent::class => [
             \App\Listeners\LogSentMessage::class,
         ],
-        
+
         \Illuminate\Notifications\Events\NotificationSent::class => [
             \App\Listeners\BroadcastNotification::class,
         ],

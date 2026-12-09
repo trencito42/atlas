@@ -24,4 +24,3 @@ return [
         'timeout' => env('SOURCEBANS_API_TIMEOUT', 5),
     ],
 ];
-

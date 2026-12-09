@@ -25,7 +25,7 @@ class UserSubscription extends Model
         'cancellation_reason',
         'is_cancelled',
         'cancelled_at',
-        'reminder_data'
+        'reminder_data',
     ];
 
     protected $casts = [
@@ -35,7 +35,7 @@ class UserSubscription extends Model
         'amount_paid' => 'decimal:2',
         'auto_renew' => 'boolean',
         'is_cancelled' => 'boolean',
-        'reminder_data' => 'array'
+        'reminder_data' => 'array',
     ];
 
     /**
@@ -67,7 +67,7 @@ class UserSubscription extends Model
      */
     public function isActive(): bool
     {
-        return $this->status === 'active' && $this->expires_at->isFuture() && !$this->is_cancelled;
+        return $this->status === 'active' && $this->expires_at->isFuture() && ! $this->is_cancelled;
     }
 
     /**
@@ -110,7 +110,7 @@ class UserSubscription extends Model
         if ($this->isExpired()) {
             return 0;
         }
-        
+
         return now()->diffInDays($this->expires_at);
     }
 
@@ -120,7 +120,7 @@ class UserSubscription extends Model
     public function scopeActive($query)
     {
         return $query->where('status', 'active')
-                     ->where('expires_at', '>', now());
+            ->where('expires_at', '>', now());
     }
 
     /**
@@ -137,7 +137,8 @@ class UserSubscription extends Model
     public function scopeExpiringSoon($query)
     {
         $sevenDaysFromNow = now()->addDays(7);
+
         return $query->where('status', 'active')
-                     ->whereBetween('expires_at', [now(), $sevenDaysFromNow]);
+            ->whereBetween('expires_at', [now(), $sevenDaysFromNow]);
     }
 }

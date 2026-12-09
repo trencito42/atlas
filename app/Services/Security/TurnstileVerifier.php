@@ -49,6 +49,7 @@ class TurnstileVerifier
             return ($result['success'] ?? false) === true;
         } catch (\Throwable $e) {
             Log::warning('Turnstile verification request failed', ['error' => $e->getMessage()]);
+
             return false;
         }
     }

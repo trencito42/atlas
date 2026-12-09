@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\ReputationTransaction;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 
 class ReputationController extends Controller
 {
@@ -25,12 +25,12 @@ class ReputationController extends Controller
         RateLimiter::hit($key, 300);
 
         $validated = $request->validate([
-            'amount' => ['required','integer','min:1','max:50'],
-            'reason' => ['nullable','string','max:120']
+            'amount' => ['required', 'integer', 'min:1', 'max:50'],
+            'reason' => ['nullable', 'string', 'max:120'],
         ]);
 
         // Update receiver reputation atomically
-        \DB::transaction(function() use ($validated, $user, $request) {
+        \DB::transaction(function () use ($validated, $user, $request) {
             ReputationTransaction::create([
                 'giver_id' => Auth::id(),
                 'receiver_id' => $user->id,

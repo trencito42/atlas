@@ -17,7 +17,7 @@ return new class extends Migration
             $table->unsignedBigInteger('created_by');
             $table->timestamp('last_message_at')->nullable();
             $table->timestamps();
-            
+
             $table->foreign('created_by')->references('id')->on('users')->onDelete('cascade');
         });
     }

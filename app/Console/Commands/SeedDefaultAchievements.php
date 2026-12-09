@@ -48,7 +48,7 @@ class SeedDefaultAchievements extends Command
                 'criteria' => null,
                 'is_active' => true,
             ],
-            
+
             // Automatic achievements - Posts
             [
                 'name' => 'First Post',
@@ -90,7 +90,7 @@ class SeedDefaultAchievements extends Command
                 'criteria' => ['type' => 'posts_count', 'count' => 100],
                 'is_active' => true,
             ],
-            
+
             // Automatic achievements - Topics
             [
                 'name' => 'Topic Starter',
@@ -112,7 +112,7 @@ class SeedDefaultAchievements extends Command
                 'criteria' => ['type' => 'topics_count', 'count' => 5],
                 'is_active' => true,
             ],
-            
+
             // Automatic achievements - Membership
             [
                 'name' => 'One Week In',
@@ -144,7 +144,7 @@ class SeedDefaultAchievements extends Command
                 'criteria' => ['type' => 'member_days', 'days' => 180],
                 'is_active' => true,
             ],
-            
+
             // Meta achievements
             [
                 'name' => 'Achievement Hunter',
@@ -160,8 +160,8 @@ class SeedDefaultAchievements extends Command
 
         foreach ($achievements as $achievementData) {
             $existing = Achievement::where('name', $achievementData['name'])->first();
-            
-            if (!$existing) {
+
+            if (! $existing) {
                 Achievement::create($achievementData);
                 $this->info("Created achievement: {$achievementData['name']}");
             } else {
@@ -170,7 +170,7 @@ class SeedDefaultAchievements extends Command
         }
 
         $this->info('Default achievements seeded successfully!');
-        
+
         return 0;
     }
 }

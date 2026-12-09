@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use App\Models\UserSubscription;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -38,21 +37,21 @@ class SubscriptionActivated extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Subscription Activated - ' . $this->subscription->plan->name)
+            ->subject('Subscription Activated - '.$this->subscription->plan->name)
             ->greeting('Welcome to Premium!')
-            ->line('Your ' . $this->subscription->plan->name . ' subscription is now active!')
+            ->line('Your '.$this->subscription->plan->name.' subscription is now active!')
             ->line('Subscription Details:')
-            ->line('• Plan: ' . $this->subscription->plan->name)
-            ->line('• Duration: ' . $this->subscription->plan->formatted_duration)
-            ->line('• Expires: ' . $this->subscription->expires_at->format('F j, Y \a\t g:i A'))
+            ->line('• Plan: '.$this->subscription->plan->name)
+            ->line('• Duration: '.$this->subscription->plan->formatted_duration)
+            ->line('• Expires: '.$this->subscription->expires_at->format('F j, Y \a\t g:i A'))
             ->when($this->subscription->plan->group_id, function ($mail) {
-                return $mail->line('• Group Access: ' . ($this->subscription->plan->group->name ?? 'VIP Group'));
+                return $mail->line('• Group Access: '.($this->subscription->plan->group->name ?? 'VIP Group'));
             })
             ->when($this->subscription->plan->badge_id, function ($mail) {
                 return $mail->line('• Premium Badge: Unlocked');
             })
             ->when($this->subscription->plan->xp_multiplier > 1, function ($mail) {
-                return $mail->line('• XP Boost: ' . $this->subscription->plan->xp_multiplier . 'x multiplier');
+                return $mail->line('• XP Boost: '.$this->subscription->plan->xp_multiplier.'x multiplier');
             })
             ->line('Thank you for supporting our community!')
             ->action('View My Subscription', route('subscriptions.my'))
@@ -67,14 +66,14 @@ class SubscriptionActivated extends Notification
         return [
             'type' => 'subscription_activated',
             'title' => 'Premium Subscription Activated!',
-            'message' => 'Your ' . $this->subscription->plan->name . ' subscription is now active and will expire on ' . $this->subscription->expires_at->format('F j, Y'),
+            'message' => 'Your '.$this->subscription->plan->name.' subscription is now active and will expire on '.$this->subscription->expires_at->format('F j, Y'),
             'subscription_id' => $this->subscription->id,
             'plan_name' => $this->subscription->plan->name,
             'expires_at' => $this->subscription->expires_at->toISOString(),
             'icon' => 'card_membership',
             'color' => $this->subscription->plan->color ?? '#10b981',
             'action_url' => route('subscriptions.my'),
-            'action_text' => 'Manage Subscription'
+            'action_text' => 'Manage Subscription',
         ];
     }
 }

@@ -5,14 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\MailLog;
-use App\Models\Setting;
-use App\Models\Server;
 use App\Models\Post;
+use App\Models\Server;
+use App\Models\Setting;
 use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class AdminSystemController extends Controller
@@ -20,19 +20,19 @@ class AdminSystemController extends Controller
     public function logs(Request $request)
     {
         $query = AuditLog::with('user')
-            ->when($request->user_id, function($q) use ($request) {
+            ->when($request->user_id, function ($q) use ($request) {
                 return $q->where('actor_id', $request->user_id);
             })
-            ->when($request->event, function($q) use ($request) {
+            ->when($request->event, function ($q) use ($request) {
                 return $q->where('action', $request->event);
             })
-            ->when($request->type, function($q) use ($request) {
+            ->when($request->type, function ($q) use ($request) {
                 return $q->where('target_type', $request->type);
             })
-            ->when($request->from_date, function($q) use ($request) {
+            ->when($request->from_date, function ($q) use ($request) {
                 return $q->whereDate('created_at', '>=', $request->from_date);
             })
-            ->when($request->to_date, function($q) use ($request) {
+            ->when($request->to_date, function ($q) use ($request) {
                 return $q->whereDate('created_at', '<=', $request->to_date);
             });
 
@@ -47,21 +47,22 @@ class AdminSystemController extends Controller
     public function mailLogs(Request $request)
     {
         $query = MailLog::query()
-            ->when($request->status, function($q) use ($request) {
+            ->when($request->status, function ($q) use ($request) {
                 return $q->where('status', $request->status);
             })
-            ->when($request->email, function($q) use ($request) {
-                return $q->where('to_email', 'like', '%' . $request->email . '%')
-                    ->orWhere('from_email', 'like', '%' . $request->email . '%');
+            ->when($request->email, function ($q) use ($request) {
+                return $q->where('to_email', 'like', '%'.$request->email.'%')
+                    ->orWhere('from_email', 'like', '%'.$request->email.'%');
             })
-            ->when($request->from_date, function($q) use ($request) {
+            ->when($request->from_date, function ($q) use ($request) {
                 return $q->whereDate('created_at', '>=', $request->from_date);
             })
-            ->when($request->to_date, function($q) use ($request) {
+            ->when($request->to_date, function ($q) use ($request) {
                 return $q->whereDate('created_at', '<=', $request->to_date);
             });
 
         $mailLogs = $query->latest()->paginate(50);
+
         return view('admin.system.mail-logs', compact('mailLogs'));
     }
 
@@ -71,12 +72,14 @@ class AdminSystemController extends Controller
     public function mailLogShow($id)
     {
         $log = MailLog::findOrFail($id);
+
         return response()->json($log);
     }
 
     public function settings()
     {
         $settings = Setting::all()->groupBy('group');
+
         return view('admin.system.settings', compact('settings'));
     }
 
@@ -99,33 +102,33 @@ class AdminSystemController extends Controller
         $maintenanceMode = $request->input('settings.7.value', '0');
         if ($maintenanceMode === '1') {
             $maintenanceMessage = $request->input('settings.8.value');
-            
+
             // Store maintenance info in cache for display
             $maintenanceData = [
                 'message' => $maintenanceMessage,
                 'started_at' => now()->setTimezone('Europe/Bucharest')->toISOString(),
-                'started_by' => auth()->user()->name ?? 'Admin'
+                'started_by' => auth()->user()->name ?? 'Admin',
             ];
             Cache::put('maintenance_data', $maintenanceData, now()->addHours(24));
-            
+
             // Generate secret for admin access
             $secret = Str::random(32);
             Cache::put('maintenance_secret', $secret, now()->addHours(24));
-            
+
             // Put the app in maintenance mode with admin bypass
             Artisan::call('down', [
                 '--render' => 'errors::503',
                 '--retry' => 60,
                 '--refresh' => 30,
                 '--secret' => $secret,
-                '--status' => 503
+                '--status' => 503,
             ]);
-            
+
             // Store the bypass URL for admin
-            $bypassUrl = config('app.url') . '/' . $secret;
+            $bypassUrl = config('app.url').'/'.$secret;
             session()->flash('maintenance_secret', $secret);
             session()->flash('maintenance_bypass_url', $bypassUrl);
-            
+
         } else {
             // Clear maintenance data and bring app back up
             Cache::forget('maintenance_data');
@@ -136,7 +139,7 @@ class AdminSystemController extends Controller
 
         // Clear settings cache
         $this->flushCacheWithFallback(['settings']);
-        
+
         return back()->with('success', 'Settings updated successfully.');
     }
 
@@ -149,7 +152,7 @@ class AdminSystemController extends Controller
                 $server->updateStatus();
             } catch (\Exception $e) {
                 // Log error but continue with other servers
-                \Log::error("Error syncing server {$server->id}: " . $e->getMessage());
+                \Log::error("Error syncing server {$server->id}: ".$e->getMessage());
             }
         }
 
@@ -157,7 +160,7 @@ class AdminSystemController extends Controller
         Topic::chunk(100, function ($topics) {
             foreach ($topics as $topic) {
                 $topic->update([
-                    'replies_count' => $topic->posts()->count() - 1 // Subtract initial post
+                    'replies_count' => $topic->posts()->count() - 1, // Subtract initial post
                 ]);
             }
         });
@@ -167,7 +170,7 @@ class AdminSystemController extends Controller
             foreach ($users as $user) {
                 $user->update([
                     'posts_count' => $user->posts()->count(),
-                    'topics_count' => $user->topics()->count()
+                    'topics_count' => $user->topics()->count(),
                 ]);
             }
         });
@@ -187,18 +190,18 @@ class AdminSystemController extends Controller
         Cache::forget('maintenance_data');
         Cache::forget('maintenance_message'); // Legacy cleanup
         Cache::forget('maintenance_secret');
-        
+
         // Update the setting
         Setting::updateOrCreate(
             ['key' => 'maintenance_mode'],
             ['value' => '0']
         );
-        
+
         Artisan::call('up');
-        
+
         return response()->json([
             'success' => true,
-            'message' => 'Maintenance mode disabled successfully'
+            'message' => 'Maintenance mode disabled successfully',
         ]);
     }
 

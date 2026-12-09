@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Str;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class MaintenanceController extends Controller
 {
@@ -17,7 +17,7 @@ class MaintenanceController extends Controller
         $maintenanceData = Cache::get('maintenance_data', []);
         $isInMaintenance = app()->isDownForMaintenance();
         $secret = Cache::get('maintenance_secret');
-        
+
         return view('admin.maintenance.index', compact('maintenanceData', 'isInMaintenance', 'secret'));
     }
 
@@ -32,7 +32,7 @@ class MaintenanceController extends Controller
 
         // Generate secret for admin access
         $secret = Str::random(32);
-        
+
         // Store maintenance info
         $maintenanceData = [
             'message' => $request->message,
@@ -43,10 +43,10 @@ class MaintenanceController extends Controller
             'expected_end' => now()->addMinutes($request->duration)->toISOString(),
             'auto_disable' => $request->boolean('auto_disable'),
         ];
-        
+
         Cache::put('maintenance_data', $maintenanceData, now()->addHours(25));
         Cache::put('maintenance_secret', $secret, now()->addHours(25));
-        
+
         // Update setting
         Setting::updateOrCreate(
             ['key' => 'maintenance_mode'],
@@ -59,7 +59,7 @@ class MaintenanceController extends Controller
             '--retry' => 300, // 5 minutes
             '--refresh' => 30,
             '--secret' => $secret,
-            '--status' => 503
+            '--status' => 503,
         ];
 
         Artisan::call('down', $downOptions);
@@ -69,14 +69,14 @@ class MaintenanceController extends Controller
             // This would need a job scheduler, for now we'll just store the info
         }
 
-        $bypassUrl = config('app.url') . '/' . $secret;
-        
+        $bypassUrl = config('app.url').'/'.$secret;
+
         return response()->json([
             'success' => true,
             'message' => 'Maintenance mode enabled successfully',
             'secret' => $secret,
             'bypass_url' => $bypassUrl,
-            'maintenance_data' => $maintenanceData
+            'maintenance_data' => $maintenanceData,
         ]);
     }
 
@@ -85,18 +85,18 @@ class MaintenanceController extends Controller
         // Clear maintenance data
         Cache::forget('maintenance_data');
         Cache::forget('maintenance_secret');
-        
+
         // Update setting
         Setting::updateOrCreate(
             ['key' => 'maintenance_mode'],
             ['value' => '0']
         );
-        
+
         Artisan::call('up');
-        
+
         return response()->json([
             'success' => true,
-            'message' => 'Maintenance mode disabled successfully'
+            'message' => 'Maintenance mode disabled successfully',
         ]);
     }
 
@@ -104,29 +104,30 @@ class MaintenanceController extends Controller
     {
         try {
             // Verify user is admin (additional security check)
-            if (!auth()->check() || !auth()->user()->hasRole('Admin')) {
+            if (! auth()->check() || ! auth()->user()->hasRole('Admin')) {
                 return redirect('/')->with('error', 'Unauthorized access');
             }
 
             // Clear maintenance data
             Cache::forget('maintenance_data');
             Cache::forget('maintenance_secret');
-            
+
             // Update setting
             Setting::updateOrCreate(
                 ['key' => 'maintenance_mode'],
                 ['value' => '0']
             );
-            
+
             // Disable maintenance mode
             Artisan::call('up');
-            
+
             // Redirect to home with success message
             return redirect('/')->with('success', 'Maintenance mode disabled successfully via emergency method');
-            
+
         } catch (\Exception $e) {
-            \Log::error('Emergency disable maintenance failed: ' . $e->getMessage());
-            return redirect('/admin/maintenance')->with('error', 'Failed to disable maintenance mode: ' . $e->getMessage());
+            \Log::error('Emergency disable maintenance failed: '.$e->getMessage());
+
+            return redirect('/admin/maintenance')->with('error', 'Failed to disable maintenance mode: '.$e->getMessage());
         }
     }
 
@@ -135,54 +136,54 @@ class MaintenanceController extends Controller
         $maintenanceData = Cache::get('maintenance_data', []);
         $isInMaintenance = app()->isDownForMaintenance();
         $secret = Cache::get('maintenance_secret');
-        
+
         $status = [
             'is_active' => $isInMaintenance,
             'data' => $maintenanceData,
             'secret' => $secret,
-            'bypass_url' => $secret ? config('app.url') . '/' . $secret : null,
+            'bypass_url' => $secret ? config('app.url').'/'.$secret : null,
         ];
 
-        if (!empty($maintenanceData)) {
+        if (! empty($maintenanceData)) {
             $startedAt = Carbon::parse($maintenanceData['started_at'])->setTimezone('Europe/Bucharest');
             $status['runtime'] = $startedAt->diffForHumans(['syntax' => true, 'parts' => 2]);
             $status['runtime_minutes'] = $startedAt->diffInMinutes();
-            $status['started_at_formatted'] = $startedAt->format('H:i') . ' (Romanian Time)';
-            
+            $status['started_at_formatted'] = $startedAt->format('H:i').' (Romanian Time)';
+
             if (isset($maintenanceData['expected_end'])) {
                 $expectedEnd = Carbon::parse($maintenanceData['expected_end'])->setTimezone('Europe/Bucharest');
                 $status['time_remaining'] = $expectedEnd->isPast() ? 'Overdue' : $expectedEnd->diffForHumans(['syntax' => true]);
-                $status['expected_end_formatted'] = $expectedEnd->format('H:i') . ' (Romanian Time)';
+                $status['expected_end_formatted'] = $expectedEnd->format('H:i').' (Romanian Time)';
             }
         }
-        
+
         return response()->json($status);
     }
 
     public function extend(Request $request)
     {
         $request->validate([
-            'minutes' => 'required|integer|min:5|max:240'
+            'minutes' => 'required|integer|min:5|max:240',
         ]);
 
         $maintenanceData = Cache::get('maintenance_data', []);
-        
-        if (!empty($maintenanceData)) {
+
+        if (! empty($maintenanceData)) {
             $currentEnd = Carbon::parse($maintenanceData['expected_end'] ?? $maintenanceData['started_at']);
             $newEnd = $currentEnd->addMinutes($request->minutes);
-            
+
             $maintenanceData['expected_end'] = $newEnd->toISOString();
             $maintenanceData['duration_minutes'] += $request->minutes;
-            
+
             Cache::put('maintenance_data', $maintenanceData, now()->addHours(25));
-            
+
             return response()->json([
                 'success' => true,
                 'message' => "Maintenance extended by {$request->minutes} minutes",
-                'new_end' => $newEnd->format('H:i T')
+                'new_end' => $newEnd->format('H:i T'),
             ]);
         }
-        
+
         return response()->json(['success' => false, 'message' => 'No active maintenance found'], 400);
     }
 }

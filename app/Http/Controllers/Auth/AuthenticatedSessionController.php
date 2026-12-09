@@ -32,7 +32,7 @@ class AuthenticatedSessionController extends Controller
 
         // If the user must verify their email and hasn't, redirect to verification notice without logging out
         $user = Auth::user();
-        if ($user && $user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && !$user->hasVerifiedEmail()) {
+        if ($user && $user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail()) {
             // Log this auth attempt
             AuditLogger::logAuth('login_unverified', $request);
 

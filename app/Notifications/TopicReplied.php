@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use App\Models\Post;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class TopicReplied extends Notification
@@ -25,6 +24,7 @@ class TopicReplied extends Notification
     {
         $topic = $this->post->topic;
         $user = $this->post->user;
+
         return [
             'type' => 'topic_replied',
             'topic_id' => $topic->id,
@@ -32,9 +32,8 @@ class TopicReplied extends Notification
             'post_id' => $this->post->id,
             'by_user_id' => $user->id,
             'by_user_name' => $user->name,
-            'url' => route('topics.show', $topic) . '#post-' . $this->post->id,
-            'message' => $user->name . ' replied to your topic: ' . $topic->title,
+            'url' => route('topics.show', $topic).'#post-'.$this->post->id,
+            'message' => $user->name.' replied to your topic: '.$topic->title,
         ];
     }
 }
-

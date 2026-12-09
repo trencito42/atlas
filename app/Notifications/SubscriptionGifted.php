@@ -2,21 +2,24 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
+use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
 
 class SubscriptionGifted extends Notification
 {
     use Queueable;
 
     public $plan;
+
     public $subscriptionType;
+
     public $durationDays;
+
     public $giftedBy;
+
     public $message;
 
     /**
@@ -48,19 +51,19 @@ class SubscriptionGifted extends Notification
     {
         $mail = (new MailMessage)
             ->subject('🎁 You\'ve received a subscription gift!')
-            ->greeting('Hello ' . $notifiable->name . '!')
-            ->line('Great news! You\'ve received a subscription gift from ' . $this->giftedBy->name . '!')
-            ->line('**Subscription Plan:** ' . $this->plan->name)
-            ->line('**Duration:** ' . $this->durationDays . ' days');
+            ->greeting('Hello '.$notifiable->name.'!')
+            ->line('Great news! You\'ve received a subscription gift from '.$this->giftedBy->name.'!')
+            ->line('**Subscription Plan:** '.$this->plan->name)
+            ->line('**Duration:** '.$this->durationDays.' days');
 
         if ($this->subscriptionType === 'extended') {
-            $mail->line('Your existing subscription has been extended by ' . $this->durationDays . ' days!');
+            $mail->line('Your existing subscription has been extended by '.$this->durationDays.' days!');
         } else {
-            $mail->line('You now have access to all premium features for ' . $this->durationDays . ' days!');
+            $mail->line('You now have access to all premium features for '.$this->durationDays.' days!');
         }
 
         if ($this->message) {
-            $mail->line('**Personal Message:** "' . $this->message . '"');
+            $mail->line('**Personal Message:** "'.$this->message.'"');
         }
 
         $mail->action('View My Subscriptions', route('subscriptions.my'))
@@ -85,7 +88,7 @@ class SubscriptionGifted extends Notification
             'gifted_by_id' => $this->giftedBy->id,
             'message' => $this->message,
             'title' => '🎁 Subscription Gift Received!',
-            'content' => ($this->subscriptionType === 'extended' ? 'Extended' : 'Received') . ' ' . $this->plan->name . ' for ' . $this->durationDays . ' days from ' . $this->giftedBy->name,
+            'content' => ($this->subscriptionType === 'extended' ? 'Extended' : 'Received').' '.$this->plan->name.' for '.$this->durationDays.' days from '.$this->giftedBy->name,
         ];
     }
 }

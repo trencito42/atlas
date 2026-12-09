@@ -2,9 +2,9 @@
 
 namespace App\Services\Plan;
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Cache;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class PlanDatabaseService
 {
@@ -29,6 +29,7 @@ class PlanDatabaseService
     {
         try {
             $this->connection->getPdo();
+
             return true;
         } catch (\Exception $e) {
             return false;
@@ -37,13 +38,14 @@ class PlanDatabaseService
 
     public function hasData(): bool
     {
-        if (!$this->isConnected()) {
+        if (! $this->isConnected()) {
             return false;
         }
 
         try {
             // Check if plan_users table exists and has data
             $count = $this->connection->table('plan_users')->count();
+
             return $count > 0;
         } catch (\Exception $e) {
             return false;
@@ -71,55 +73,57 @@ class PlanDatabaseService
                               -webkit-text-fill-color: transparent; 
                               background-clip: text; 
                               font-weight: bold; 
-                              font-size: 1.1em;">' . $letters . '</span>';
+                              font-size: 1.1em;">'.$letters.'</span>';
             }
         }
-        
+
         // Handle RGBirdflop hex format (&#rrggbb)
-        $text = preg_replace_callback('/&#([0-9a-f]{6})/i', function($matches) {
-            return '<span style="color: #' . strtoupper($matches[1]) . '">';
+        $text = preg_replace_callback('/&#([0-9a-f]{6})/i', function ($matches) {
+            return '<span style="color: #'.strtoupper($matches[1]).'">';
         }, $text);
-        
+
         // Handle complete Minecraft hex colors (§x§r§r§g§g§b§b format)
-        $text = preg_replace_callback('/§x(?:§[0-9a-f]){6}(?:§l)?/iu', function($matches) {
+        $text = preg_replace_callback('/§x(?:§[0-9a-f]){6}(?:§l)?/iu', function ($matches) {
             preg_match_all('/§([0-9a-f])/i', $matches[0], $hexMatches);
             if (count($hexMatches[1]) >= 7) { // §x + 6 hex digits
                 $hex = implode('', array_slice($hexMatches[1], 1, 6));
                 if (strlen($hex) === 6) {
                     $bold = strpos($matches[0], '§l') !== false ? '<strong>' : '';
-                    return $bold . '<span style="color: #' . strtoupper($hex) . '">';
+
+                    return $bold.'<span style="color: #'.strtoupper($hex).'">';
                 }
             }
+
             return '';
         }, $text);
-        
+
         // Handle regular color codes
         $colors = [
             '0' => '#000000', '1' => '#0000AA', '2' => '#00AA00', '3' => '#00AAAA',
             '4' => '#AA0000', '5' => '#AA00AA', '6' => '#FFAA00', '7' => '#AAAAAA',
             '8' => '#555555', '9' => '#5555FF', 'a' => '#55FF55', 'b' => '#55FFFF',
-            'c' => '#FF5555', 'd' => '#FF55FF', 'e' => '#FFFF55', 'f' => '#FFFFFF'
+            'c' => '#FF5555', 'd' => '#FF55FF', 'e' => '#FFFF55', 'f' => '#FFFFFF',
         ];
-        
+
         foreach ($colors as $code => $color) {
-            $text = str_replace('§' . $code, '<span style="color: ' . $color . '">', $text);
-            $text = str_replace('§' . strtoupper($code), '<span style="color: ' . $color . '">', $text);
+            $text = str_replace('§'.$code, '<span style="color: '.$color.'">', $text);
+            $text = str_replace('§'.strtoupper($code), '<span style="color: '.$color.'">', $text);
         }
-        
+
         // Handle formatting codes
         $text = str_replace('§l', '<strong>', $text);
         $text = str_replace('§r', '</span>', $text);
-        
+
         // Clean up any remaining § codes including incomplete hex sequences
         $text = preg_replace('/§[x0-9a-fk-or]/iu', '', $text);
-        
+
         // Balance tags
         $openSpans = substr_count($text, '<span');
         $closeSpans = substr_count($text, '</span>');
         for ($i = $closeSpans; $i < $openSpans; $i++) {
             $text .= '</span>';
         }
-        
+
         return $text;
     }
 
@@ -130,7 +134,7 @@ class PlanDatabaseService
     {
         return Cache::remember('plan_server_stats', config('plan.cache_duration'), function () {
             try {
-                if (!$this->hasData()) {
+                if (! $this->hasData()) {
                     return $this->getEmptyStats();
                 }
 
@@ -148,8 +152,9 @@ class PlanDatabaseService
 
                 return $stats;
             } catch (\Exception $e) {
-                \Log::error('Plan database error: ' . $e->getMessage());
-                \Log::error('Stack trace: ' . $e->getTraceAsString());
+                \Log::error('Plan database error: '.$e->getMessage());
+                \Log::error('Stack trace: '.$e->getTraceAsString());
+
                 return $this->getEmptyStats();
             }
         });
@@ -162,7 +167,7 @@ class PlanDatabaseService
     {
         return Cache::remember("plan_top_players_{$limit}", config('plan.cache_duration'), function () use ($limit) {
             try {
-                if (!$this->hasData()) {
+                if (! $this->hasData()) {
                     return [];
                 }
 
@@ -177,7 +182,7 @@ class PlanDatabaseService
                         DB::raw('SUM(CASE WHEN plan_sessions.session_end > 0 
                                       THEN plan_sessions.session_end - plan_sessions.session_start 
                                       ELSE 0 END) as total_playtime'),
-                        DB::raw('COUNT(plan_sessions.id) as session_count')
+                        DB::raw('COUNT(plan_sessions.id) as session_count'),
                     ])
                     ->groupBy('plan_users.id', 'plan_users.name', 'plan_users.uuid', 'plan_users.registered')
                     ->orderBy('total_playtime', 'desc')
@@ -186,13 +191,13 @@ class PlanDatabaseService
                     ->map(function ($player) {
                         $playtimeMs = (int) ($player->total_playtime ?? 0);
                         $playtimeSeconds = (int) round($playtimeMs / 1000); // Convert from milliseconds to seconds
-                        
+
                         // Get primary group for this player
                         $primaryGroup = $this->getUserPrimaryGroup($player->uuid);
-                        
+
                         // Get additional extension data
                         $extensionData = $this->getUserExtensionData($player->uuid);
-                        
+
                         return [
                             'name' => $player->name,
                             'uuid' => $player->uuid,
@@ -233,7 +238,7 @@ class PlanDatabaseService
                         'v.component_value',
                         'v.double_value',
                         'v.long_value',
-                        'v.boolean_value'
+                        'v.boolean_value',
                     ])
                     ->get();
 
@@ -246,7 +251,7 @@ class PlanDatabaseService
                         'tv.col_1_value',
                         'tv.col_2_value',
                         'tv.col_3_value',
-                        'tv.col_4_value'
+                        'tv.col_4_value',
                     ])
                     ->get();
 
@@ -254,16 +259,16 @@ class PlanDatabaseService
 
                 // Process extension values
                 foreach ($extensionValues as $value) {
-                    $finalValue = $value->string_value ?? 
-                                 $value->component_value ?? 
-                                 $value->double_value ?? 
-                                 $value->long_value ?? 
+                    $finalValue = $value->string_value ??
+                                 $value->component_value ??
+                                 $value->double_value ??
+                                 $value->long_value ??
                                  $value->boolean_value;
 
                     if ($finalValue !== null && $finalValue !== '') {
                         $result[$value->provider_name] = [
                             'display_name' => $value->display_name,
-                            'value' => $finalValue
+                            'value' => $finalValue,
                         ];
                     }
                 }
@@ -274,14 +279,15 @@ class PlanDatabaseService
                         $primaryGroup = trim($tableValue->col_2_value, '[]');
                         $result['primary_group'] = [
                             'display_name' => 'Primary Group',
-                            'value' => $primaryGroup
+                            'value' => $primaryGroup,
                         ];
                     }
                 }
 
                 return $result;
             } catch (\Exception $e) {
-                \Log::error('Failed to get user extension data: ' . $e->getMessage());
+                \Log::error('Failed to get user extension data: '.$e->getMessage());
+
                 return [];
             }
         });
@@ -303,9 +309,10 @@ class PlanDatabaseService
             if ($result) {
                 // Handle different formats: [default], "default", default
                 $cleaned = trim($result, '[]"');
+
                 return $cleaned ?: null;
             }
-            
+
             return null;
         } catch (\Exception $e) {
             return null;
@@ -320,7 +327,7 @@ class PlanDatabaseService
         // Cache the detailed stats for 15 minutes to improve performance
         return Cache::remember("plan_player_detailed_stats_{$uuid}", 900, function () use ($uuid) {
             try {
-                if (!$this->connection) {
+                if (! $this->connection) {
                     return [];
                 }
 
@@ -329,7 +336,7 @@ class PlanDatabaseService
                     ->where('uuid', $uuid)
                     ->first();
 
-                if (!$player) {
+                if (! $player) {
                     return [];
                 }
 
@@ -346,7 +353,7 @@ class PlanDatabaseService
                         'session_end',
                         'afk_time',
                         'mob_kills',
-                        'deaths'
+                        'deaths',
                     ])
                     ->get();
 
@@ -361,14 +368,14 @@ class PlanDatabaseService
                     // Handle ongoing sessions (session_end = 0) by using current time
                     $sessionEnd = $session->session_end > 0 ? $session->session_end : time() * 1000;
                     $sessionLength = ($sessionEnd - $session->session_start) / 1000; // Convert to seconds
-                    
+
                     // Only count completed sessions for total playtime
                     if ($session->session_end > 0) {
                         $totalPlaytime += $sessionLength;
                         $totalAfkTime += ($session->afk_time ?? 0) / 1000;
                         $sessionLengths[] = $sessionLength;
                     }
-                    
+
                     // Count mob kills and deaths from all sessions (including ongoing)
                     $totalMobKills += $session->mob_kills ?? 0;
                     $totalDeaths += $session->deaths ?? 0;
@@ -403,17 +410,17 @@ class PlanDatabaseService
                 $joinAddresses = $this->connection->table('plan_sessions as s')
                     ->join('plan_join_address as ja', 's.join_address_id', '=', 'ja.id')
                     ->where('s.user_id', $player->id)
-                ->select(['ja.join_address', DB::raw('MAX(s.session_end) as last_used')])
-                ->groupBy('ja.join_address')
-                ->orderBy('last_used', 'desc')
-                ->get();
+                    ->select(['ja.join_address', DB::raw('MAX(s.session_end) as last_used')])
+                    ->groupBy('ja.join_address')
+                    ->orderBy('last_used', 'desc')
+                    ->get();
 
                 // Calculate activity index (sessions in last 30 days / 30)
                 $recentSessions = $this->connection->table('plan_sessions')
                     ->where('user_id', $player->id)
                     ->where('session_start', '>', (time() - 30 * 24 * 3600) * 1000)
                     ->count();
-                
+
                 $activityIndex = $recentSessions > 0 ? min(1.0, $recentSessions / 30) : 0;
 
                 return [
@@ -464,7 +471,8 @@ class PlanDatabaseService
                     'favorite_server' => $joinAddresses->first()->join_address ?? 'Unknown',
                 ];
             } catch (\Exception $e) {
-                \Log::error('Failed to get detailed player stats: ' . $e->getMessage());
+                \Log::error('Failed to get detailed player stats: '.$e->getMessage());
+
                 return [];
             }
         });
@@ -475,12 +483,14 @@ class PlanDatabaseService
      */
     private function calculateMedian(array $values): float
     {
-        if (empty($values)) return 0;
-        
+        if (empty($values)) {
+            return 0;
+        }
+
         sort($values);
         $count = count($values);
         $middle = (int) floor($count / 2);
-        
+
         if ($count % 2 == 0) {
             return ($values[$middle - 1] + $values[$middle]) / 2;
         } else {
@@ -495,18 +505,18 @@ class PlanDatabaseService
     {
         return Cache::remember("plan_activity_{$days}", config('plan.cache_duration'), function () use ($days) {
             try {
-                if (!$this->hasData()) {
+                if (! $this->hasData()) {
                     return [];
                 }
 
                 $startDate = Carbon::now()->subDays($days);
-                
+
                 return $this->connection->table('plan_sessions')
                     ->select([
                         DB::raw('DATE(session_start) as date'),
                         DB::raw('COUNT(DISTINCT user_id) as unique_players'),
                         DB::raw('COUNT(*) as total_sessions'),
-                        DB::raw('SUM(session_end - session_start) as total_playtime')
+                        DB::raw('SUM(session_end - session_start) as total_playtime'),
                     ])
                     ->where('session_start', '>=', $startDate->timestamp * 1000) // Plan uses milliseconds
                     ->groupBy(DB::raw('DATE(session_start)'))
@@ -537,6 +547,7 @@ class PlanDatabaseService
     private function getUniquePlayersToday(): int
     {
         $today = Carbon::today()->timestamp * 1000;
+
         return $this->connection->table('plan_sessions')
             ->where('session_start', '>=', $today)
             ->distinct('user_id')
@@ -546,6 +557,7 @@ class PlanDatabaseService
     private function getUniquePlayersWeek(): int
     {
         $weekAgo = Carbon::now()->subWeek()->timestamp * 1000;
+
         return $this->connection->table('plan_sessions')
             ->where('session_start', '>=', $weekAgo)
             ->distinct('user_id')
@@ -555,6 +567,7 @@ class PlanDatabaseService
     private function getUniquePlayersMonth(): int
     {
         $monthAgo = Carbon::now()->subMonth()->timestamp * 1000;
+
         return $this->connection->table('plan_sessions')
             ->where('session_start', '>=', $monthAgo)
             ->distinct('user_id')
@@ -567,12 +580,13 @@ class PlanDatabaseService
         $totalTimeMs = $this->connection->table('plan_sessions')
             ->sum(DB::raw('(session_end - session_start)'));
         $totalSessions = $this->connection->table('plan_sessions')->count();
-        
+
         if ($totalSessions == 0) {
             return '0s';
         }
         // Convert milliseconds to seconds before formatting
         $avgSeconds = (int) round(($totalTimeMs / max(1, $totalSessions)) / 1000);
+
         return $this->formatPlaytime($avgSeconds);
     }
 
@@ -581,6 +595,7 @@ class PlanDatabaseService
         // Calculate total playtime from sessions
         $totalMs = $this->connection->table('plan_sessions')
             ->sum(DB::raw('(session_end - session_start)'));
+
         // Convert milliseconds to seconds before formatting
         return $this->formatPlaytime((int) round(($totalMs ?? 0) / 1000));
     }
@@ -598,6 +613,7 @@ class PlanDatabaseService
     private function getNewPlayersToday(): int
     {
         $today = Carbon::today();
+
         return $this->connection->table('plan_user_info')
             ->where('registered', '>=', $today->timestamp * 1000)
             ->count();
@@ -606,6 +622,7 @@ class PlanDatabaseService
     private function getNewPlayersWeek(): int
     {
         $weekAgo = Carbon::now()->subWeek();
+
         return $this->connection->table('plan_user_info')
             ->where('registered', '>=', $weekAgo->timestamp * 1000)
             ->count();
@@ -614,25 +631,25 @@ class PlanDatabaseService
     private function formatPlaytime(int $seconds): string
     {
         if ($seconds < 60) {
-            return $seconds . 's';
+            return $seconds.'s';
         }
-        
+
         $minutes = floor($seconds / 60);
         if ($minutes < 60) {
-            return $minutes . 'm ' . ($seconds % 60) . 's';
+            return $minutes.'m '.($seconds % 60).'s';
         }
-        
+
         $hours = floor($minutes / 60);
         $minutes = $minutes % 60;
-        
+
         if ($hours < 24) {
-            return $hours . 'h ' . $minutes . 'm';
+            return $hours.'h '.$minutes.'m';
         }
-        
+
         $days = floor($hours / 24);
         $hours = $hours % 24;
-        
-        return $days . 'd ' . $hours . 'h ' . $minutes . 'm';
+
+        return $days.'d '.$hours.'h '.$minutes.'m';
     }
 
     /**
@@ -642,7 +659,7 @@ class PlanDatabaseService
     {
         return Cache::remember("plan_recent_activity_{$limit}", config('plan.cache_duration'), function () use ($limit) {
             try {
-                if (!$this->hasData()) {
+                if (! $this->hasData()) {
                     return [];
                 }
 
@@ -653,7 +670,7 @@ class PlanDatabaseService
                         'plan_users.uuid',
                         'plan_sessions.session_start',
                         'plan_sessions.session_end',
-                        DB::raw('(plan_sessions.session_end - plan_sessions.session_start) as duration')
+                        DB::raw('(plan_sessions.session_end - plan_sessions.session_start) as duration'),
                     ])
                     ->orderBy('plan_sessions.session_start', 'desc')
                     ->limit($limit)
@@ -682,7 +699,7 @@ class PlanDatabaseService
     {
         return Cache::remember('plan_server_performance', config('plan.cache_duration'), function () {
             try {
-                if (!$this->hasData()) {
+                if (! $this->hasData()) {
                     return [];
                 }
 
@@ -690,7 +707,7 @@ class PlanDatabaseService
                     ->orderBy('date', 'desc')
                     ->first();
 
-                if (!$latest) {
+                if (! $latest) {
                     return [];
                 }
 
@@ -717,7 +734,7 @@ class PlanDatabaseService
     {
         return Cache::remember("plan_playtime_leaderboard_{$limit}", config('plan.cache_duration'), function () use ($limit) {
             try {
-                if (!$this->hasData()) {
+                if (! $this->hasData()) {
                     return [];
                 }
 
@@ -728,7 +745,7 @@ class PlanDatabaseService
                         'plan_users.uuid',
                         DB::raw('SUM(plan_sessions.session_end - plan_sessions.session_start) as total_playtime'),
                         DB::raw('COUNT(plan_sessions.id) as session_count'),
-                        DB::raw('MAX(plan_sessions.session_start) as last_seen')
+                        DB::raw('MAX(plan_sessions.session_start) as last_seen'),
                     ])
                     ->where('plan_sessions.session_end', '>', 0) // Only completed sessions
                     ->groupBy('plan_users.id', 'plan_users.name', 'plan_users.uuid')
@@ -738,6 +755,7 @@ class PlanDatabaseService
                     ->map(function ($player, $index) {
                         $totalMs = (int) ($player->total_playtime ?? 0);
                         $totalSeconds = (int) round($totalMs / 1000);
+
                         return [
                             'rank' => $index + 1,
                             'name' => $player->name,
@@ -757,13 +775,15 @@ class PlanDatabaseService
 
     private function formatBytes(int $bytes): string
     {
-        if ($bytes == 0) return '0 B';
-        
+        if ($bytes == 0) {
+            return '0 B';
+        }
+
         $k = 1024;
         $sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
         $i = floor(log($bytes) / log($k));
-        
-        return round($bytes / pow($k, $i), 2) . ' ' . $sizes[$i];
+
+        return round($bytes / pow($k, $i), 2).' '.$sizes[$i];
     }
 
     private function getEmptyStats(): array

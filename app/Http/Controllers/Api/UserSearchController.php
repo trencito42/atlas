@@ -22,9 +22,9 @@ class UserSearchController extends Controller
         $term = addcslashes($validated['q'], '%_\\');
 
         $users = User::query()
-            ->where('name', 'like', '%' . $term . '%')
+            ->where('name', 'like', '%'.$term.'%')
             ->whereKeyNot($request->user()->id)
-            ->orderByRaw('CASE WHEN name LIKE ? THEN 0 ELSE 1 END', [$term . '%'])
+            ->orderByRaw('CASE WHEN name LIKE ? THEN 0 ELSE 1 END', [$term.'%'])
             ->orderBy('name')
             ->limit(20)
             ->get(['id', 'name', 'avatar']);
@@ -32,7 +32,7 @@ class UserSearchController extends Controller
         return response()->json($users->map(fn (User $user) => [
             'id' => $user->id,
             'name' => $user->name,
-            'avatar' => $user->avatar ?: '/avatar/' . rawurlencode($user->name),
+            'avatar' => $user->avatar ?: '/avatar/'.rawurlencode($user->name),
         ])->values());
     }
 }

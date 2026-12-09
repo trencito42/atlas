@@ -65,20 +65,20 @@ class RouteSmokeTest extends TestCase
             }
 
             try {
-                $response = $this->get('/' . ltrim($uri, '/'));
+                $response = $this->get('/'.ltrim($uri, '/'));
                 $status = $response->getStatusCode();
                 if ($status >= 500) {
-                    $exception = $response->exception ? (class_basename($response->exception) . ': ' . Str::limit($response->exception->getMessage(), 160)) : '';
+                    $exception = $response->exception ? (class_basename($response->exception).': '.Str::limit($response->exception->getMessage(), 160)) : '';
                     $failures[] = "{$status} /{$uri} {$exception}";
                 }
             } catch (\Throwable $e) {
-                $failures[] = 'EXC /' . $uri . ' ' . class_basename($e) . ': ' . Str::limit($e->getMessage(), 160);
+                $failures[] = 'EXC /'.$uri.' '.class_basename($e).': '.Str::limit($e->getMessage(), 160);
             }
             $checked++;
         }
 
         $this->assertGreaterThan(50, $checked, 'Route discovery found too few routes.');
-        $this->assertSame([], $failures, ($user ? $user->email : 'guest') . " - server errors:\n" . implode("\n", $failures));
+        $this->assertSame([], $failures, ($user ? $user->email : 'guest')." - server errors:\n".implode("\n", $failures));
     }
 
     /** @return list<string> */

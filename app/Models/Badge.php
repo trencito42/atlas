@@ -10,7 +10,7 @@ class Badge extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'slug', 'description', 'image_path', 'is_active'
+        'name', 'slug', 'description', 'image_path', 'is_active',
     ];
 
     protected $casts = [
@@ -24,4 +24,3 @@ class Badge extends Model
             ->withTimestamps();
     }
 }
-

@@ -27,6 +27,7 @@ class ServerApiController extends Controller
                 ] : null,
             ];
         });
+
         return response()->json(['data' => $servers]);
     }
 }

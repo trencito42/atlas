@@ -16,12 +16,12 @@ class ServerManagementController extends Controller
     public function console(Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('access_server_console')) {
+        if (! auth()->user()->hasRole('Admin') && ! auth()->user()->hasGroupPermission('access_server_console')) {
             abort(403, 'You do not have permission to access server console.');
         }
 
         // Check if server has RCON enabled
-        if (!$server->rcon_enabled || !$server->rcon_password) {
+        if (! $server->rcon_enabled || ! $server->rcon_password) {
             return redirect()->back()->with('error', 'RCON is not enabled for this server.');
         }
 
@@ -34,12 +34,12 @@ class ServerManagementController extends Controller
     public function executeCommand(Request $request, Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('access_server_console')) {
+        if (! auth()->user()->hasRole('Admin') && ! auth()->user()->hasGroupPermission('access_server_console')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
         $request->validate([
-            'command' => 'required|string|max:500'
+            'command' => 'required|string|max:500',
         ]);
 
         try {
@@ -60,24 +60,24 @@ class ServerManagementController extends Controller
                 'user_id' => auth()->id(),
                 'user_name' => auth()->user()->name,
                 'command' => $request->command,
-                'response_length' => strlen($response)
+                'response_length' => strlen($response),
             ]);
 
             return response()->json([
                 'success' => true,
                 'response' => $response,
-                'timestamp' => now()->format('H:i:s')
+                'timestamp' => now()->format('H:i:s'),
             ]);
 
         } catch (\Exception $e) {
             Log::error('RCON command failed', [
                 'server_id' => $server->id,
                 'error' => $e->getMessage(),
-                'command' => $request->command
+                'command' => $request->command,
             ]);
 
             return response()->json([
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -88,7 +88,7 @@ class ServerManagementController extends Controller
     public function getStatus(Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('view_server_logs')) {
+        if (! auth()->user()->hasRole('Admin') && ! auth()->user()->hasGroupPermission('view_server_logs')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -107,7 +107,7 @@ class ServerManagementController extends Controller
             // Update server status in database
             $server->update([
                 'last_rcon_check' => now(),
-                'rcon_status' => $status['online'] ? 'online' : 'offline'
+                'rcon_status' => $status['online'] ? 'online' : 'offline',
             ]);
 
             return response()->json([
@@ -117,21 +117,21 @@ class ServerManagementController extends Controller
                 'timestamp' => now()->format('H:i:s'),
                 'debug' => [
                     'raw_status' => $status['response'] ?? null,
-                    'raw_players' => $players['response'] ?? null
-                ]
+                    'raw_players' => $players['response'] ?? null,
+                ],
             ]);
 
         } catch (\Exception $e) {
             // Update server as offline
             $server->update([
                 'last_rcon_check' => now(),
-                'rcon_status' => 'offline'
+                'rcon_status' => 'offline',
             ]);
 
             return response()->json([
                 'success' => false,
                 'error' => $e->getMessage(),
-                'timestamp' => now()->format('H:i:s')
+                'timestamp' => now()->format('H:i:s'),
             ]);
         }
     }
@@ -142,7 +142,7 @@ class ServerManagementController extends Controller
     public function restart(Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('manage_servers')) {
+        if (! auth()->user()->hasRole('Admin') && ! auth()->user()->hasGroupPermission('manage_servers')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -161,18 +161,18 @@ class ServerManagementController extends Controller
                 'server_id' => $server->id,
                 'server_name' => $server->name,
                 'user_id' => auth()->id(),
-                'user_name' => auth()->user()->name
+                'user_name' => auth()->user()->name,
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Server restart initiated',
-                'timestamp' => now()->format('H:i:s')
+                'timestamp' => now()->format('H:i:s'),
             ]);
 
         } catch (\Exception $e) {
             return response()->json([
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -183,12 +183,12 @@ class ServerManagementController extends Controller
     public function changeMap(Request $request, Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('manage_servers')) {
+        if (! auth()->user()->hasRole('Admin') && ! auth()->user()->hasGroupPermission('manage_servers')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
         $request->validate([
-            'map' => 'required|string|max:50|alpha_dash'
+            'map' => 'required|string|max:50|alpha_dash',
         ]);
 
         try {
@@ -207,18 +207,18 @@ class ServerManagementController extends Controller
                 'server_name' => $server->name,
                 'user_id' => auth()->id(),
                 'user_name' => auth()->user()->name,
-                'map' => $request->map
+                'map' => $request->map,
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => "Map change to {$request->map} initiated",
-                'timestamp' => now()->format('H:i:s')
+                'timestamp' => now()->format('H:i:s'),
             ]);
 
         } catch (\Exception $e) {
             return response()->json([
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -229,13 +229,13 @@ class ServerManagementController extends Controller
     public function kickPlayer(Request $request, Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('manage_servers')) {
+        if (! auth()->user()->hasRole('Admin') && ! auth()->user()->hasGroupPermission('manage_servers')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
         $request->validate([
             'player_id' => 'required|string|max:50',
-            'reason' => 'nullable|string|max:200'
+            'reason' => 'nullable|string|max:200',
         ]);
 
         try {
@@ -255,18 +255,18 @@ class ServerManagementController extends Controller
                 'user_id' => auth()->id(),
                 'user_name' => auth()->user()->name,
                 'player_id' => $request->player_id,
-                'reason' => $request->reason
+                'reason' => $request->reason,
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => "Player {$request->player_id} kicked",
-                'timestamp' => now()->format('H:i:s')
+                'timestamp' => now()->format('H:i:s'),
             ]);
 
         } catch (\Exception $e) {
             return response()->json([
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -277,12 +277,12 @@ class ServerManagementController extends Controller
     public function sayToAll(Request $request, Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('access_server_console')) {
+        if (! auth()->user()->hasRole('Admin') && ! auth()->user()->hasGroupPermission('access_server_console')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
         $request->validate([
-            'message' => 'required|string|max:200'
+            'message' => 'required|string|max:200',
         ]);
 
         try {
@@ -301,18 +301,18 @@ class ServerManagementController extends Controller
                 'server_name' => $server->name,
                 'user_id' => auth()->id(),
                 'user_name' => auth()->user()->name,
-                'message' => $request->message
+                'message' => $request->message,
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Message sent to all players',
-                'timestamp' => now()->format('H:i:s')
+                'timestamp' => now()->format('H:i:s'),
             ]);
 
         } catch (\Exception $e) {
             return response()->json([
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -323,7 +323,7 @@ class ServerManagementController extends Controller
     public function testConnection(Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin')) {
+        if (! auth()->user()->hasRole('Admin')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -342,7 +342,7 @@ class ServerManagementController extends Controller
     public function getServerInfo(Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('access_server_console')) {
+        if (! auth()->user()->hasRole('Admin') && ! auth()->user()->hasGroupPermission('access_server_console')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -362,7 +362,7 @@ class ServerManagementController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -373,7 +373,7 @@ class ServerManagementController extends Controller
     public function restartRound(Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('manage_servers')) {
+        if (! auth()->user()->hasRole('Admin') && ! auth()->user()->hasGroupPermission('manage_servers')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -393,18 +393,18 @@ class ServerManagementController extends Controller
                 'server_id' => $server->id,
                 'server_name' => $server->name,
                 'user_id' => auth()->id(),
-                'user_name' => auth()->user()->name
+                'user_name' => auth()->user()->name,
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Round restarted',
-                'timestamp' => now()->format('H:i:s')
+                'timestamp' => now()->format('H:i:s'),
             ]);
 
         } catch (\Exception $e) {
             return response()->json([
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -415,7 +415,7 @@ class ServerManagementController extends Controller
     public function pauseServer(Request $request, Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('manage_servers')) {
+        if (! auth()->user()->hasRole('Admin') && ! auth()->user()->hasGroupPermission('manage_servers')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -433,22 +433,22 @@ class ServerManagementController extends Controller
             $rcon->disconnect();
 
             // Log the action
-            \Log::info('Server ' . ($pause ? 'paused' : 'unpaused'), [
+            \Log::info('Server '.($pause ? 'paused' : 'unpaused'), [
                 'server_id' => $server->id,
                 'server_name' => $server->name,
                 'user_id' => auth()->id(),
-                'user_name' => auth()->user()->name
+                'user_name' => auth()->user()->name,
             ]);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Server ' . ($pause ? 'paused' : 'unpaused'),
-                'timestamp' => now()->format('H:i:s')
+                'message' => 'Server '.($pause ? 'paused' : 'unpaused'),
+                'timestamp' => now()->format('H:i:s'),
             ]);
 
         } catch (\Exception $e) {
             return response()->json([
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -459,7 +459,7 @@ class ServerManagementController extends Controller
     public function getMaps(Server $server)
     {
         // Check permissions
-        if (!auth()->user()->hasRole('Admin') && !auth()->user()->hasGroupPermission('access_server_console')) {
+        if (! auth()->user()->hasRole('Admin') && ! auth()->user()->hasGroupPermission('access_server_console')) {
             return response()->json(['error' => 'Access denied'], 403);
         }
 
@@ -479,7 +479,7 @@ class ServerManagementController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
     }

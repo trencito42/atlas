@@ -109,14 +109,14 @@ class XssRegressionTest extends TestCase
     public function test_client_side_templates_do_not_inject_untrusted_values(): void
     {
         $views = resource_path('views');
-        $chat = file_get_contents($views . '/components/chat-box.blade.php');
+        $chat = file_get_contents($views.'/components/chat-box.blade.php');
         $this->assertStringNotContainsString('onclick="window.open(', $chat);
         $this->assertStringNotContainsString('href="${url}"', $chat);
 
-        $badges = file_get_contents($views . '/admin/badges/index.blade.php');
+        $badges = file_get_contents($views.'/admin/badges/index.blade.php');
         $this->assertStringNotContainsString('${u.name}', $badges);
 
-        $search = file_get_contents($views . '/search/index.blade.php');
+        $search = file_get_contents($views.'/search/index.blade.php');
         $this->assertDoesNotMatchRegularExpression('/\$\{item\.(title|content|name)\}/', $search);
     }
 }

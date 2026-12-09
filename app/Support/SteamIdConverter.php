@@ -17,7 +17,9 @@ class SteamIdConverter
      */
     public static function toSteam64(?string $id): ?string
     {
-        if (!$id) return null;
+        if (! $id) {
+            return null;
+        }
         $id = trim($id);
 
         // Numeric already
@@ -29,6 +31,7 @@ class SteamIdConverter
         if (preg_match('/^\[U:(\d+):(\d+)\]$/', $id, $m)) {
             $universe = (int) $m[1]; // usually 1
             $accountId = (int) $m[2];
+
             return (string) (self::STEAMID64_BASE + $accountId);
         }
 
@@ -38,46 +41,55 @@ class SteamIdConverter
             $Y = (int) $m[2];
             $Z = (int) $m[3];
             $accountId = $Z * 2 + $Y;
+
             return (string) (self::STEAMID64_BASE + $accountId);
         }
 
         return null;
     }
-    
+
     /**
      * Convert SteamID64 to Steam2 format (STEAM_0:Y:Z)
      * For UltimateStats compatibility
      */
     public static function toSteam2(string $steam64): ?string
     {
-        if (!ctype_digit($steam64)) return null;
-        
+        if (! ctype_digit($steam64)) {
+            return null;
+        }
+
         $steamId64 = (int) $steam64;
         $accountId = $steamId64 - self::STEAMID64_BASE;
-        
-        if ($accountId < 1) return null;
-        
+
+        if ($accountId < 1) {
+            return null;
+        }
+
         $y = $accountId % 2;
         $z = ($accountId - $y) / 2;
-        
+
         return "STEAM_0:{$y}:{$z}";
     }
-    
+
     /**
      * Convert SteamID64 to Steam3 format [U:1:ACCOUNT_ID]
      */
     public static function toSteam3(string $steam64): ?string
     {
-        if (!ctype_digit($steam64)) return null;
-        
+        if (! ctype_digit($steam64)) {
+            return null;
+        }
+
         $steamId64 = (int) $steam64;
         $accountId = $steamId64 - self::STEAMID64_BASE;
-        
-        if ($accountId < 1) return null;
-        
+
+        if ($accountId < 1) {
+            return null;
+        }
+
         return "[U:1:{$accountId}]";
     }
-    
+
     /**
      * Get all formats from a valid Steam ID
      * Returns an array with keys 'steam2', 'steam3', 'steam64'
@@ -86,13 +98,14 @@ class SteamIdConverter
     public static function getAllFormats(string $anyFormat): ?array
     {
         $steam64 = self::toSteam64($anyFormat);
-        if (!$steam64) return null;
-        
+        if (! $steam64) {
+            return null;
+        }
+
         return [
             'steam2' => self::toSteam2($steam64),
             'steam3' => self::toSteam3($steam64),
-            'steam64' => $steam64
+            'steam64' => $steam64,
         ];
     }
 }
-

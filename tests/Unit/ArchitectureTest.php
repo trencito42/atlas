@@ -17,7 +17,7 @@ class ArchitectureTest extends TestCase
         $offenders = [];
 
         foreach (['app', 'routes', 'config', 'database', 'resources/views'] as $dir) {
-            $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root . '/' . $dir, \FilesystemIterator::SKIP_DOTS));
+            $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root.'/'.$dir, \FilesystemIterator::SKIP_DOTS));
             foreach ($it as $file) {
                 if (! str_ends_with($file->getFilename(), '.php')) {
                     continue;
@@ -32,19 +32,19 @@ class ArchitectureTest extends TestCase
             }
         }
 
-        $this->assertSame([], $offenders, 'Core files referencing module classes: ' . implode(', ', $offenders));
+        $this->assertSame([], $offenders, 'Core files referencing module classes: '.implode(', ', $offenders));
     }
 
     public function test_every_module_has_a_valid_manifest_and_namespaced_code(): void
     {
-        $root = dirname(__DIR__, 2) . '/modules';
-        foreach (glob($root . '/*', GLOB_ONLYDIR) as $moduleDir) {
-            $manifest = json_decode((string) file_get_contents($moduleDir . '/module.json'), true);
-            $this->assertIsArray($manifest, basename($moduleDir) . ' has no valid module.json');
+        $root = dirname(__DIR__, 2).'/modules';
+        foreach (glob($root.'/*', GLOB_ONLYDIR) as $moduleDir) {
+            $manifest = json_decode((string) file_get_contents($moduleDir.'/module.json'), true);
+            $this->assertIsArray($manifest, basename($moduleDir).' has no valid module.json');
 
             foreach ($manifest['providers'] ?? [] as $provider) {
-                $relative = str_replace(['Modules\\', '\\'], ['', '/'], $provider) . '.php';
-                $this->assertFileExists($root . '/' . $relative, "Provider {$provider} must follow PSR-4 under modules/");
+                $relative = str_replace(['Modules\\', '\\'], ['', '/'], $provider).'.php';
+                $this->assertFileExists($root.'/'.$relative, "Provider {$provider} must follow PSR-4 under modules/");
             }
         }
     }

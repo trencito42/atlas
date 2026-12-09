@@ -36,7 +36,7 @@ return [
         'access_category_*',
         'moderate_category_*',
     ],
-    
+
     'moderation' => [
         'reply_in_locked_topics',
         'move_posts',
@@ -85,7 +85,7 @@ return [
         'pm_add_participants',
         'pm_max_participants',
     ],
-    
+
     'social' => [
         'follow_users',
         'follow_topics',
@@ -106,7 +106,7 @@ return [
         'edit_servers',
         'vote_servers',
     ],
-    
+
     'content' => [
         'upload_media',
         'create_albums',
@@ -114,12 +114,12 @@ return [
         'rate_content',
         'mark_best_answer',
     ],
-    
+
     'marketplace' => [
         'use_marketplace',
         'use_cosmetics',
     ],
-    
+
     'admin' => [
         'access_admin_panel',
         'manage_users',
@@ -140,7 +140,7 @@ return [
         'manage_users',
         'bypass_site_ban',
     ],
-    
+
     'cosmetic' => [
         'use_cosmetics',
         'gift_cosmetics',
@@ -155,4 +155,3 @@ return [
         'Administrator' => 100,
     ],
 ];
-

@@ -40,6 +40,6 @@ class UserLogin extends Model
         }
 
         return $query->where('user_id', $userId)
-                    ->whereIn('login_date', $dates);
+            ->whereIn('login_date', $dates);
     }
 }

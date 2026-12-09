@@ -188,6 +188,7 @@ class Attachment extends Model
         if ($this->fileExists()) {
             return Storage::disk('private')->delete($this->file_path);
         }
+
         return true;
     }
 
@@ -202,7 +203,7 @@ class Attachment extends Model
             $bytes /= 1024;
         }
 
-        return round($bytes, $precision) . ' ' . $units[$i];
+        return round($bytes, $precision).' '.$units[$i];
     }
 
     /**
@@ -262,7 +263,7 @@ class Attachment extends Model
 
         // Validate MIME type
         $mimeType = $file->getMimeType();
-        if (!$user->canUploadMimeType($mimeType)) {
+        if (! $user->canUploadMimeType($mimeType)) {
             return false;
         }
 
@@ -277,13 +278,13 @@ class Attachment extends Model
             // Generate file hash for duplicate detection
             $fileContent = $file->get();
             $fileHash = hash('sha256', $fileContent);
-            
+
             // Check for duplicates
             $existingAttachment = static::where('file_hash', $fileHash)
                 ->where('attachable_type', get_class($attachable))
                 ->where('attachable_id', $attachable->id)
                 ->first();
-                
+
             if ($existingAttachment) {
                 return false;
             }
@@ -291,8 +292,8 @@ class Attachment extends Model
             // Generate unique filename
             $originalName = $file->getClientOriginalName();
             $extension = strtolower($file->getClientOriginalExtension());
-            $storedName = Str::uuid() . '_' . Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '.' . $extension;
-            
+            $storedName = Str::uuid().'_'.Str::slug(pathinfo($originalName, PATHINFO_FILENAME)).'.'.$extension;
+
             // Determine file path structure
             $datePath = date('Y/m');
             $filePath = "attachments/{$datePath}/{$storedName}";
@@ -313,7 +314,7 @@ class Attachment extends Model
                 'file_hash' => $fileHash,
                 'metadata' => [],
                 'is_virus_scanned' => $user->canBypassVirusScan(),
-                'is_approved' => !$user->attachmentRequiresApproval(),
+                'is_approved' => ! $user->attachmentRequiresApproval(),
                 'is_temporary' => false,
             ]);
 

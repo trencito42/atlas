@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\SubscriptionPlan;
 use App\Models\Group;
-use App\Models\UserSubscription;
-use App\Models\User;
+use App\Models\SubscriptionPlan;
 use App\Models\SubscriptionTransaction;
-use App\Notifications\SubscriptionGifted;
+use App\Models\User;
+use App\Models\UserSubscription;
 use App\Notifications\SubscriptionActivated;
+use App\Notifications\SubscriptionGifted;
 use Illuminate\Http\Request;
 
 class AdminSubscriptionController extends Controller
@@ -21,25 +21,25 @@ class AdminSubscriptionController extends Controller
     {
         $plans = SubscriptionPlan::orderBy('sort_order')->get();
         $activeSubscriptions = UserSubscription::active()->count();
-        
+
         return view('admin.subscriptions.index', [
             'plans' => $plans,
-            'activeSubscriptions' => $activeSubscriptions
+            'activeSubscriptions' => $activeSubscriptions,
         ]);
     }
-    
+
     /**
      * Show the form for creating a new plan.
      */
     public function create()
     {
         $groups = Group::orderByDesc('priority')->get();
-        
+
         return view('admin.subscriptions.create', [
-            'groups' => $groups
+            'groups' => $groups,
         ]);
     }
-    
+
     /**
      * Store a newly created plan in storage.
      */
@@ -69,28 +69,28 @@ class AdminSubscriptionController extends Controller
             'server_ids.*' => 'integer|exists:servers,id',
             'theme' => 'nullable|string',
             'perks' => 'nullable|array',
-            'perks.*' => 'string'
+            'perks.*' => 'string',
         ]);
-        
+
         SubscriptionPlan::create($validated);
-        
+
         return redirect()->route('admin.subscriptions.index')
             ->with('success', 'Subscription plan created successfully.');
     }
-    
+
     /**
      * Show the form for editing a plan.
      */
     public function edit(SubscriptionPlan $plan)
     {
         $groups = Group::orderByDesc('priority')->get();
-        
+
         return view('admin.subscriptions.edit', [
             'plan' => $plan,
-            'groups' => $groups
+            'groups' => $groups,
         ]);
     }
-    
+
     /**
      * Update the specified plan in storage.
      */
@@ -98,7 +98,7 @@ class AdminSubscriptionController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'slug' => 'required|string|max:255|unique:subscription_plans,slug,' . $plan->id,
+            'slug' => 'required|string|max:255|unique:subscription_plans,slug,'.$plan->id,
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'currency' => 'required|string|size:3',
@@ -120,24 +120,24 @@ class AdminSubscriptionController extends Controller
             'server_ids.*' => 'integer|exists:servers,id',
             'theme' => 'nullable|string',
             'perks' => 'nullable|array',
-            'perks.*' => 'string'
+            'perks.*' => 'string',
         ]);
 
         // Handle boolean fields - convert string values to boolean
         $validated['is_active'] = filter_var($request->input('is_active', false), FILTER_VALIDATE_BOOLEAN);
         $validated['all_servers_access'] = filter_var($request->input('all_servers_access', false), FILTER_VALIDATE_BOOLEAN);
-        
+
         $plan->update($validated);
 
         // Propagate benefit changes to existing active subscribers
         try {
             $originalGroupId = $plan->getOriginal('group_id');
             $originalBadgeId = $plan->getOriginal('badge_id');
-            $originalXpMult   = (float) ($plan->getOriginal('xp_multiplier') ?? 1);
+            $originalXpMult = (float) ($plan->getOriginal('xp_multiplier') ?? 1);
 
             $newGroupId = $plan->group_id;
             $newBadgeId = $plan->badge_id;
-            $newXpMult  = (float) ($plan->xp_multiplier ?? 1);
+            $newXpMult = (float) ($plan->xp_multiplier ?? 1);
 
             // Only proceed if any relevant field changed
             if ($originalGroupId != $newGroupId || $originalBadgeId != $newBadgeId || $originalXpMult != $newXpMult) {
@@ -148,10 +148,13 @@ class AdminSubscriptionController extends Controller
                     ->get();
 
                 foreach ($activeSubs as $sub) {
-                    $user = $sub->user; if (!$user) { continue; }
+                    $user = $sub->user;
+                    if (! $user) {
+                        continue;
+                    }
 
                     // Sync group changes
-                    if ($newGroupId && !$user->groups()->where('groups.id', $newGroupId)->exists()) {
+                    if ($newGroupId && ! $user->groups()->where('groups.id', $newGroupId)->exists()) {
                         $user->groups()->attach($newGroupId);
                     }
                     if ($originalGroupId && $originalGroupId != $newGroupId) {
@@ -159,9 +162,11 @@ class AdminSubscriptionController extends Controller
                             ->whereNot('id', $sub->id)
                             ->where('status', 'active')
                             ->where('expires_at', '>', now())
-                            ->whereHas('plan', function($q) use ($originalGroupId) { $q->where('group_id', $originalGroupId); })
+                            ->whereHas('plan', function ($q) use ($originalGroupId) {
+                                $q->where('group_id', $originalGroupId);
+                            })
                             ->exists();
-                        if (!$otherActiveWithOldGroup) {
+                        if (! $otherActiveWithOldGroup) {
                             $user->groups()->detach($originalGroupId);
                         }
                     }
@@ -175,13 +180,15 @@ class AdminSubscriptionController extends Controller
                             ->whereNot('id', $sub->id)
                             ->where('status', 'active')
                             ->where('expires_at', '>', now())
-                            ->whereHas('plan', function($q) use ($originalBadgeId) { $q->where('badge_id', $originalBadgeId); })
+                            ->whereHas('plan', function ($q) use ($originalBadgeId) {
+                                $q->where('badge_id', $originalBadgeId);
+                            })
                             ->exists();
                         $manuallyAssigned = $user->badges()
                             ->wherePivot('badge_id', $originalBadgeId)
                             ->wherePivot('awarded_by', '!=', null)
                             ->exists();
-                        if (!$otherActiveWithOldBadge && !$manuallyAssigned) {
+                        if (! $otherActiveWithOldBadge && ! $manuallyAssigned) {
                             $user->badges()->detach($originalBadgeId);
                         }
                     }
@@ -191,7 +198,9 @@ class AdminSubscriptionController extends Controller
                         $highest = $user->subscriptions()
                             ->where('status', 'active')
                             ->where('expires_at', '>', now())
-                            ->whereHas('plan', function($q){ $q->where('xp_multiplier', '>', 1); })
+                            ->whereHas('plan', function ($q) {
+                                $q->where('xp_multiplier', '>', 1);
+                            })
                             ->with('plan')
                             ->get()
                             ->max('plan.xp_multiplier');
@@ -200,13 +209,13 @@ class AdminSubscriptionController extends Controller
                 }
             }
         } catch (\Throwable $e) {
-            \Log::error('Failed to propagate plan changes: ' . $e->getMessage());
+            \Log::error('Failed to propagate plan changes: '.$e->getMessage());
         }
-        
+
         return redirect()->route('admin.subscriptions.index')
             ->with('success', 'Subscription plan updated successfully.');
     }
-    
+
     /**
      * Remove the specified plan from storage.
      */
@@ -216,17 +225,17 @@ class AdminSubscriptionController extends Controller
         $activeCount = UserSubscription::where('plan_id', $plan->id)
             ->where('status', 'active')
             ->count();
-            
+
         if ($activeCount > 0) {
             return back()->with('error', 'Cannot delete a plan with active subscriptions.');
         }
-        
+
         $plan->delete();
-        
+
         return redirect()->route('admin.subscriptions.index')
             ->with('success', 'Subscription plan deleted successfully.');
     }
-    
+
     /**
      * Display active subscriptions.
      */
@@ -236,53 +245,53 @@ class AdminSubscriptionController extends Controller
             ->where('status', 'active')
             ->orderBy('expires_at')
             ->paginate(20);
-            
+
         return view('admin.subscriptions.active', [
-            'subscriptions' => $subscriptions
+            'subscriptions' => $subscriptions,
         ]);
     }
-    
+
     /**
      * Display subscription transactions.
      */
     public function transactions(Request $request)
     {
         $query = \App\Models\SubscriptionTransaction::with(['user', 'subscription.plan']);
-        
+
         // Apply search filter
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('transaction_id', 'like', "%{$search}%")
-                  ->orWhereHas('user', function($uq) use ($search) {
-                      $uq->where('name', 'like', "%{$search}%")
-                         ->orWhere('email', 'like', "%{$search}%");
-                  });
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
             });
         }
-        
+
         // Apply status filter
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
-        
+
         // Apply date filters
         if ($request->filled('date_from')) {
             $query->whereDate('created_at', '>=', $request->date_from);
         }
-        
+
         if ($request->filled('date_to')) {
             $query->whereDate('created_at', '<=', $request->date_to);
         }
-        
+
         // Get results
         $transactions = $query->latest()->paginate(20);
-            
+
         return view('admin.subscriptions.transactions', [
-            'transactions' => $transactions
+            'transactions' => $transactions,
         ]);
     }
-    
+
     /**
      * Extend a user's subscription.
      */
@@ -291,16 +300,16 @@ class AdminSubscriptionController extends Controller
         $validated = $request->validate([
             'days' => 'required|integer|min:1|max:365',
         ]);
-        
+
         // Add days to the current expiration date
         $subscription->expires_at = $subscription->expires_at->addDays($validated['days']);
         $subscription->save();
-        
+
         // Create a transaction record for this manual extension
         \App\Models\SubscriptionTransaction::create([
             'user_id' => $subscription->user_id,
             'subscription_id' => $subscription->id,
-            'transaction_id' => 'MANUAL-' . uniqid(),
+            'transaction_id' => 'MANUAL-'.uniqid(),
             'payment_provider' => 'admin',
             'status' => 'completed',
             'amount' => 0, // Manual extension is free
@@ -313,26 +322,26 @@ class AdminSubscriptionController extends Controller
                 'notes' => $request->input('notes'),
             ],
         ]);
-        
+
         return redirect()->back()->with('success', "Subscription extended by {$validated['days']} days.");
     }
-    
+
     /**
      * Cancel a user's subscription.
      */
     public function cancelSubscription(UserSubscription $subscription)
     {
-        $reason = 'Cancelled by administrator: ' . auth()->user()->name;
-        
+        $reason = 'Cancelled by administrator: '.auth()->user()->name;
+
         // Use the enhanced cancelSubscription method that removes benefits and sends notifications
         $success = $subscription->user->cancelSubscription($subscription, $reason);
-        
+
         if ($success) {
             // Create a transaction record for this administrative cancellation
             \App\Models\SubscriptionTransaction::create([
                 'user_id' => $subscription->user_id,
                 'subscription_id' => $subscription->id,
-                'transaction_id' => 'ADMIN-CANCEL-' . uniqid(),
+                'transaction_id' => 'ADMIN-CANCEL-'.uniqid(),
                 'payment_provider' => 'admin',
                 'status' => 'completed',
                 'amount' => 0,
@@ -344,10 +353,10 @@ class AdminSubscriptionController extends Controller
                     'reason' => $reason,
                 ],
             ]);
-            
+
             return redirect()->back()->with('success', 'Subscription has been cancelled. User benefits have been revoked and notification sent.');
         }
-        
+
         return redirect()->back()->with('error', 'Failed to cancel subscription.');
     }
 
@@ -357,6 +366,7 @@ class AdminSubscriptionController extends Controller
     public function giftForm()
     {
         $plans = SubscriptionPlan::where('is_active', true)->orderBy('sort_order')->get();
+
         return view('admin.subscriptions.gift', compact('plans'));
     }
 
@@ -384,16 +394,16 @@ class AdminSubscriptionController extends Controller
             // Extend existing subscription
             $currentExpiresAt = \Carbon\Carbon::parse($activeSubscription->expires_at);
             $newExpiresAt = $currentExpiresAt->addDays($durationDays);
-            
+
             $activeSubscription->update([
                 'expires_at' => $newExpiresAt,
             ]);
-            
+
             $subscriptionType = 'extended';
         } else {
             // Create new subscription
             $expiresAt = now()->addDays($durationDays);
-            
+
             UserSubscription::create([
                 'user_id' => $user->id,
                 'plan_id' => $plan->id,
@@ -401,17 +411,17 @@ class AdminSubscriptionController extends Controller
                 'expires_at' => $expiresAt,
                 'status' => 'active',
                 'payment_provider' => 'gift',
-                'payment_id' => 'GIFT-' . strtoupper(uniqid()),
+                'payment_id' => 'GIFT-'.strtoupper(uniqid()),
                 'amount_paid' => 0.00,
                 'currency' => $plan->currency,
             ]);
-            
+
             $subscriptionType = 'new';
         }
 
         // Sync user groups and apply all subscription perks
         if ($plan->group_id) {
-            if (!$user->groups->contains($plan->group_id)) {
+            if (! $user->groups->contains($plan->group_id)) {
                 $user->groups()->attach($plan->group_id);
             }
         }
@@ -430,7 +440,7 @@ class AdminSubscriptionController extends Controller
         SubscriptionTransaction::create([
             'user_id' => $user->id,
             'subscription_id' => $activeSubscription->id ?? UserSubscription::where('user_id', $user->id)->latest()->first()->id,
-            'transaction_id' => 'GIFT-' . strtoupper(uniqid()),
+            'transaction_id' => 'GIFT-'.strtoupper(uniqid()),
             'payment_provider' => 'gift',
             'status' => 'completed',
             'amount' => 0,
@@ -460,7 +470,7 @@ class AdminSubscriptionController extends Controller
                 $user->notify(new SubscriptionActivated($currentSubscription));
             }
         } catch (\Throwable $e) {
-            \Log::error('Failed to send subscription activation notification for gift: ' . $e->getMessage());
+            \Log::error('Failed to send subscription activation notification for gift: '.$e->getMessage());
         }
 
         return redirect()->route('admin.subscriptions.active')

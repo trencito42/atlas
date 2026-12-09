@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use GuzzleHttp\Client;
-use GuzzleHttp\Exception\GuzzleException;
 
 class PterodactylService
 {
@@ -20,18 +19,21 @@ class PterodactylService
     {
         // Prefer dynamic settings if present, fall back to config/services
         $host = function_exists('setting') ? (setting('pterodactyl_host') ?: null) : null;
+
         return $host ?: config('services.pterodactyl.host');
     }
 
     protected function getApplicationKey(): ?string
     {
         $key = function_exists('setting') ? (setting('pterodactyl_application_key') ?: null) : null;
+
         return $key ?: config('services.pterodactyl.application_key');
     }
 
     protected function getClientKey(): ?string
     {
         $key = function_exists('setting') ? (setting('pterodactyl_client_key') ?: null) : null;
+
         return $key ?: config('services.pterodactyl.client_key');
     }
 
@@ -47,33 +49,35 @@ class PterodactylService
 
     protected function requestApplication(string $method, string $path, array $options = []): array
     {
-        $host = rtrim((string)$this->getHost(), '/');
+        $host = rtrim((string) $this->getHost(), '/');
         $key = $this->getApplicationKey();
-        if (!$host || !$key) {
+        if (! $host || ! $key) {
             throw new \RuntimeException('Pterodactyl application API not configured');
         }
-        $options['headers']['Authorization'] = 'Bearer ' . $key;
+        $options['headers']['Authorization'] = 'Bearer '.$key;
         $options['headers']['Accept'] = 'application/json';
         $options['headers']['Content-Type'] = 'application/json';
 
-        $res = $this->http->request($method, $host . '/api/application' . $path, $options);
+        $res = $this->http->request($method, $host.'/api/application'.$path, $options);
         $body = (string) $res->getBody();
+
         return json_decode($body, true) ?: [];
     }
 
     protected function requestClient(string $method, string $path, array $options = []): array
     {
-        $host = rtrim((string)$this->getHost(), '/');
+        $host = rtrim((string) $this->getHost(), '/');
         $key = $this->getClientKey();
-        if (!$host || !$key) {
+        if (! $host || ! $key) {
             throw new \RuntimeException('Pterodactyl client API not configured');
         }
-        $options['headers']['Authorization'] = 'Bearer ' . $key;
+        $options['headers']['Authorization'] = 'Bearer '.$key;
         $options['headers']['Accept'] = 'application/json';
         $options['headers']['Content-Type'] = 'application/json';
 
-        $res = $this->http->request($method, $host . '/api/client' . $path, $options);
+        $res = $this->http->request($method, $host.'/api/client'.$path, $options);
         $body = (string) $res->getBody();
+
         return json_decode($body, true) ?: [];
     }
 
@@ -102,9 +106,11 @@ class PterodactylService
                     $attr = $a['attributes'] ?? [];
                     $aIp = $attr['ip'] ?? ($attr['ip_alias'] ?? null);
                     $aPort = (int) ($attr['port'] ?? 0);
-                    if (!$aIp) continue;
+                    if (! $aIp) {
+                        continue;
+                    }
                     // Normalize potential alias like 0.0.0.0 or public ip
-                    if ($aIp === $ip && $aPort === (int)$port) {
+                    if ($aIp === $ip && $aPort === (int) $port) {
                         return [
                             'found' => true,
                             'server' => $item,
@@ -118,7 +124,9 @@ class PterodactylService
             $pagination = $meta['pagination'] ?? [];
             $current = (int) ($pagination['current_page'] ?? $page);
             $total = (int) ($pagination['total_pages'] ?? $page);
-            if ($current >= $total) break;
+            if ($current >= $total) {
+                break;
+            }
             $page++;
         }
 
@@ -128,6 +136,7 @@ class PterodactylService
     public function getClientIdentifierFromApplicationServer(array $applicationServer): array
     {
         $attr = $applicationServer['attributes'] ?? [];
+
         return [
             'uuid' => $attr['uuid'] ?? null,
             'identifier' => $attr['uuidShort'] ?? ($attr['identifier'] ?? ($attr['uuid'] ?? null)),
@@ -137,30 +146,34 @@ class PterodactylService
 
     public function panelUrlForUuid(?string $uuid): ?string
     {
-        if (!$uuid) return null;
-        $host = rtrim((string)$this->getHost(), '/');
-        return $host . '/server/' . $uuid;
+        if (! $uuid) {
+            return null;
+        }
+        $host = rtrim((string) $this->getHost(), '/');
+
+        return $host.'/server/'.$uuid;
     }
 
     public function getResources(string $identifier): array
     {
-        return $this->requestClient('GET', '/servers/' . $identifier . '/resources');
+        return $this->requestClient('GET', '/servers/'.$identifier.'/resources');
     }
 
     public function powerAction(string $identifier, string $signal): array
     {
         $signal = strtolower($signal);
-        if (!in_array($signal, ['start','stop','restart','kill'])) {
+        if (! in_array($signal, ['start', 'stop', 'restart', 'kill'])) {
             throw new \InvalidArgumentException('Invalid power signal');
         }
-        return $this->requestClient('POST', '/servers/' . $identifier . '/power', [
+
+        return $this->requestClient('POST', '/servers/'.$identifier.'/power', [
             'json' => ['signal' => $signal],
         ]);
     }
 
     public function sendCommand(string $identifier, string $command): array
     {
-        return $this->requestClient('POST', '/servers/' . $identifier . '/command', [
+        return $this->requestClient('POST', '/servers/'.$identifier.'/command', [
             'json' => ['command' => $command],
         ]);
     }

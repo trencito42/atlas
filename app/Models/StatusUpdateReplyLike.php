@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class StatusUpdateReplyLike extends Model
 {
     use HasFactory;
-    
+
     /**
      * The attributes that are mass assignable.
      *
@@ -18,7 +18,7 @@ class StatusUpdateReplyLike extends Model
         'status_update_reply_id',
         'user_id',
     ];
-    
+
     /**
      * Get the reply that was liked.
      */
@@ -26,7 +26,7 @@ class StatusUpdateReplyLike extends Model
     {
         return $this->belongsTo(StatusUpdateReply::class, 'status_update_reply_id');
     }
-    
+
     /**
      * Get the user who liked the reply.
      */

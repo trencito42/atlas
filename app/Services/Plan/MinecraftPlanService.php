@@ -3,23 +3,23 @@
 namespace App\Services\Plan;
 
 use App\Models\Server;
-use Illuminate\Support\Facades\Cache;
 
 class MinecraftPlanService
 {
     private $database;
+
     private $server;
 
     public function __construct(Server $server)
     {
         $this->server = $server;
-        $this->database = new PlanDatabaseService();
+        $this->database = new PlanDatabaseService;
     }
 
     public function isAvailable(): bool
     {
-        return config('plan.enabled', true) && 
-               $this->database->isConnected() && 
+        return config('plan.enabled', true) &&
+               $this->database->isConnected() &&
                $this->database->hasData();
     }
 
@@ -28,7 +28,7 @@ class MinecraftPlanService
      */
     public function getServerAnalytics(): array
     {
-        if (!$this->isAvailable()) {
+        if (! $this->isAvailable()) {
             return $this->getPlaceholderData();
         }
 
@@ -47,36 +47,36 @@ class MinecraftPlanService
      */
     public function getDashboardCards(): array
     {
-        if (!$this->isAvailable()) {
+        if (! $this->isAvailable()) {
             return $this->getPlaceholderCards();
         }
 
         $stats = $this->database->getServerStats();
-        
+
         return [
             [
                 'title' => 'Total Players',
                 'value' => number_format($stats['total_players']),
                 'icon' => 'people',
-                'color' => 'emerald'
+                'color' => 'emerald',
             ],
             [
                 'title' => 'Today\'s Players',
                 'value' => number_format($stats['unique_players_today']),
                 'icon' => 'today',
-                'color' => 'blue'
+                'color' => 'blue',
             ],
             [
                 'title' => 'Average Playtime',
                 'value' => $stats['average_playtime'],
                 'icon' => 'schedule',
-                'color' => 'purple'
+                'color' => 'purple',
             ],
             [
                 'title' => 'Peak Players',
                 'value' => number_format($stats['peak_players']),
                 'icon' => 'trending_up',
-                'color' => 'amber'
+                'color' => 'amber',
             ],
         ];
     }
@@ -86,7 +86,7 @@ class MinecraftPlanService
      */
     public function getPlayerStats(): array
     {
-        if (!$this->isAvailable()) {
+        if (! $this->isAvailable()) {
             return [
                 'total_players' => 0,
                 'active_players' => 0,
@@ -96,7 +96,7 @@ class MinecraftPlanService
         }
 
         $stats = $this->database->getServerStats();
-        
+
         return [
             'total_players' => $stats['total_players'],
             'active_players' => $stats['unique_players_week'],
@@ -127,7 +127,7 @@ class MinecraftPlanService
                 $rate = min(100, ($uniqueWeek / $total) * 100);
             }
 
-            return number_format($rate, 1) . '%';
+            return number_format($rate, 1).'%';
         } catch (\Exception $e) {
             return '0%';
         }
@@ -160,25 +160,25 @@ class MinecraftPlanService
                 'title' => 'Total Players',
                 'value' => 'Setup Required',
                 'icon' => 'people',
-                'color' => 'gray'
+                'color' => 'gray',
             ],
             [
                 'title' => 'Configure Plan',
                 'value' => 'See Instructions',
                 'icon' => 'settings',
-                'color' => 'gray'
+                'color' => 'gray',
             ],
             [
                 'title' => 'No Data',
                 'value' => 'Waiting...',
                 'icon' => 'hourglass_empty',
-                'color' => 'gray'
+                'color' => 'gray',
             ],
             [
                 'title' => 'Analytics',
                 'value' => 'Coming Soon',
                 'icon' => 'analytics',
-                'color' => 'gray'
+                'color' => 'gray',
             ],
         ];
     }

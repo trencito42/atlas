@@ -19,13 +19,13 @@ class ShortenedUrl extends Model
         'description',
         'clicks',
         'is_active',
-        'expires_at'
+        'expires_at',
     ];
 
     protected $casts = [
         'expires_at' => 'datetime',
         'is_active' => 'boolean',
-        'clicks' => 'integer'
+        'clicks' => 'integer',
     ];
 
     /**
@@ -41,7 +41,7 @@ class ShortenedUrl extends Model
      */
     public function isActive(): bool
     {
-        if (!$this->is_active) {
+        if (! $this->is_active) {
             return false;
         }
 
@@ -58,12 +58,12 @@ class ShortenedUrl extends Model
     public static function conflictsWithRoute(string $keyword): bool
     {
         $routes = Route::getRoutes();
-        
+
         foreach ($routes as $route) {
             $uri = $route->uri();
-            
+
             // Check if the keyword would conflict with any existing route
-            if ($uri === $keyword || str_starts_with($uri, $keyword . '/')) {
+            if ($uri === $keyword || str_starts_with($uri, $keyword.'/')) {
                 return true;
             }
         }
@@ -74,20 +74,20 @@ class ShortenedUrl extends Model
     /**
      * Generate a unique short keyword
      */
-    public static function generateUniqueKeyword(string $preferred = null): string
+    public static function generateUniqueKeyword(?string $preferred = null): string
     {
         if ($preferred) {
             // Clean the preferred keyword
             $preferred = strtolower(preg_replace('/[^a-zA-Z0-9-_]/', '', $preferred));
-            
-            if (!static::conflictsWithRoute($preferred) && !static::where('short_keyword', $preferred)->exists()) {
+
+            if (! static::conflictsWithRoute($preferred) && ! static::where('short_keyword', $preferred)->exists()) {
                 return $preferred;
             }
         }
 
         // Generate random keyword if preferred is not available
         do {
-            $keyword = 'l' . strtolower(substr(md5(uniqid()), 0, 7));
+            $keyword = 'l'.strtolower(substr(md5(uniqid()), 0, 7));
         } while (static::conflictsWithRoute($keyword) || static::where('short_keyword', $keyword)->exists());
 
         return $keyword;

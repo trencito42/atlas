@@ -24,6 +24,7 @@ class ConversationMessageReceived extends Notification
     public function toArray($notifiable): array
     {
         $sender = $this->message->user;
+
         return [
             'type' => 'pm_received',
             'conversation_id' => $this->conversation->id,
@@ -32,8 +33,7 @@ class ConversationMessageReceived extends Notification
             'by_user_id' => $sender->id,
             'by_user_name' => $sender->name,
             'url' => route('conversations.show', $this->conversation),
-            'message' => $sender->name . ' sent you a private message: ' . $this->conversation->subject,
+            'message' => $sender->name.' sent you a private message: '.$this->conversation->subject,
         ];
     }
 }
-

@@ -20,8 +20,7 @@ class ModuleRegistry
     public function __construct(
         private readonly string $cacheFile,
         private readonly ModuleRepository $repository,
-    ) {
-    }
+    ) {}
 
     public function isEnabled(string $id): bool
     {
@@ -131,8 +130,8 @@ class ModuleRegistry
             @mkdir($dir, 0755, true);
         }
 
-        $payload = '<?php return ' . var_export(['generated_at' => date(DATE_ATOM), 'modules' => $entries], true) . ';' . PHP_EOL;
-        $tmp = $this->cacheFile . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        $payload = '<?php return '.var_export(['generated_at' => date(DATE_ATOM), 'modules' => $entries], true).';'.PHP_EOL;
+        $tmp = $this->cacheFile.'.'.bin2hex(random_bytes(4)).'.tmp';
         file_put_contents($tmp, $payload, LOCK_EX);
         @rename($tmp, $this->cacheFile);
 

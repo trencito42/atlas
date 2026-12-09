@@ -23,16 +23,15 @@ class StatsController extends Controller
 
         $topForums = Forum::withCount('topics')
             ->orderByDesc('topics_count')
-            ->take(5)->get(['id','name']);
+            ->take(5)->get(['id', 'name']);
 
         $topPosters = User::withCount('posts')
             ->orderByDesc('posts_count')
-            ->take(5)->get(['id','name']);
+            ->take(5)->get(['id', 'name']);
 
         $topServers = Server::with('latestStat')
-            ->get()->sortByDesc(fn($s)=>$s->latestStat->players ?? 0)->take(5);
+            ->get()->sortByDesc(fn ($s) => $s->latestStat->players ?? 0)->take(5);
 
-        return view('stats.index', compact('totals','topForums','topPosters','topServers'));
+        return view('stats.index', compact('totals', 'topForums', 'topPosters', 'topServers'));
     }
 }
-

@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::table('chat_messages', function (Blueprint $table) {
             $table->foreignId('parent_id')->nullable()->after('chat_room_id')
-                  ->references('id')->on('chat_messages')
-                  ->onDelete('cascade');
+                ->references('id')->on('chat_messages')
+                ->onDelete('cascade');
         });
     }
 

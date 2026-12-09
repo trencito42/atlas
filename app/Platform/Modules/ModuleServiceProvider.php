@@ -28,16 +28,16 @@ abstract class ModuleServiceProvider extends ServiceProvider
     {
         $base = $this->modulePath();
 
-        if (is_dir($base . '/resources/views')) {
-            $this->loadViewsFrom($base . '/resources/views', $this->viewNamespace);
+        if (is_dir($base.'/resources/views')) {
+            $this->loadViewsFrom($base.'/resources/views', $this->viewNamespace);
         }
 
         if (! $this->app->routesAreCached()) {
-            if (is_file($base . '/routes/web.php')) {
-                Route::middleware(['web', 'module:' . $this->moduleId])->group($base . '/routes/web.php');
+            if (is_file($base.'/routes/web.php')) {
+                Route::middleware(['web', 'module:'.$this->moduleId])->group($base.'/routes/web.php');
             }
-            if (is_file($base . '/routes/api.php')) {
-                Route::prefix('api')->middleware(['api', 'module:' . $this->moduleId])->group($base . '/routes/api.php');
+            if (is_file($base.'/routes/api.php')) {
+                Route::prefix('api')->middleware(['api', 'module:'.$this->moduleId])->group($base.'/routes/api.php');
             }
         }
 

@@ -27,9 +27,9 @@ class Mentioned extends Notification
             'type' => 'mentioned',
             'context' => $this->contextType,
         ];
-        $message = $this->context['by_user_name'] . ' mentioned you';
+        $message = $this->context['by_user_name'].' mentioned you';
         if ($this->contextType === 'topic' && isset($this->context['topic_title'])) {
-            $message .= ' in topic: ' . $this->context['topic_title'];
+            $message .= ' in topic: '.$this->context['topic_title'];
         } elseif ($this->contextType === 'status') {
             $message .= ' in a status update';
         } elseif ($this->contextType === 'conversation') {
@@ -37,12 +37,13 @@ class Mentioned extends Notification
         } elseif ($this->contextType === 'chat') {
             $message .= ' in chat';
         }
+
         return array_merge($base, $this->context, [
             'message' => $message,
             'url' => $this->context['url'] ?? route('notifications.index'),
         ]);
     }
-    
+
     /**
      * Get the model associated with the notification.
      * Required by BroadcastNotification listener
@@ -56,4 +57,3 @@ class Mentioned extends Notification
         return (object) $this->context;
     }
 }
-

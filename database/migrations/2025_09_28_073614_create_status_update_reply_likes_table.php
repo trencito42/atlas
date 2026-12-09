@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('status_update_reply_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
-            
+
             // Ensure a user can only like a reply once
             $table->unique(['status_update_reply_id', 'user_id']);
         });

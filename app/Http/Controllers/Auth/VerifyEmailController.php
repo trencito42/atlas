@@ -21,7 +21,7 @@ class VerifyEmailController extends Controller
 
         if ($request->user()->markEmailAsVerified()) {
             event(new Verified($request->user()));
-            
+
             // Update email_verified_at directly to ensure it's properly set
             $user = $request->user();
             $user->email_verified_at = now();

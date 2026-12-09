@@ -32,7 +32,7 @@ class AdvancedLogController extends Controller
         }
 
         if ($request->filled('ip_address')) {
-            $query->where('ip_address', 'LIKE', '%' . $request->ip_address . '%');
+            $query->where('ip_address', 'LIKE', '%'.$request->ip_address.'%');
         }
 
         if ($request->filled('date_from')) {
@@ -48,11 +48,11 @@ class AdvancedLogController extends Controller
         }
 
         if ($request->filled('suspicious_only') && $request->suspicious_only == '1') {
-            $query->where(function($q) {
+            $query->where(function ($q) {
                 $q->where('devtools_detected', true)
-                  ->orWhere('action_type', 'like', '%shortcut%')
-                  ->orWhere('action_type', 'f12_pressed')
-                  ->orWhere('action_type', 'right_click');
+                    ->orWhere('action_type', 'like', '%shortcut%')
+                    ->orWhere('action_type', 'f12_pressed')
+                    ->orWhere('action_type', 'right_click');
             });
         }
 
@@ -78,7 +78,7 @@ class AdvancedLogController extends Controller
     public function show(AdvancedUserLog $log)
     {
         $log->load('user');
-        
+
         // Get related logs from same session
         $relatedLogs = AdvancedUserLog::where('session_id', $log->session_id)
             ->where('id', '!=', $log->id)
@@ -92,11 +92,11 @@ class AdvancedLogController extends Controller
     public function suspicious(Request $request)
     {
         $query = AdvancedUserLog::with('user')
-            ->where(function($q) {
+            ->where(function ($q) {
                 $q->where('devtools_detected', true)
-                  ->orWhere('action_type', 'devtools_detected')
-                  ->orWhere('action_type', 'devtools_shortcut_attempt')
-                  ->orWhere('action_type', 'f12_pressed');
+                    ->orWhere('action_type', 'devtools_detected')
+                    ->orWhere('action_type', 'devtools_shortcut_attempt')
+                    ->orWhere('action_type', 'f12_pressed');
             });
 
         if ($request->filled('hours')) {
@@ -154,7 +154,7 @@ class AdvancedLogController extends Controller
     public function userActivity(Request $request, $userId)
     {
         $user = User::findOrFail($userId);
-        
+
         $days = $request->get('days', 7);
         $logs = AdvancedUserLog::where('user_id', $userId)
             ->where('created_at', '>=', now()->subDays($days))
@@ -210,7 +210,7 @@ class AdvancedLogController extends Controller
 
         return response($csv)
             ->header('Content-Type', 'text/csv')
-            ->header('Content-Disposition', 'attachment; filename="advanced-logs-' . date('Y-m-d') . '.csv"');
+            ->header('Content-Disposition', 'attachment; filename="advanced-logs-'.date('Y-m-d').'.csv"');
     }
 
     private function getStatistics($request)
@@ -246,9 +246,9 @@ class AdvancedLogController extends Controller
                 ->limit(5)
                 ->get(),
             'hourly_activity' => (clone $baseQuery)->select(
-                    DB::raw('HOUR(created_at) as hour'),
-                    DB::raw('count(*) as count')
-                )
+                DB::raw('HOUR(created_at) as hour'),
+                DB::raw('count(*) as count')
+            )
                 ->groupBy('hour')
                 ->orderBy('hour')
                 ->get(),

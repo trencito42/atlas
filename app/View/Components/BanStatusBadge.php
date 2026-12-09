@@ -9,8 +9,11 @@ use Illuminate\View\View;
 class BanStatusBadge extends Component
 {
     public User $user;
+
     public bool $showDetails;
+
     public bool $showAppealLink;
+
     public string $size;
 
     /**

@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Support\SteamIdConverter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 class Cs2PluginRepository
 {
@@ -28,7 +27,7 @@ class Cs2PluginRepository
      */
     protected function connectionName(Server $server): string
     {
-        return 'cs2_plugin_' . $server->id;
+        return 'cs2_plugin_'.$server->id;
     }
 
     /**
@@ -37,7 +36,7 @@ class Cs2PluginRepository
      */
     public function prepareConnection(Server $server): ?string
     {
-        if (!$this->isConfigured($server)) {
+        if (! $this->isConfigured($server)) {
             return null;
         }
 
@@ -45,7 +44,7 @@ class Cs2PluginRepository
 
         // Build runtime database connection config
         config([
-            'database.connections.' . $name => [
+            'database.connections.'.$name => [
                 'driver' => 'mysql',
                 'host' => $server->cs2_db_host,
                 'port' => $server->cs2_db_port ?: 3306,
@@ -68,12 +67,14 @@ class Cs2PluginRepository
         // Quick smoke test
         try {
             DB::connection($name)->getPdo();
+
             return $name;
         } catch (\Throwable $e) {
             Log::warning('CS2 plugin DB connection failed', [
                 'server_id' => $server->id,
                 'error' => $e->getMessage(),
             ]);
+
             return null;
         }
     }
@@ -85,7 +86,9 @@ class Cs2PluginRepository
     public function getTopPlayers(Server $server, int $limit = 10): array
     {
         $name = $this->prepareConnection($server);
-        if (!$name) return [];
+        if (! $name) {
+            return [];
+        }
 
         $tbl = $server->cs2_tbl_players ?: 'cs2_players';
 
@@ -101,7 +104,9 @@ class Cs2PluginRepository
             $steam64s = [];
             foreach ($rows as $r) {
                 $s64 = SteamIdConverter::toSteam64($r->steam_id ?? '');
-                if ($s64) $steam64s[] = $s64;
+                if ($s64) {
+                    $steam64s[] = $s64;
+                }
             }
             $users = User::whereIn('steam_id', array_unique($steam64s))->get()->keyBy('steam_id');
 
@@ -127,6 +132,7 @@ class Cs2PluginRepository
             return $mapped;
         } catch (\Throwable $e) {
             Log::warning('CS2 getTopPlayers failed', ['server_id' => $server->id, 'error' => $e->getMessage()]);
+
             return [];
         }
     }
@@ -137,7 +143,9 @@ class Cs2PluginRepository
     public function getBanList(Server $server, int $limit = 50): array
     {
         $name = $this->prepareConnection($server);
-        if (!$name) return [];
+        if (! $name) {
+            return [];
+        }
 
         $tbl = $server->cs2_tbl_bans ?: 'cs2_bans';
 
@@ -153,7 +161,9 @@ class Cs2PluginRepository
             $steam64s = [];
             foreach ($rows as $r) {
                 $s64 = SteamIdConverter::toSteam64($r->steam_id ?? '');
-                if ($s64) $steam64s[] = $s64;
+                if ($s64) {
+                    $steam64s[] = $s64;
+                }
             }
             $users = User::whereIn('steam_id', array_unique($steam64s))->get()->keyBy('steam_id');
 
@@ -174,6 +184,7 @@ class Cs2PluginRepository
             return $mapped;
         } catch (\Throwable $e) {
             Log::warning('CS2 getBanList failed', ['server_id' => $server->id, 'error' => $e->getMessage()]);
+
             return [];
         }
     }
@@ -184,7 +195,9 @@ class Cs2PluginRepository
     public function getStaff(Server $server): array
     {
         $name = $this->prepareConnection($server);
-        if (!$name) return [];
+        if (! $name) {
+            return [];
+        }
 
         $tbl = $server->cs2_tbl_admins ?: 'cs2_admins';
 
@@ -198,7 +211,9 @@ class Cs2PluginRepository
             $steam64s = [];
             foreach ($rows as $r) {
                 $s64 = SteamIdConverter::toSteam64($r->steam_id ?? '');
-                if ($s64) $steam64s[] = $s64;
+                if ($s64) {
+                    $steam64s[] = $s64;
+                }
             }
             $users = User::whereIn('steam_id', array_unique($steam64s))->get()->keyBy('steam_id');
 
@@ -218,6 +233,7 @@ class Cs2PluginRepository
             return $mapped;
         } catch (\Throwable $e) {
             Log::warning('CS2 getStaff failed', ['server_id' => $server->id, 'error' => $e->getMessage()]);
+
             return [];
         }
     }
@@ -227,16 +243,22 @@ class Cs2PluginRepository
      */
     public function aggregateUserStats(string $steam64, $servers): array
     {
-        if (!ctype_digit($steam64)) return [];
-        $total = ['kills'=>0,'deaths'=>0,'playtime_seconds'=>0];
+        if (! ctype_digit($steam64)) {
+            return [];
+        }
+        $total = ['kills' => 0, 'deaths' => 0, 'playtime_seconds' => 0];
         foreach ($servers as $server) {
-            if (!$server || $server->game_type !== 'cs2') continue;
+            if (! $server || $server->game_type !== 'cs2') {
+                continue;
+            }
             $conn = $this->prepareConnection($server);
-            if (!$conn) continue;
+            if (! $conn) {
+                continue;
+            }
             $tbl = $server->cs2_tbl_players ?: 'cs2_players';
             try {
                 $row = DB::connection($conn)->table($tbl)
-                    ->select(['steam_id','kills','deaths','playtime_seconds'])
+                    ->select(['steam_id', 'kills', 'deaths', 'playtime_seconds'])
                     ->where('steam_id', $steam64)
                     ->orWhere('steam_id', \App\Support\SteamIdConverter::toSteam2($steam64))
                     ->orWhere('steam_id', \App\Support\SteamIdConverter::toSteam3($steam64))
@@ -253,7 +275,7 @@ class Cs2PluginRepository
         }
         $d = max($total['deaths'], 1);
         $total['kd'] = round($total['kills'] / $d, 2);
+
         return $total;
     }
 }
-

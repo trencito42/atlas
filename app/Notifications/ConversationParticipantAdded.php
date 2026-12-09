@@ -5,8 +5,6 @@ namespace App\Notifications;
 use App\Models\Conversation;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class ConversationParticipantAdded extends Notification
@@ -29,9 +27,6 @@ class ConversationParticipantAdded extends Notification
 
     /**
      * Create a new notification instance.
-     *
-     * @param \App\Models\Conversation $conversation
-     * @param \App\Models\User $adder
      */
     public function __construct(Conversation $conversation, User $adder)
     {
@@ -48,15 +43,15 @@ class ConversationParticipantAdded extends Notification
     {
         // Check if user wants PM participant notifications
         $channels = ['database'];
-        
+
         // Add broadcast channel if user has real-time notifications enabled
-        if ($notifiable->preferences && 
-            isset($notifiable->preferences['notifications']) && 
-            isset($notifiable->preferences['notifications']['real_time']) && 
+        if ($notifiable->preferences &&
+            isset($notifiable->preferences['notifications']) &&
+            isset($notifiable->preferences['notifications']['real_time']) &&
             $notifiable->preferences['notifications']['real_time']) {
             $channels[] = 'broadcast';
         }
-        
+
         return $channels;
     }
 
@@ -77,10 +72,10 @@ class ConversationParticipantAdded extends Notification
                 'avatar_url' => $this->adder->avatar_url,
             ],
             'url' => route('conversations.show', $this->conversation),
-            'message' => $this->adder->name . ' added you to a conversation: ' . $this->conversation->subject,
+            'message' => $this->adder->name.' added you to a conversation: '.$this->conversation->subject,
         ];
     }
-    
+
     /**
      * Get the broadcastable representation of the notification.
      *
@@ -95,7 +90,7 @@ class ConversationParticipantAdded extends Notification
             'data' => $this->toArray($notifiable),
         ];
     }
-    
+
     /**
      * Get the stored model for this notification
      * Required by BroadcastNotification listener

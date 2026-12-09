@@ -38,6 +38,7 @@ class ProcessEmailBounces extends Command
         }
 
         $this->error('Please specify either --email or --file option');
+
         return 1;
     }
 
@@ -47,11 +48,12 @@ class ProcessEmailBounces extends Command
         $reason = $this->option('reason') ?? 'Manually marked as bounced via command';
 
         $mailLogs = MailLog::where('to_email', $email)
-                          ->where('status', 'sent')
-                          ->get();
+            ->where('status', 'sent')
+            ->get();
 
         if ($mailLogs->isEmpty()) {
             $this->error("No sent emails found for: {$email}");
+
             return 1;
         }
 
@@ -61,6 +63,7 @@ class ProcessEmailBounces extends Command
         }
 
         $this->info("Processed {$mailLogs->count()} emails for {$email}");
+
         return 0;
     }
 
@@ -69,8 +72,9 @@ class ProcessEmailBounces extends Command
         $file = $this->option('file');
         $reason = $this->option('reason') ?? 'Bulk bounce processing from file';
 
-        if (!file_exists($file)) {
+        if (! file_exists($file)) {
             $this->error("File not found: {$file}");
+
             return 1;
         }
 
@@ -78,21 +82,22 @@ class ProcessEmailBounces extends Command
         $processedCount = 0;
         $skippedCount = 0;
 
-        $this->info("Processing " . count($emails) . " email addresses...");
+        $this->info('Processing '.count($emails).' email addresses...');
 
         $progressBar = $this->output->createProgressBar(count($emails));
         $progressBar->start();
 
         foreach ($emails as $email) {
-            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $skippedCount++;
                 $progressBar->advance();
+
                 continue;
             }
 
             $mailLogs = MailLog::where('to_email', $email)
-                              ->where('status', 'sent')
-                              ->get();
+                ->where('status', 'sent')
+                ->get();
 
             foreach ($mailLogs as $log) {
                 $log->markAsBounced($reason);
@@ -105,7 +110,7 @@ class ProcessEmailBounces extends Command
         $progressBar->finish();
         $this->newLine();
 
-        $this->info("Bulk processing completed:");
+        $this->info('Bulk processing completed:');
         $this->info("- Processed: {$processedCount} emails");
         $this->info("- Skipped invalid: {$skippedCount} addresses");
 

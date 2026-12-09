@@ -37,8 +37,7 @@ final class ModuleManifest
         /** @var array<string,list<string>> */
         public readonly array $ownedColumns,
         public readonly string $path,
-    ) {
-    }
+    ) {}
 
     public static function fromFile(string $file): self
     {
@@ -99,11 +98,11 @@ final class ModuleManifest
 
     public function migrationsPath(): string
     {
-        return $this->path . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
+        return $this->path.DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'migrations';
     }
 
     public function hasMigrations(): bool
     {
-        return is_dir($this->migrationsPath()) && glob($this->migrationsPath() . '/*.php') !== [];
+        return is_dir($this->migrationsPath()) && glob($this->migrationsPath().'/*.php') !== [];
     }
 }

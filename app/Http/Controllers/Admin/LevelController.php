@@ -16,6 +16,7 @@ class LevelController extends Controller
     public function index()
     {
         $levels = Level::ordered()->paginate(20);
+
         return view('admin.levels.index', compact('levels'));
     }
 
@@ -106,7 +107,7 @@ class LevelController extends Controller
         ];
 
         // Write to config file
-        $content = "<?php\n\nreturn " . var_export($config, true) . ";\n";
+        $content = "<?php\n\nreturn ".var_export($config, true).";\n";
         file_put_contents($configPath, $content);
 
         return redirect()->route('admin.levels.index')->with('status', 'XP settings updated successfully!');

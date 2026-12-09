@@ -31,7 +31,7 @@ return new class extends Migration
                 'notify_badges',
                 'notify_announcements',
                 'notify_server_updates',
-                'notify_moderation'
+                'notify_moderation',
             ]);
         });
     }

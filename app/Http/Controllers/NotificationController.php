@@ -15,6 +15,7 @@ class NotificationController extends Controller
     {
         $user = $request->user();
         $notifications = $user->notifications()->latest()->paginate(20);
+
         return view('notifications.index', compact('notifications'));
     }
 
@@ -23,6 +24,7 @@ class NotificationController extends Controller
         $user = $request->user();
         // Mark all unread database notifications as read for this user
         $user->unreadNotifications()->update(['read_at' => now()]);
+
         return redirect()->route('notifications.index')->with('status', 'All notifications marked as read');
     }
 
@@ -30,9 +32,12 @@ class NotificationController extends Controller
     {
         $user = $request->user();
         $n = $user->notifications()->whereKey($notificationId)->firstOrFail();
-        if (is_null($n->read_at)) { $n->markAsRead(); }
+        if (is_null($n->read_at)) {
+            $n->markAsRead();
+        }
         $data = $n->data ?? [];
         $url = $data['url'] ?? null;
+
         return $url ? redirect($url) : redirect()->route('notifications.index');
     }
 
@@ -41,7 +46,7 @@ class NotificationController extends Controller
         $user = $request->user();
         $notification = $user->notifications()->whereKey($notificationId)->firstOrFail();
         $notification->markAsRead();
+
         return response()->json(['success' => true]);
     }
 }
-

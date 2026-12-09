@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Message;
 use App\Models\Post;
-use App\Models\Topic;
 use App\Models\Server;
+use App\Models\Topic;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
@@ -25,47 +25,50 @@ class DashboardController extends Controller
         $followedUserIds = $user->follows()->pluck('users.id');
         $followedTopicIds = $user->followedTopics()->pluck('topics.id');
 
-        $posts = \App\Models\Post::with(['topic.forum','user'])
-            ->where(function($q) use ($followedUserIds,$followedTopicIds){
-                $q->whereIn('user_id',$followedUserIds)
-                  ->orWhereIn('topic_id',$followedTopicIds);
+        $posts = \App\Models\Post::with(['topic.forum', 'user'])
+            ->where(function ($q) use ($followedUserIds, $followedTopicIds) {
+                $q->whereIn('user_id', $followedUserIds)
+                    ->orWhereIn('topic_id', $followedTopicIds);
             })
             ->latest()->take(20)->get();
 
-        $topics = \App\Models\Topic::with(['forum','user'])
-            ->whereIn('user_id',$followedUserIds)
+        $topics = \App\Models\Topic::with(['forum', 'user'])
+            ->whereIn('user_id', $followedUserIds)
             ->latest()->take(10)->get();
 
         $statuses = collect();
         if (class_exists(\App\Models\StatusUpdate::class)) {
             $statuses = \App\Models\StatusUpdate::with('user')
-                ->whereIn('user_id',$followedUserIds)
+                ->whereIn('user_id', $followedUserIds)
                 ->latest()->take(10)->get();
         }
 
         // Combine everything directly as models
-        $combined = $posts->map(function($p) {
+        $combined = $posts->map(function ($p) {
             $p->feed_type = 'post';
+
             return $p;
         })->concat(
-            $topics->map(function($t) {
+            $topics->map(function ($t) {
                 $t->feed_type = 'topic';
+
                 return $t;
             })
         )->concat(
-            $statuses->map(function($s) {
+            $statuses->map(function ($s) {
                 $s->feed_type = 'status';
+
                 return $s;
             })
         );
-        
+
         return $combined->sortByDesc('created_at')->values();
     }
 
     public function index()
     {
         $user = Auth::user()->load('level');
-        
+
         // Check if user is banned and redirect to banned page
         if ($user->is_site_banned) {
             return redirect()->route('banned');
@@ -92,14 +95,14 @@ class DashboardController extends Controller
         foreach ($recentTopics as $t) {
             $recentActivity[] = [
                 'icon' => 'article',
-                'message' => 'Created topic: ' . $t->title,
+                'message' => 'Created topic: '.$t->title,
                 'time' => $t->created_at->diffForHumans(),
             ];
         }
         foreach ($recentPosts as $p) {
             $recentActivity[] = [
                 'icon' => 'comment',
-                'message' => 'Replied in: ' . ($p->topic->title ?? 'topic'),
+                'message' => 'Replied in: '.($p->topic->title ?? 'topic'),
                 'time' => $p->created_at->diffForHumans(),
             ];
         }
@@ -112,8 +115,8 @@ class DashboardController extends Controller
         // Live servers (top 5 online by players)
         $liveServers = Server::with('latestStat')
             ->get()
-            ->filter(fn($s) => $s->latestStat && $s->latestStat->is_online)
-            ->sortByDesc(fn($s) => $s->latestStat->players ?? 0)
+            ->filter(fn ($s) => $s->latestStat && $s->latestStat->is_online)
+            ->sortByDesc(fn ($s) => $s->latestStat->players ?? 0)
             ->take(5)
             ->map(function ($s) {
                 return (object) [
@@ -138,14 +141,16 @@ class DashboardController extends Controller
         if (isset($user->feed_show_posts) || isset($user->feed_show_topics) || isset($user->feed_show_statuses)) {
             $feedItems = $feedItems->filter(function ($item) use ($user) {
                 $type = $item->feed_type ?? null;
-                return match($type) {
-                    'post','reply' => (bool)$user->feed_show_posts,
-                    'topic' => (bool)$user->feed_show_topics,
-                    'status' => (bool)$user->feed_show_statuses,
+
+                return match ($type) {
+                    'post','reply' => (bool) $user->feed_show_posts,
+                    'topic' => (bool) $user->feed_show_topics,
+                    'status' => (bool) $user->feed_show_statuses,
                     default => true
                 };
             })->values();
         }
+
         return view('dashboard', compact(
             'user',
             'postsCount', 'topicsCount', 'messagesSent', 'joinDate', 'lastActivity', 'reputation',
@@ -153,4 +158,3 @@ class DashboardController extends Controller
         ));
     }
 }
-

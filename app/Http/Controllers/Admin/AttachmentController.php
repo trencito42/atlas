@@ -29,10 +29,10 @@ class AttachmentController extends Controller
                 // Grouped so the OR conditions don't bypass the other filters.
                 $query->where(function ($q) use ($search) {
                     $q->where('original_filename', 'like', "%{$search}%")
-                      ->orWhere('mime_type', 'like', "%{$search}%")
-                      ->orWhereHas('user', function ($u) use ($search) {
-                          $u->where('name', 'like', "%{$search}%");
-                      });
+                        ->orWhere('mime_type', 'like', "%{$search}%")
+                        ->orWhereHas('user', function ($u) use ($search) {
+                            $u->where('name', 'like', "%{$search}%");
+                        });
                 });
             })
             ->when($filterType, function ($query, $type) {
@@ -63,7 +63,7 @@ class AttachmentController extends Controller
     public function show(Attachment $attachment)
     {
         $attachment->load(['user', 'attachable']);
-        
+
         return view('admin.attachments.show', compact('attachment'));
     }
 
@@ -109,7 +109,7 @@ class AttachmentController extends Controller
         $request->validate([
             'action' => 'required|in:approve,reject,delete',
             'attachments' => 'required|array',
-            'attachments.*' => 'exists:attachments,id'
+            'attachments.*' => 'exists:attachments,id',
         ]);
 
         $attachments = Attachment::whereIn('id', $request->attachments)->get();
@@ -121,12 +121,12 @@ class AttachmentController extends Controller
                     $attachment->update(['is_approved' => true]);
                     $count++;
                     break;
-                    
+
                 case 'reject':
                     $attachment->update(['is_approved' => false]);
                     $count++;
                     break;
-                    
+
                 case 'delete':
                     $attachment->deleteFile();
                     $attachment->delete();
@@ -136,6 +136,7 @@ class AttachmentController extends Controller
         }
 
         $action = ucfirst($request->action);
+
         return back()->with('success', "{$action}d {$count} attachments successfully.");
     }
 
@@ -145,7 +146,7 @@ class AttachmentController extends Controller
     public function permissions()
     {
         $groups = Group::ordered()->get();
-        
+
         return view('admin.attachments.permissions', compact('groups'));
     }
 
@@ -171,7 +172,7 @@ class AttachmentController extends Controller
 
         // Unchecked checkboxes are absent from the request: treat them as false.
         foreach (['can_upload_attachments', 'can_download_attachments', 'can_delete_own_attachments',
-                  'can_delete_any_attachments', 'attachments_require_approval'] as $flag) {
+            'can_delete_any_attachments', 'attachments_require_approval'] as $flag) {
             $validated[$flag] = $request->boolean($flag);
         }
 
@@ -229,8 +230,8 @@ class AttachmentController extends Controller
             ->get();
 
         return view('admin.attachments.storage', compact(
-            'usageByType', 
-            'usageByMonth', 
+            'usageByType',
+            'usageByMonth',
             'topUploaders'
         ));
     }
@@ -244,6 +245,7 @@ class AttachmentController extends Controller
         for ($i = 0; $bytes > 1024 && $i < count($units) - 1; $i++) {
             $bytes /= 1024;
         }
-        return round($bytes, 2) . ' ' . $units[$i];
+
+        return round($bytes, 2).' '.$units[$i];
     }
 }

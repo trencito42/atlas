@@ -4,7 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         Schema::create('user_badge', function (Blueprint $table) {
@@ -15,7 +16,7 @@ return new class extends Migration {
             $table->foreignId('awarded_by')->nullable()->constrained('users')->nullOnDelete();
             $table->string('note')->nullable();
             $table->timestamps();
-            $table->unique(['user_id','badge_id']);
+            $table->unique(['user_id', 'badge_id']);
         });
     }
 
@@ -24,4 +25,3 @@ return new class extends Migration {
         Schema::dropIfExists('user_badge');
     }
 };
-

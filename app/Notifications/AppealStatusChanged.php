@@ -63,13 +63,13 @@ class AppealStatusChanged extends Notification implements ShouldQueue
     public function toArray(object $notifiable): array
     {
         $status = $this->appeal->status === 'approved' ? 'approved 👍' : 'denied 👎';
-        
+
         return [
-            'title' => "Ban Appeal Status Updated",
+            'title' => 'Ban Appeal Status Updated',
             'message' => "Your appeal #{$this->appeal->id} has been {$status}",
             'appeal_id' => $this->appeal->id,
             'status' => $this->appeal->status,
-            'link' => route('appeals.index')
+            'link' => route('appeals.index'),
         ];
     }
 }

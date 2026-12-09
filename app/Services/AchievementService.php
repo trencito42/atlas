@@ -14,21 +14,21 @@ class AchievementService
     public function checkAutoAchievements(User $user): array
     {
         $awarded = [];
-        
+
         $automaticAchievements = Achievement::where('type', 'automatic')
-                                          ->where('is_active', true)
-                                          ->whereNotNull('criteria')
-                                          ->get();
+            ->where('is_active', true)
+            ->whereNotNull('criteria')
+            ->get();
 
         foreach ($automaticAchievements as $achievement) {
-            if ($this->userMeetsCriteria($user, $achievement) && !$user->hasAchievement($achievement)) {
+            if ($this->userMeetsCriteria($user, $achievement) && ! $user->hasAchievement($achievement)) {
                 $user->awardAchievement($achievement);
                 $awarded[] = $achievement;
-                
+
                 Log::info('Auto-awarded achievement', [
                     'user_id' => $user->id,
                     'achievement_id' => $achievement->id,
-                    'achievement_name' => $achievement->name
+                    'achievement_name' => $achievement->name,
                 ]);
             }
         }
@@ -47,17 +47,18 @@ class AchievementService
     {
         // First check for advanced criteria in the related table
         $advancedCriteria = $achievement->advancedCriteria()->where('is_active', true)->get();
-        
+
         if ($advancedCriteria->count() > 0) {
             $logic = $achievement->criteria_logic ?? 'all';
-            
+
             if ($logic === 'all' || $logic === 'AND') {
                 // All criteria must be met
                 foreach ($advancedCriteria as $criterion) {
-                    if (!$this->checkSingleCriterion($user, $criterion->type, $criterion->operation, $criterion->value, $criterion->required_count)) {
+                    if (! $this->checkSingleCriterion($user, $criterion->type, $criterion->operation, $criterion->value, $criterion->required_count)) {
                         return false;
                     }
                 }
+
                 return true;
             } else {
                 // Any criteria can be met
@@ -66,14 +67,15 @@ class AchievementService
                         return true;
                     }
                 }
+
                 return false;
             }
         }
-        
+
         // Fall back to criteria in JSON field
         $criteria = $achievement->criteria;
 
-        if (!is_array($criteria) || empty($criteria)) {
+        if (! is_array($criteria) || empty($criteria)) {
             return false;
         }
 
@@ -82,10 +84,10 @@ class AchievementService
             $logic = strtoupper($criteria['logic'] ?? 'AND');
             $results = [];
             $criteriaCount = 0;
-            
+
             foreach ($criteria['items'] as $item) {
-                if (!is_array($item)) { 
-                    continue; 
+                if (! is_array($item)) {
+                    continue;
                 }
                 $criteriaCount++;
                 $type = $item['type'] ?? null;
@@ -105,19 +107,20 @@ class AchievementService
                     default => false,
                 };
             }
-            
+
             // No valid criteria found
             if ($criteriaCount === 0) {
                 return false;
             }
-            
-            return $logic === 'OR' 
+
+            return $logic === 'OR'
                 ? in_array(true, $results, true) // ANY criteria must match
-                : !in_array(false, $results, true); // ALL criteria must match
+                : ! in_array(false, $results, true); // ALL criteria must match
         }
 
         // Legacy single-criteria
         $type = $criteria['type'] ?? null;
+
         return match ($type) {
             'posts_count' => $this->checkPostsCount($user, $criteria),
             'topics_count' => $this->checkTopicsCount($user, $criteria),
@@ -145,12 +148,12 @@ class AchievementService
 
         // Get the actual value from the user based on criterion type
         $actualValue = $this->getUserValueForCriterion($user, $type);
-        
+
         // For boolean types, simplify the comparison
         if (is_bool($actualValue)) {
             return $actualValue === ($value === 'true' || $value === '1' || $value === true);
         }
-        
+
         // Compare using the specified operation
         return match ($operation) {
             'equals' => $actualValue == $value,
@@ -161,7 +164,7 @@ class AchievementService
             default => $actualValue >= $value, // Default to greater_than_or_equal
         };
     }
-    
+
     /**
      * Get a user value for a specific criterion type
      */
@@ -188,71 +191,71 @@ class AchievementService
             default => 0,
         };
     }
-    
+
     /**
      * Check if a user's profile is considered complete
      */
     private function isProfileComplete(User $user): bool
     {
-        return !empty($user->avatar) && 
-               !empty($user->cover_image) && 
-               !empty($user->description) && 
-               !empty($user->profile_links);
+        return ! empty($user->avatar) &&
+               ! empty($user->cover_image) &&
+               ! empty($user->description) &&
+               ! empty($user->profile_links);
     }
-    
+
     private function checkPostsCount(User $user, array $criteria): bool
     {
         $required = $criteria['count'] ?? 0;
         $userCount = $user->posts()->count();
-        
+
         return $userCount >= $required;
     }
-    
+
     private function checkLikesReceived(User $user, array $criteria): bool
     {
         $required = $criteria['count'] ?? 0;
         $userCount = $user->posts()->withCount('likes')->get()->sum('likes_count');
-        
+
         return $userCount >= $required;
     }
-    
+
     private function checkLikesGiven(User $user, array $criteria): bool
     {
         $required = $criteria['count'] ?? 0;
         $userCount = $user->likesGiven()->count();
-        
+
         return $userCount >= $required;
     }
-    
+
     private function checkBestAnswers(User $user, array $criteria): bool
     {
         $required = $criteria['count'] ?? 0;
         $userCount = $user->posts()->where('is_best_answer', true)->count();
-        
+
         return $userCount >= $required;
     }
-    
+
     private function checkStatusUpdates(User $user, array $criteria): bool
     {
         $required = $criteria['count'] ?? 0;
         $userCount = $user->statusUpdates()->count();
-        
+
         return $userCount >= $required;
     }
-    
+
     private function checkFollowersCount(User $user, array $criteria): bool
     {
         $required = $criteria['count'] ?? 0;
         $userCount = $user->followers()->count();
-        
+
         return $userCount >= $required;
     }
-    
+
     private function checkFollowingCount(User $user, array $criteria): bool
     {
         $required = $criteria['count'] ?? 0;
         $userCount = $user->following()->count();
-        
+
         return $userCount >= $required;
     }
 
@@ -260,7 +263,7 @@ class AchievementService
     {
         $required = $criteria['count'] ?? 0;
         $userCount = $user->topics()->count();
-        
+
         return $userCount >= $required;
     }
 
@@ -268,7 +271,7 @@ class AchievementService
     {
         $required = $criteria['days'] ?? 0;
         $memberDays = $user->created_at->diffInDays(now());
-        
+
         return $memberDays >= $required;
     }
 
@@ -276,7 +279,7 @@ class AchievementService
     {
         $required = $criteria['count'] ?? 0;
         $userCount = $user->achievements()->count();
-        
+
         return $userCount >= $required;
     }
 
@@ -284,16 +287,17 @@ class AchievementService
     {
         // This would require login tracking - placeholder for now
         $required = $criteria['days'] ?? 0;
+
         // TODO: Implement login streak tracking
         return false;
     }
-    
+
     /**
      * Check if user has Steam account linked
      */
     private function checkSteamLinked(User $user, array $criteria): bool
     {
-        return !empty($user->steam_id);
+        return ! empty($user->steam_id);
     }
 
     /**
@@ -305,27 +309,27 @@ class AchievementService
             'posts_count' => [
                 'name' => 'Posts Count',
                 'description' => 'User has made a certain number of posts',
-                'fields' => ['count' => 'Number of posts required']
+                'fields' => ['count' => 'Number of posts required'],
             ],
             'topics_count' => [
-                'name' => 'Topics Count', 
+                'name' => 'Topics Count',
                 'description' => 'User has created a certain number of topics',
-                'fields' => ['count' => 'Number of topics required']
+                'fields' => ['count' => 'Number of topics required'],
             ],
             'member_days' => [
                 'name' => 'Membership Duration',
                 'description' => 'User has been a member for a certain number of days',
-                'fields' => ['days' => 'Number of days required']
+                'fields' => ['days' => 'Number of days required'],
             ],
             'achievements_count' => [
                 'name' => 'Achievement Count',
                 'description' => 'User has earned a certain number of other achievements',
-                'fields' => ['count' => 'Number of achievements required']
+                'fields' => ['count' => 'Number of achievements required'],
             ],
             'steam_linked' => [
                 'name' => 'Steam Account Linked',
                 'description' => 'User has linked their Steam account',
-                'fields' => []
+                'fields' => [],
             ],
         ];
     }

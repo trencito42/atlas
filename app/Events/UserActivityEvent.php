@@ -12,6 +12,7 @@ class UserActivityEvent
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public User $user;
+
     public string $activityType;
 
     /**

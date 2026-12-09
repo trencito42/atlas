@@ -5,7 +5,6 @@ namespace App\Notifications;
 use App\Models\ChatMessage;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
@@ -30,9 +29,6 @@ class ChatMessageLiked extends Notification
 
     /**
      * Create a new notification instance.
-     * 
-     * @param \App\Models\ChatMessage $message
-     * @param \App\Models\User $liker
      */
     public function __construct(ChatMessage $message, User $liker)
     {
@@ -49,15 +45,15 @@ class ChatMessageLiked extends Notification
     {
         // Check if user wants chat like notifications
         $channels = ['database'];
-        
+
         // Add broadcast channel if user has real-time notifications enabled
-        if ($notifiable->preferences && 
-            isset($notifiable->preferences['notifications']) && 
-            isset($notifiable->preferences['notifications']['real_time']) && 
+        if ($notifiable->preferences &&
+            isset($notifiable->preferences['notifications']) &&
+            isset($notifiable->preferences['notifications']['real_time']) &&
             $notifiable->preferences['notifications']['real_time']) {
             $channels[] = 'broadcast';
         }
-        
+
         return $channels;
     }
 
@@ -67,9 +63,9 @@ class ChatMessageLiked extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-                    ->line('The introduction to the notification.')
-                    ->action('Notification Action', url('/'))
-                    ->line('Thank you for using our application!');
+            ->line('The introduction to the notification.')
+            ->action('Notification Action', url('/'))
+            ->line('Thank you for using our application!');
     }
 
     /**
@@ -81,7 +77,7 @@ class ChatMessageLiked extends Notification
     {
         // Get a truncated version of the message content
         $messageContent = Str::limit($this->message->content, 50);
-        
+
         return [
             'type' => 'chat_message_liked',
             'message_id' => $this->message->id,
@@ -92,10 +88,10 @@ class ChatMessageLiked extends Notification
                 'name' => $this->liker->name,
                 'avatar_url' => $this->liker->avatar_url,
             ],
-            'url' => route('forums.index') . '#chat' . ($this->message->room ? '?room=' . $this->message->room->slug : '')
+            'url' => route('forums.index').'#chat'.($this->message->room ? '?room='.$this->message->room->slug : ''),
         ];
     }
-    
+
     /**
      * Get the broadcastable representation of the notification.
      *
@@ -110,7 +106,7 @@ class ChatMessageLiked extends Notification
             'data' => $this->toArray($notifiable),
         ];
     }
-    
+
     /**
      * Get the stored model for this notification
      * Required by BroadcastNotification listener

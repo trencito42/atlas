@@ -2,12 +2,13 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\UserSubscription;
+use Illuminate\Console\Command;
 
 class ReapplySubscriptionBenefits extends Command
 {
     protected $signature = 'subscriptions:reapply-benefits {--user= : Reapply for a single user ID}';
+
     protected $description = 'Reapply subscription plan benefits (groups, badges, XP multiplier) to users with active subscriptions';
 
     public function handle(): int
@@ -25,10 +26,12 @@ class ReapplySubscriptionBenefits extends Command
             foreach ($subs as $sub) {
                 $user = $sub->user;
                 $plan = $sub->plan;
-                if (!$user || !$plan) { continue; }
+                if (! $user || ! $plan) {
+                    continue;
+                }
 
                 // Groups
-                if ($plan->group_id && !$user->groups()->where('groups.id', $plan->group_id)->exists()) {
+                if ($plan->group_id && ! $user->groups()->where('groups.id', $plan->group_id)->exists()) {
                     $user->groups()->attach($plan->group_id);
                 }
 
@@ -42,7 +45,9 @@ class ReapplySubscriptionBenefits extends Command
                     $highest = $user->subscriptions()
                         ->where('status', 'active')
                         ->where('expires_at', '>', now())
-                        ->whereHas('plan', function($q){ $q->where('xp_multiplier', '>', 1); })
+                        ->whereHas('plan', function ($q) {
+                            $q->where('xp_multiplier', '>', 1);
+                        })
                         ->with('plan')
                         ->get()
                         ->max('plan.xp_multiplier');
@@ -56,6 +61,7 @@ class ReapplySubscriptionBenefits extends Command
         });
 
         $this->info("Reapplied benefits for {$count} active subscriptions.");
+
         return Command::SUCCESS;
     }
 }

@@ -17,6 +17,5 @@ class AppealApproved
     public function __construct(
         public readonly UnbanAppeal $appeal,
         public readonly ?User $reviewer,
-    ) {
-    }
+    ) {}
 }

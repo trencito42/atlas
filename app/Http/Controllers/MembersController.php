@@ -17,8 +17,8 @@ class MembersController extends Controller
             $search = request('search');
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('steam_username', 'like', "%{$search}%");
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('steam_username', 'like', "%{$search}%");
             });
         }
 
@@ -29,10 +29,10 @@ class MembersController extends Controller
                     $query->where('last_seen', '>=', now()->subMinutes(5));
                     break;
                 case 'admins':
-                    $query->whereHas('roles', fn($q) => $q->where('name', 'Admin'));
+                    $query->whereHas('roles', fn ($q) => $q->where('name', 'Admin'));
                     break;
                 case 'moderators':
-                    $query->whereHas('roles', fn($q) => $q->where('name', 'Moderator'));
+                    $query->whereHas('roles', fn ($q) => $q->where('name', 'Moderator'));
                     break;
             }
         }
@@ -56,6 +56,7 @@ class MembersController extends Controller
         }
 
         $members = $query->paginate(20);
+
         return view('members.index', compact('members'));
     }
 }

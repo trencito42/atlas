@@ -29,25 +29,26 @@ class DetectServerPlayersCommand extends Command
     {
         $serverId = $this->option('server');
         $useQueue = $this->option('queue');
-        
+
         $query = Server::query();
-        
+
         if ($serverId) {
             $query->where('id', $serverId);
         }
-        
+
         $servers = $query->get();
         $count = $servers->count();
-        
+
         if ($count === 0) {
             $this->error('No servers found');
+
             return 1;
         }
-        
+
         $this->info("Processing {$count} server(s)...");
         $progressBar = $this->output->createProgressBar($count);
         $progressBar->start();
-        
+
         foreach ($servers as $server) {
             if ($useQueue) {
                 // Dispatch to queue for processing
@@ -58,11 +59,11 @@ class DetectServerPlayersCommand extends Command
             }
             $progressBar->advance();
         }
-        
+
         $progressBar->finish();
         $this->newLine();
         $this->info('Server player detection complete!');
-        
+
         return 0;
     }
 }

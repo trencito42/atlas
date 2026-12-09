@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Attachment;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -20,9 +19,9 @@ class AttachmentController extends Controller
     public function upload(Request $request)
     {
         $user = Auth::user();
-        
+
         // Check if user can upload attachments
-        if (!$user || !$user->canUploadAttachments()) {
+        if (! $user || ! $user->canUploadAttachments()) {
             return response()->json(['error' => 'You do not have permission to upload attachments.'], 403);
         }
 
@@ -37,45 +36,46 @@ class AttachmentController extends Controller
         }
 
         $file = $request->file('file');
-        
+
         // Validate file size
         $maxSize = $user->getMaxAttachmentSize();
         if ($file->getSize() > $maxSize) {
-            return response()->json(['error' => "File size exceeds maximum allowed size of " . $this->formatBytes($maxSize) . "."], 422);
+            return response()->json(['error' => 'File size exceeds maximum allowed size of '.$this->formatBytes($maxSize).'.'], 422);
         }
 
         // Validate daily quota
-        if (!$user->hasAttachmentQuotaRemaining($file->getSize())) {
+        if (! $user->hasAttachmentQuotaRemaining($file->getSize())) {
             $quota = $user->getDailyAttachmentQuota();
             $used = $user->getTodayAttachmentUsage();
-            return response()->json(['error' => "Daily quota exceeded. Used " . $this->formatBytes($used) . " of " . $this->formatBytes($quota) . "."], 422);
+
+            return response()->json(['error' => 'Daily quota exceeded. Used '.$this->formatBytes($used).' of '.$this->formatBytes($quota).'.'], 422);
         }
 
         // Validate MIME type
         $mimeType = $file->getMimeType();
-        if (!$user->canUploadMimeType($mimeType)) {
+        if (! $user->canUploadMimeType($mimeType)) {
             return response()->json(['error' => 'File type not allowed.'], 422);
         }
 
         // Check for executable files
         $dangerousExtensions = ['exe', 'bat', 'cmd', 'com', 'pif', 'scr', 'vbs', 'js', 'jar', 'sh'];
         $extension = strtolower($file->getClientOriginalExtension());
-        
-        if (in_array($extension, $dangerousExtensions) && !$user->canUploadExecutableFiles()) {
+
+        if (in_array($extension, $dangerousExtensions) && ! $user->canUploadExecutableFiles()) {
             return response()->json(['error' => 'Executable files are not allowed.'], 422);
         }
 
         // Verify the attachable exists and user has permission to attach to it
         $attachableType = $request->input('attachable_type');
         $attachableId = $request->input('attachable_id');
-        
+
         $attachable = $attachableType::find($attachableId);
-        if (!$attachable) {
+        if (! $attachable) {
             return response()->json(['error' => 'Target not found.'], 404);
         }
 
         // Check permissions (user must own the content or have admin permissions)
-        if (!$this->canAttachTo($user, $attachable)) {
+        if (! $this->canAttachTo($user, $attachable)) {
             return response()->json(['error' => 'You cannot attach files to this content.'], 403);
         }
 
@@ -90,21 +90,21 @@ class AttachmentController extends Controller
             // Generate file hash for duplicate detection
             $fileContent = $file->get();
             $fileHash = hash('sha256', $fileContent);
-            
+
             // Check for duplicates
             $existingAttachment = Attachment::where('file_hash', $fileHash)
                 ->where('attachable_type', $attachableType)
                 ->where('attachable_id', $attachableId)
                 ->first();
-                
+
             if ($existingAttachment) {
                 return response()->json(['error' => 'This file has already been uploaded.'], 422);
             }
 
             // Generate unique filename
             $originalName = $file->getClientOriginalName();
-            $storedName = Str::uuid() . '_' . Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '.' . $extension;
-            
+            $storedName = Str::uuid().'_'.Str::slug(pathinfo($originalName, PATHINFO_FILENAME)).'.'.$extension;
+
             // Determine file path structure
             $datePath = date('Y/m');
             $filePath = "attachments/{$datePath}/{$storedName}";
@@ -125,12 +125,12 @@ class AttachmentController extends Controller
                 'file_hash' => $fileHash,
                 'metadata' => $this->extractMetadata($file, $mimeType),
                 'is_virus_scanned' => $user->canBypassVirusScan(),
-                'is_approved' => !$user->attachmentRequiresApproval(),
+                'is_approved' => ! $user->attachmentRequiresApproval(),
                 'is_temporary' => false,
             ]);
 
             // TODO: Queue virus scanning if not bypassed
-            if (!$user->canBypassVirusScan()) {
+            if (! $user->canBypassVirusScan()) {
                 // Queue virus scan job here
             }
 
@@ -144,11 +144,11 @@ class AttachmentController extends Controller
                     'icon' => $attachment->icon_class,
                     'is_image' => $attachment->is_image,
                     'is_approved' => $attachment->is_approved,
-                ]
+                ],
             ]);
 
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Failed to upload file: ' . $e->getMessage()], 500);
+            return response()->json(['error' => 'Failed to upload file: '.$e->getMessage()], 500);
         }
     }
 
@@ -160,22 +160,22 @@ class AttachmentController extends Controller
         $user = Auth::user();
 
         // Check if user exists and can download attachments
-        if (!$user || !$user->canDownloadAttachments()) {
+        if (! $user || ! $user->canDownloadAttachments()) {
             abort(403, 'You do not have permission to download attachments.');
         }
 
         // Check if attachment is approved
-        if (!$attachment->is_approved && $attachment->user_id !== $user->id && !$user->canDeleteAnyAttachments()) {
+        if (! $attachment->is_approved && $attachment->user_id !== $user->id && ! $user->canDeleteAnyAttachments()) {
             abort(403, 'This attachment is pending approval.');
         }
 
         // Check access to parent content
-        if (!$this->canAccessAttachment($user, $attachment)) {
+        if (! $this->canAccessAttachment($user, $attachment)) {
             abort(403, 'You cannot access this attachment.');
         }
 
         // Check if file exists
-        if (!$attachment->fileExists()) {
+        if (! $attachment->fileExists()) {
             abort(404, 'File not found.');
         }
 
@@ -193,7 +193,7 @@ class AttachmentController extends Controller
             }
         }, 200, [
             'Content-Type' => $attachment->mime_type,
-            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+            'Content-Disposition' => 'attachment; filename="'.$fileName.'"',
             'Content-Length' => $attachment->file_size,
             'Cache-Control' => 'no-cache, no-store, must-revalidate',
             'Pragma' => 'no-cache',
@@ -208,7 +208,7 @@ class AttachmentController extends Controller
     {
         $user = Auth::user();
 
-        if (!$user || !$user->canDeleteAttachment($attachment)) {
+        if (! $user || ! $user->canDeleteAttachment($attachment)) {
             return response()->json(['error' => 'You do not have permission to delete this attachment.'], 403);
         }
 
@@ -221,7 +221,7 @@ class AttachmentController extends Controller
 
             return response()->json(['success' => true, 'message' => 'Attachment deleted successfully.']);
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Failed to delete attachment: ' . $e->getMessage()], 500);
+            return response()->json(['error' => 'Failed to delete attachment: '.$e->getMessage()], 500);
         }
     }
 
@@ -243,12 +243,12 @@ class AttachmentController extends Controller
         $attachableId = $request->input('attachable_id');
 
         $attachable = $attachableType::find($attachableId);
-        if (!$attachable) {
+        if (! $attachable) {
             return response()->json(['error' => 'Content not found.'], 404);
         }
 
         $user = Auth::user();
-        if (!$this->canAccessAttachment($user, null, $attachable)) {
+        if (! $this->canAccessAttachment($user, null, $attachable)) {
             return response()->json(['error' => 'You cannot access these attachments.'], 403);
         }
 
@@ -343,6 +343,7 @@ class AttachmentController extends Controller
         for ($i = 0; $bytes > 1024 && $i < count($units) - 1; $i++) {
             $bytes /= 1024;
         }
-        return round($bytes, 2) . ' ' . $units[$i];
+
+        return round($bytes, 2).' '.$units[$i];
     }
 }

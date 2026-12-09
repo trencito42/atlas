@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
@@ -15,7 +16,7 @@ class GenericDatabaseNotification extends Notification implements ShouldQueue
     {
         $this->data = $data;
         // Add a type if not provided
-        if (!isset($this->data['type'])) {
+        if (! isset($this->data['type'])) {
             $this->data['type'] = 'notification';
         }
     }
@@ -24,15 +25,15 @@ class GenericDatabaseNotification extends Notification implements ShouldQueue
     {
         // Check if user wants real-time notifications
         $channels = ['database'];
-        
+
         // Add broadcast channel if user has real-time notifications enabled
-        if ($notifiable->preferences && 
-            isset($notifiable->preferences['notifications']) && 
-            isset($notifiable->preferences['notifications']['real_time']) && 
+        if ($notifiable->preferences &&
+            isset($notifiable->preferences['notifications']) &&
+            isset($notifiable->preferences['notifications']['real_time']) &&
             $notifiable->preferences['notifications']['real_time']) {
             $channels[] = 'broadcast';
         }
-        
+
         return $channels;
     }
 
@@ -40,12 +41,12 @@ class GenericDatabaseNotification extends Notification implements ShouldQueue
     {
         return $this->data;
     }
-    
+
     public function toArray(object $notifiable): array
     {
         return $this->data;
     }
-    
+
     /**
      * Get the broadcastable representation of the notification.
      */

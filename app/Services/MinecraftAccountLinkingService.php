@@ -2,12 +2,11 @@
 
 namespace App\Services;
 
-use App\Models\User;
 use App\Models\Achievement;
+use App\Models\User;
 use App\Services\Plan\PlanDatabaseService;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class MinecraftAccountLinkingService
 {
@@ -15,7 +14,7 @@ class MinecraftAccountLinkingService
 
     public function __construct()
     {
-        $this->planDb = new PlanDatabaseService();
+        $this->planDb = new PlanDatabaseService;
     }
 
     /**
@@ -25,7 +24,7 @@ class MinecraftAccountLinkingService
     {
         try {
             // Validate UUID format
-            if (!$this->isValidUuid($minecraftUuid)) {
+            if (! $this->isValidUuid($minecraftUuid)) {
                 return ['success' => false, 'error' => 'Invalid UUID format'];
             }
 
@@ -36,7 +35,7 @@ class MinecraftAccountLinkingService
 
             // Check if UUID exists in Plan database
             $planPlayer = $this->getPlanPlayer($minecraftUuid);
-            if (!$planPlayer) {
+            if (! $planPlayer) {
                 return ['success' => false, 'error' => 'Minecraft player not found in server database'];
             }
 
@@ -59,7 +58,7 @@ class MinecraftAccountLinkingService
             Log::info('Minecraft account linked successfully', [
                 'user_id' => $user->id,
                 'minecraft_uuid' => $minecraftUuid,
-                'minecraft_username' => $planPlayer['name']
+                'minecraft_username' => $planPlayer['name'],
             ]);
 
             return ['success' => true, 'message' => 'Minecraft account linked successfully'];
@@ -67,9 +66,10 @@ class MinecraftAccountLinkingService
             Log::error('Failed to link Minecraft account', [
                 'user_id' => $user->id,
                 'minecraft_uuid' => $minecraftUuid,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
-            return ['success' => false, 'error' => 'Failed to link account: ' . $e->getMessage()];
+
+            return ['success' => false, 'error' => 'Failed to link account: '.$e->getMessage()];
         }
     }
 
@@ -79,7 +79,7 @@ class MinecraftAccountLinkingService
     public function autoLinkByUsername(User $user): bool
     {
         try {
-            if (!$this->planDb->isConnected() || !$this->planDb->hasData()) {
+            if (! $this->planDb->isConnected() || ! $this->planDb->hasData()) {
                 return false;
             }
 
@@ -91,6 +91,7 @@ class MinecraftAccountLinkingService
 
             if ($planPlayer) {
                 $result = $this->linkAccount($user, $planPlayer->uuid);
+
                 return $result['success'];
             }
 
@@ -98,8 +99,9 @@ class MinecraftAccountLinkingService
         } catch (\Exception $e) {
             Log::error('Auto-link failed', [
                 'user_id' => $user->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return false;
         }
     }
@@ -117,12 +119,14 @@ class MinecraftAccountLinkingService
             ]);
 
             Log::info('Minecraft account unlinked', ['user_id' => $user->id]);
+
             return true;
         } catch (\Exception $e) {
             Log::error('Failed to unlink Minecraft account', [
                 'user_id' => $user->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return false;
         }
     }
@@ -132,7 +136,7 @@ class MinecraftAccountLinkingService
      */
     public function getUserMinecraftStats(User $user): array
     {
-        if (!$user->minecraft_uuid || !$this->planDb->isConnected()) {
+        if (! $user->minecraft_uuid || ! $this->planDb->isConnected()) {
             return [];
         }
 
@@ -142,7 +146,7 @@ class MinecraftAccountLinkingService
                 ->where('uuid', $user->minecraft_uuid)
                 ->first();
 
-            if (!$planUser) {
+            if (! $planUser) {
                 return [];
             }
 
@@ -151,7 +155,7 @@ class MinecraftAccountLinkingService
                 ->where('user_id', $planUser->id)
                 ->get();
 
-            $totalPlaytime = $sessions->sum(function($session) {
+            $totalPlaytime = $sessions->sum(function ($session) {
                 return $session->session_end > 0 ? ($session->session_end - $session->session_start) : 0;
             });
 
@@ -167,8 +171,9 @@ class MinecraftAccountLinkingService
         } catch (\Exception $e) {
             Log::error('Failed to get user Minecraft stats', [
                 'user_id' => $user->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return [];
         }
     }
@@ -180,7 +185,7 @@ class MinecraftAccountLinkingService
     {
         $result = [
             'can_link' => true,
-            'reasons' => []
+            'reasons' => [],
         ];
 
         if ($user->minecraft_uuid) {
@@ -188,12 +193,12 @@ class MinecraftAccountLinkingService
             $result['reasons'][] = 'Account already linked';
         }
 
-        if (!$this->planDb->isConnected()) {
+        if (! $this->planDb->isConnected()) {
             $result['can_link'] = false;
             $result['reasons'][] = 'Plan database not available';
         }
 
-        if (!$this->planDb->hasData()) {
+        if (! $this->planDb->hasData()) {
             $result['can_link'] = false;
             $result['reasons'][] = 'No player data available';
         }
@@ -203,7 +208,7 @@ class MinecraftAccountLinkingService
 
     private function getPlanPlayer(string $uuid): ?array
     {
-        if (!$this->planDb->isConnected()) {
+        if (! $this->planDb->isConnected()) {
             return null;
         }
 
@@ -215,7 +220,7 @@ class MinecraftAccountLinkingService
             return $player ? [
                 'name' => $player->name,
                 'uuid' => $player->uuid,
-                'registered' => $player->registered
+                'registered' => $player->registered,
             ] : null;
         } catch (\Exception $e) {
             return null;
@@ -226,8 +231,8 @@ class MinecraftAccountLinkingService
     {
         try {
             $achievement = Achievement::where('name', 'Minecraft Connected')->first();
-            
-            if (!$achievement) {
+
+            if (! $achievement) {
                 // Create the achievement if it doesn't exist
                 $achievement = Achievement::create([
                     'name' => 'Minecraft Connected',
@@ -235,26 +240,26 @@ class MinecraftAccountLinkingService
                     'icon' => 'sports_esports',
                     'criteria' => json_encode([
                         'type' => 'minecraft_linked',
-                        'required' => true
+                        'required' => true,
                     ]),
                     'points' => 10,
                     'type' => 'automatic',
                     'is_active' => true,
                 ]);
             }
-            
+
             // Check if user already has this achievement
-            if (!$user->achievements()->where('achievement_id', $achievement->id)->exists()) {
+            if (! $user->achievements()->where('achievement_id', $achievement->id)->exists()) {
                 // Award the achievement
                 $user->achievements()->attach($achievement->id, [
                     'awarded_at' => now(),
                 ]);
-                
+
                 Log::info('Minecraft Connected achievement awarded', [
                     'user_id' => $user->id,
-                    'achievement_id' => $achievement->id
+                    'achievement_id' => $achievement->id,
                 ]);
-                
+
                 // Optionally notify the user
                 try {
                     $user->notify(new \App\Notifications\AchievementEarned($achievement));
@@ -265,7 +270,7 @@ class MinecraftAccountLinkingService
         } catch (\Exception $e) {
             Log::error('Failed to award Minecraft Connected achievement', [
                 'user_id' => $user->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -278,26 +283,26 @@ class MinecraftAccountLinkingService
     private function formatPlaytime(int $seconds): string
     {
         if ($seconds < 60) {
-            return $seconds . 's';
+            return $seconds.'s';
         }
-        
+
         $minutes = floor($seconds / 60);
         $seconds = $seconds % 60;
-        
+
         if ($minutes < 60) {
-            return $minutes . 'm ' . $seconds . 's';
+            return $minutes.'m '.$seconds.'s';
         }
-        
+
         $hours = floor($minutes / 60);
         $minutes = $minutes % 60;
-        
+
         if ($hours < 24) {
-            return $hours . 'h ' . $minutes . 'm';
+            return $hours.'h '.$minutes.'m';
         }
-        
+
         $days = floor($hours / 24);
         $hours = $hours % 24;
-        
-        return $days . 'd ' . $hours . 'h ' . $minutes . 'm';
+
+        return $days.'d '.$hours.'h '.$minutes.'m';
     }
 }

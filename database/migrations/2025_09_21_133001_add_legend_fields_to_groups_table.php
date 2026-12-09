@@ -17,8 +17,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('groups', function (Blueprint $table) {
-            $table->dropColumn(['show_in_legend','legend_order']);
+            $table->dropColumn(['show_in_legend', 'legend_order']);
         });
     }
 };
-

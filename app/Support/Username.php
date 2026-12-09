@@ -21,9 +21,9 @@ final class Username
             'string',
             'min:3',
             'max:32',
-            'regex:' . self::PATTERN,
+            'regex:'.self::PATTERN,
             'not_regex:#(https?:|www\.|@|/|\\\\)#i',
-            'unique:users,name' . ($ignoreUserId ? ',' . $ignoreUserId : ''),
+            'unique:users,name'.($ignoreUserId ? ','.$ignoreUserId : ''),
         ];
     }
 
@@ -35,7 +35,7 @@ final class Username
     {
         $base = Str::ascii((string) $displayName);
         $base = preg_replace('/[^A-Za-z0-9_\-\. ]+/', '', $base);
-        $base = trim(preg_replace('/\s+/', ' ', $base), " .-");
+        $base = trim(preg_replace('/\s+/', ' ', $base), ' .-');
         $base = Str::limit($base, 24, '');
         if (strlen($base) < 3) {
             $base = $fallback;
@@ -44,7 +44,7 @@ final class Username
         $candidate = $base;
         $i = 1;
         while (User::where('name', $candidate)->exists()) {
-            $candidate = Str::limit($base, 24, '') . '_' . (++$i);
+            $candidate = Str::limit($base, 24, '').'_'.(++$i);
         }
 
         return $candidate;

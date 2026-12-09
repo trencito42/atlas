@@ -22,7 +22,7 @@ return new class extends Migration
             $table->boolean('is_online')->default(true);
             $table->boolean('notified_followers')->default(false);
             $table->timestamps();
-            
+
             // A user can only be present once per server at any given time
             $table->unique(['user_id', 'server_id']);
         });

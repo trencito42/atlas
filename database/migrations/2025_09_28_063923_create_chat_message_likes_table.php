@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('chat_message_id')->constrained('chat_messages')->onDelete('cascade');
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->timestamps();
-            
+
             // A user can like a specific chat message only once
             $table->unique(['chat_message_id', 'user_id']);
         });

@@ -27,7 +27,7 @@ class SupportController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
             'subject' => 'required|string|max:255',
-            'message' => 'required|string|max:5000'
+            'message' => 'required|string|max:5000',
         ]);
 
         // For now, just redirect with success message

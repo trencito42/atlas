@@ -13,12 +13,12 @@ return new class extends Migration
     {
         // If the current 'notifications' table is the custom one (without notifiable_type),
         // rename it to 'site_notifications' to avoid colliding with Laravel's built-in table.
-        if (Schema::hasTable('notifications') && !Schema::hasColumn('notifications', 'notifiable_type')) {
+        if (Schema::hasTable('notifications') && ! Schema::hasColumn('notifications', 'notifiable_type')) {
             Schema::rename('notifications', 'site_notifications');
         }
 
         // Ensure built-in Laravel notifications table exists
-        if (!Schema::hasTable('notifications')) {
+        if (! Schema::hasTable('notifications')) {
             Schema::create('notifications', function (Blueprint $table) {
                 $table->uuid('id')->primary();
                 $table->string('type');

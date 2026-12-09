@@ -1,4 +1,5 @@
 <?php
+
 // This file contains comprehensive descriptions for all permissions in the system
 
 return [
@@ -16,7 +17,7 @@ return [
     'best_answer_own_topics' => 'User can mark best answers in their own topics',
     'best_answer_any_topic' => 'User can mark best answers in any topic',
     'bypass_min_content_length' => 'User can post content shorter than the minimum required length',
-    
+
     // Moderation Permissions
     'reply_in_locked_topics' => 'Can reply in topics that have been locked',
     'move_posts' => 'Moderator tool: Can move posts between topics',
@@ -28,7 +29,7 @@ return [
     'ban_users' => 'Can ban users from the forum',
     'warn_users' => 'Can issue warnings to users',
     'edit_warnings' => 'Can edit or delete warnings issued to users',
-    
+
     // Access Permissions
     'access_category_*' => 'Can view and access all categories (or specific ones)',
     'view_member_list' => 'Can view the forum member directory',
@@ -38,12 +39,12 @@ return [
     'view_user_ips' => 'Can view IP addresses of users (for moderation)',
     'access_admin_panel' => 'Can access the admin control panel',
     'access_mod_panel' => 'Can access the moderator control panel',
-    
+
     // Server Management Permissions
     'access_server_console' => 'Can access server console and execute RCON commands',
     'manage_servers' => 'Can restart, stop, start servers and view detailed logs',
     'view_server_logs' => 'Can view server logs and real-time console output',
-    
+
     // User Profile Permissions
     'upload_avatars' => 'Can upload custom avatar images',
     'upload_covers' => 'Can upload profile cover images',
@@ -51,7 +52,7 @@ return [
     'can_edit_signature' => 'Can add and edit profile signature',
     'can_use_html_signature' => 'Can use limited HTML tags in signature',
     'bypass_language_filter' => 'User content bypasses profanity filters',
-    
+
     // Communication Permissions
     'send_private_messages' => 'Can use the private messaging system',
     'create_group_messages' => 'Can create group conversations with multiple users',
@@ -66,12 +67,12 @@ return [
     'can_like_own_chat_messages' => 'Can like their own messages in chat',
     'pm_add_participants' => 'Can add new participants to private message conversations',
     'pm_max_participants' => 'Maximum number of participants allowed in a private message conversation',
-    
+
     // Server & Community Permissions
     'add_servers' => 'Can submit game servers to the server list',
     'edit_servers' => 'Can edit submitted server information',
     'vote_servers' => 'Can vote for servers in the server list',
-    
+
     // Content & Media Permissions
     'upload_media' => 'Can upload images and videos to the media gallery',
     'create_albums' => 'Can create media albums',
@@ -80,7 +81,7 @@ return [
     'mark_best_answer' => 'Can mark posts as best answers in help topics',
     'follow_users' => 'Can follow other community members',
     'follow_topics' => 'Can follow topics to receive notifications',
-    
+
     // Admin Permissions
     'manage_users' => 'Can manage user accounts (admin)',
     'manage_groups' => 'Can manage user groups and permissions (admin)',
@@ -91,18 +92,18 @@ return [
     'edit_user_profiles' => 'Can edit any user\'s profile information (admin)',
     'impersonate_users' => 'Can log in as other users for support (admin)',
     'bypass_site_ban' => 'User can access the site even when banned (for staff members)',
-    
+
     // Cosmetics & Marketplace Permissions
     'use_marketplace' => 'Can access and purchase from the cosmetics marketplace',
     'use_cosmetics' => 'Can equip and use purchased cosmetics',
     'upload_cosmetics' => 'Can upload custom cosmetic items (admin)',
     'manage_cosmetics' => 'Can manage the cosmetics system (admin)',
-    
+
     // Achievement System Permissions
     'manage_achievements' => 'Can create and manage achievements (admin)',
     'grant_achievements' => 'Can manually grant achievements to users (admin)',
     'view_achievements' => 'Can view the achievements showcase page',
-    
+
     // Status Updates
     'create_status_updates' => 'Can post status updates on their profile',
     'delete_status_updates' => 'Can delete any status updates (admin/mod)',

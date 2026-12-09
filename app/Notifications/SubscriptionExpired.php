@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use App\Models\UserSubscription;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -38,10 +37,10 @@ class SubscriptionExpired extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Subscription Expired - ' . $this->subscription->plan->name)
+            ->subject('Subscription Expired - '.$this->subscription->plan->name)
             ->greeting('Subscription Expired')
-            ->line('Your ' . $this->subscription->plan->name . ' subscription has expired.')
-            ->line('Expired on: ' . $this->subscription->expires_at->format('F j, Y \a\t g:i A'))
+            ->line('Your '.$this->subscription->plan->name.' subscription has expired.')
+            ->line('Expired on: '.$this->subscription->expires_at->format('F j, Y \a\t g:i A'))
             ->line('You will no longer have access to premium features, but your account remains active.')
             ->line('Want to continue enjoying premium benefits?')
             ->action('Resubscribe Now', route('subscriptions.plans'))
@@ -56,14 +55,14 @@ class SubscriptionExpired extends Notification
         return [
             'type' => 'subscription_expired',
             'title' => 'Subscription Expired',
-            'message' => 'Your ' . $this->subscription->plan->name . ' subscription has expired. Resubscribe to regain access to premium features.',
+            'message' => 'Your '.$this->subscription->plan->name.' subscription has expired. Resubscribe to regain access to premium features.',
             'subscription_id' => $this->subscription->id,
             'plan_name' => $this->subscription->plan->name,
             'expired_at' => $this->subscription->expires_at->toISOString(),
             'icon' => 'error_outline',
             'color' => '#ef4444', // Red warning color
             'action_url' => route('subscriptions.plans'),
-            'action_text' => 'View Plans'
+            'action_text' => 'View Plans',
         ];
     }
 }

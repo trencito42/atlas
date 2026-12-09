@@ -14,7 +14,7 @@ class SidebarServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SidebarManager::class, function ($app) {
-            return new SidebarManager();
+            return new SidebarManager;
         });
     }
 
@@ -27,7 +27,7 @@ class SidebarServiceProvider extends ServiceProvider
         Blade::directive('sidebar', function () {
             return "<?php echo view('components.sidebar')->render(); ?>";
         });
-        
+
         // Share the SidebarManager with all views
         $this->app->booted(function () {
             view()->share('sidebarManager', app(SidebarManager::class));

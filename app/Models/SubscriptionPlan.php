@@ -12,26 +12,26 @@ class SubscriptionPlan extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 
-        'slug', 
-        'description', 
-        'price', 
-        'currency', 
+        'name',
+        'slug',
+        'description',
+        'price',
+        'currency',
         'duration_days',
-        'color', 
+        'color',
         'icon',
-        'group_id', 
-        'xp_multiplier', 
-        'features', 
+        'group_id',
+        'xp_multiplier',
+        'features',
         'server_benefits',
-        'sort_order', 
+        'sort_order',
         'is_active',
         'image_url',
         'badge_id',
         'all_servers_access',
         'server_ids',
         'theme',
-        'perks'
+        'perks',
     ];
 
     protected $casts = [
@@ -86,9 +86,9 @@ class SubscriptionPlan extends Model
      */
     public function getFormattedPriceAttribute(): string
     {
-        return number_format($this->price, 2) . ' ' . $this->currency;
+        return number_format($this->price, 2).' '.$this->currency;
     }
-    
+
     /**
      * Get formatted duration in months/days
      */
@@ -96,10 +96,11 @@ class SubscriptionPlan extends Model
     {
         if ($this->duration_days % 30 === 0) {
             $months = $this->duration_days / 30;
-            return $months === 1 ? '1 month' : $months . ' months';
+
+            return $months === 1 ? '1 month' : $months.' months';
         }
-        
-        return $this->duration_days === 1 ? '1 day' : $this->duration_days . ' days';
+
+        return $this->duration_days === 1 ? '1 day' : $this->duration_days.' days';
     }
 
     /**

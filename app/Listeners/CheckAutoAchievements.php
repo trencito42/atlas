@@ -26,9 +26,9 @@ class CheckAutoAchievements implements ShouldQueue
     {
         // Check for automatic achievements
         $awarded = $this->achievementService->checkAutoAchievements($event->user);
-        
+
         // Could add notification logic here in the future
-        if (!empty($awarded)) {
+        if (! empty($awarded)) {
             // Log or notify about awarded achievements
             foreach ($awarded as $achievement) {
                 // Could send notification to user about new achievement

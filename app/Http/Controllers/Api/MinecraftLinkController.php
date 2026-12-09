@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\MinecraftAccountLinkingService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class MinecraftLinkController extends Controller
 {
@@ -26,15 +26,15 @@ class MinecraftLinkController extends Controller
         ]);
 
         $user = auth()->user();
-        if (!$user) {
+        if (! $user) {
             return response()->json(['error' => 'Authentication required'], 401);
         }
 
         $canLink = $this->linkingService->canLinkAccount($user);
-        if (!$canLink['can_link']) {
+        if (! $canLink['can_link']) {
             return response()->json([
                 'error' => 'Cannot link account',
-                'reasons' => $canLink['reasons']
+                'reasons' => $canLink['reasons'],
             ], 400);
         }
 
@@ -46,7 +46,7 @@ class MinecraftLinkController extends Controller
                 'user' => [
                     'minecraft_uuid' => $user->fresh()->minecraft_uuid,
                     'minecraft_username' => $user->fresh()->minecraft_username,
-                ]
+                ],
             ]);
         }
 
@@ -59,7 +59,7 @@ class MinecraftLinkController extends Controller
     public function autoLink(Request $request): JsonResponse
     {
         $user = auth()->user();
-        if (!$user) {
+        if (! $user) {
             return response()->json(['error' => 'Authentication required'], 401);
         }
 
@@ -72,7 +72,7 @@ class MinecraftLinkController extends Controller
                 'user' => [
                     'minecraft_uuid' => $user->fresh()->minecraft_uuid,
                     'minecraft_username' => $user->fresh()->minecraft_username,
-                ]
+                ],
             ]);
         }
 
@@ -84,9 +84,9 @@ class MinecraftLinkController extends Controller
                 'methods' => [
                     '1. Check the Plan web interface at your server',
                     '2. Use UUID lookup at https://mcuuid.net/',
-                    '3. Use command /plan player <your_username> in game'
-                ]
-            ]
+                    '3. Use command /plan player <your_username> in game',
+                ],
+            ],
         ], 404);
     }
 
@@ -96,11 +96,11 @@ class MinecraftLinkController extends Controller
     public function unlinkAccount(Request $request): JsonResponse
     {
         $user = auth()->user();
-        if (!$user) {
+        if (! $user) {
             return response()->json(['error' => 'Authentication required'], 401);
         }
 
-        if (!$user->minecraft_uuid) {
+        if (! $user->minecraft_uuid) {
             return response()->json(['error' => 'No Minecraft account linked'], 400);
         }
 
@@ -119,11 +119,11 @@ class MinecraftLinkController extends Controller
     public function unlinkAccountWeb(Request $request)
     {
         $user = auth()->user();
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('profile.edit')->withErrors(['minecraft' => 'Authentication required']);
         }
 
-        if (!$user->minecraft_uuid) {
+        if (! $user->minecraft_uuid) {
             return redirect()->route('profile.edit')->withErrors(['minecraft' => 'No Minecraft account linked']);
         }
 
@@ -142,11 +142,11 @@ class MinecraftLinkController extends Controller
     public function getStats(Request $request): JsonResponse
     {
         $user = auth()->user();
-        if (!$user) {
+        if (! $user) {
             return response()->json(['error' => 'Authentication required'], 401);
         }
 
-        if (!$user->minecraft_uuid) {
+        if (! $user->minecraft_uuid) {
             return response()->json(['error' => 'No Minecraft account linked'], 400);
         }
 
@@ -162,33 +162,33 @@ class MinecraftLinkController extends Controller
     {
         try {
             $request->validate([
-                'username' => 'required|string|min:3|max:16'
+                'username' => 'required|string|min:3|max:16',
             ]);
 
             $username = $request->input('username');
-        
+
             // Try to find in Plan database first
-            $planService = new \App\Services\Plan\PlanDatabaseService();
+            $planService = new \App\Services\Plan\PlanDatabaseService;
             if ($planService->hasData()) {
                 $conn = $planService->getConnection();
                 // Try exact match first, then case-insensitive
                 $player = $conn->table('plan_users')
                     ->where('name', $username)
                     ->first();
-                
-                if (!$player) {
+
+                if (! $player) {
                     // Try case-insensitive search
                     $player = $conn->table('plan_users')
                         ->whereRaw('LOWER(name) = LOWER(?)', [$username])
                         ->first();
                 }
-                
+
                 if ($player) {
                     return response()->json([
                         'username' => $player->name,
                         'uuid' => $player->uuid,
                         'source' => 'Plan Database',
-                        'last_seen' => isset($player->last_seen) && $player->last_seen ? date('Y-m-d H:i:s', $player->last_seen / 1000) : null
+                        'last_seen' => isset($player->last_seen) && $player->last_seen ? date('Y-m-d H:i:s', $player->last_seen / 1000) : null,
                     ]);
                 }
             }
@@ -200,16 +200,16 @@ class MinecraftLinkController extends Controller
                     $data = json_decode($response, true);
                     if (isset($data['id'])) {
                         // Format UUID with dashes
-                        $uuid = substr($data['id'], 0, 8) . '-' . 
-                                substr($data['id'], 8, 4) . '-' . 
-                                substr($data['id'], 12, 4) . '-' . 
-                                substr($data['id'], 16, 4) . '-' . 
+                        $uuid = substr($data['id'], 0, 8).'-'.
+                                substr($data['id'], 8, 4).'-'.
+                                substr($data['id'], 12, 4).'-'.
+                                substr($data['id'], 16, 4).'-'.
                                 substr($data['id'], 20, 12);
-                        
+
                         return response()->json([
                             'username' => $data['name'],
                             'uuid' => $uuid,
-                            'source' => 'Mojang API'
+                            'source' => 'Mojang API',
                         ]);
                     }
                 }
@@ -219,7 +219,7 @@ class MinecraftLinkController extends Controller
 
             return response()->json(['error' => 'Player not found'], 404);
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Invalid request: ' . $e->getMessage()], 400);
+            return response()->json(['error' => 'Invalid request: '.$e->getMessage()], 400);
         }
     }
 
@@ -229,14 +229,14 @@ class MinecraftLinkController extends Controller
     public function status(Request $request): JsonResponse
     {
         $user = auth()->user();
-        if (!$user) {
+        if (! $user) {
             return response()->json(['error' => 'Authentication required'], 401);
         }
 
         $canLink = $this->linkingService->canLinkAccount($user);
 
         return response()->json([
-            'is_linked' => !empty($user->minecraft_uuid),
+            'is_linked' => ! empty($user->minecraft_uuid),
             'minecraft_uuid' => $user->minecraft_uuid,
             'minecraft_username' => $user->minecraft_username,
             'linked_at' => $user->minecraft_linked_at?->toISOString(),
