@@ -6,7 +6,7 @@
 @section('structured_data')
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
+  "@@context": "https://schema.org",
   "@type": "DiscussionForumPosting",
   "headline": "{{ config('product.community.name') }} Forums",
   "datePublished": "{{ now()->toIso8601String() }}",

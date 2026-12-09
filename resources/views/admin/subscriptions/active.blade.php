@@ -155,7 +155,7 @@
 <script>
     function showExtendModal(subscriptionId) {
         document.getElementById('subscription_id').value = subscriptionId;
-        document.getElementById('extend-form').action = "{{ route('admin.subscriptions.extend', '') }}/" + subscriptionId;
+        document.getElementById('extend-form').action = "{{ route('admin.subscriptions.extend', '__ID__') }}".replace('__ID__', encodeURIComponent(subscriptionId));
         document.getElementById('extend-modal').classList.remove('hidden');
     }
     

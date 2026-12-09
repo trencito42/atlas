@@ -120,7 +120,7 @@ class SyncAchievements extends Command
 
             case 'Long-time Member':
                 // Users registered for 30+ days
-                return $user->created_at->diffInDays(Carbon::now()) >= 30;
+                return (int) $user->created_at->diffInDays(Carbon::now()) >= 30;
 
             default:
                 // For custom achievements, check if they have criteria defined
@@ -154,7 +154,7 @@ class SyncAchievements extends Command
                 return $user->topics()->count() >= ($criteria['count'] ?? 0);
 
             case 'days_registered':
-                return $user->created_at->diffInDays(Carbon::now()) >= ($criteria['count'] ?? 0);
+                return (int) $user->created_at->diffInDays(Carbon::now()) >= ($criteria['count'] ?? 0);
 
             case 'has_steam':
                 return ! empty($user->steam_id);

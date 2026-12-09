@@ -14,9 +14,7 @@ class SteamWebApiService
         // Prefer an explicit steam_web.api_key, then the steam.client_secret (used for Socialite),
         // then old env keys. Keep nullable to avoid TypeError when not configured.
         $this->key = config('services.steam_web.api_key')
-            ?? config('services.steam.client_secret')
-            ?? env('STEAM_CLIENT_SECRET')
-            ?? env('STEAM_WEB_API_KEY');
+            ?? config('services.steam.client_secret');
     }
 
     /**

@@ -174,7 +174,7 @@ class AchievementService
             'post_count' => $user->posts()->count(),
             'topic_count' => $user->topics()->count(),
             'reply_count' => $user->posts()->where('is_topic_start', false)->count(),
-            'registration_days' => $user->created_at->diffInDays(now()),
+            'registration_days' => (int) $user->created_at->diffInDays(now()),
             'xp_points' => $user->xp,
             'consecutive_days' => $user->streak_days ?? 0,
             'likes_received' => $user->posts()->withCount('likes')->get()->sum('likes_count'),
@@ -270,7 +270,7 @@ class AchievementService
     private function checkMemberDays(User $user, array $criteria): bool
     {
         $required = $criteria['days'] ?? 0;
-        $memberDays = $user->created_at->diffInDays(now());
+        $memberDays = (int) $user->created_at->diffInDays(now());
 
         return $memberDays >= $required;
     }

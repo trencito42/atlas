@@ -99,7 +99,7 @@ class UserSubscription extends Model
      */
     public function isExpiringSoon(): bool
     {
-        return $this->isActive() && $this->expires_at->diffInDays(now()) <= 7;
+        return $this->isActive() && now()->diffInDays($this->expires_at) <= 7;
     }
 
     /**
@@ -111,7 +111,7 @@ class UserSubscription extends Model
             return 0;
         }
 
-        return now()->diffInDays($this->expires_at);
+        return max(0, (int) now()->diffInDays($this->expires_at));
     }
 
     /**

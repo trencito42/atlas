@@ -147,7 +147,7 @@ class MaintenanceController extends Controller
         if (! empty($maintenanceData)) {
             $startedAt = Carbon::parse($maintenanceData['started_at'])->setTimezone('Europe/Bucharest');
             $status['runtime'] = $startedAt->diffForHumans(['syntax' => true, 'parts' => 2]);
-            $status['runtime_minutes'] = $startedAt->diffInMinutes();
+            $status['runtime_minutes'] = (int) $startedAt->diffInMinutes(now());
             $status['started_at_formatted'] = $startedAt->format('H:i').' (Romanian Time)';
 
             if (isset($maintenanceData['expected_end'])) {

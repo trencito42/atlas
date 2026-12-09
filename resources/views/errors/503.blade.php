@@ -156,8 +156,8 @@
             @endif
             <p class="text-zinc-400 text-xs">
                 We aim to complete maintenance as quickly as possible.
-                @if($startedAt && $startedAtRomanian->diffInMinutes() < 30)
-                    Expected completion within {{ 30 - $startedAtRomanian->diffInMinutes() }} minutes.
+                @if($startedAt && $startedAtRomanian->diffInMinutes(now()) < 30)
+                    Expected completion within {{ 30 - (int) $startedAtRomanian->diffInMinutes(now()) }} minutes.
                 @endif
             </p>
         </div>

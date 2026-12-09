@@ -318,7 +318,7 @@
                             <div class="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
                             <span class="text-zinc-300 text-sm">Uptime</span>
                         </div>
-                        <span class="text-blue-400 text-sm font-medium">{{ now()->diffInHours(now()->startOfDay()) }}h</span>
+                        <span class="text-blue-400 text-sm font-medium">{{ (int) now()->startOfDay()->diffInHours(now()) }}h</span>
                     </div>
                 </div>
             </div>

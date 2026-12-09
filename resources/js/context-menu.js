@@ -1,5 +1,6 @@
+const siteName = () => document.querySelector('meta[property="og:site_name"]')?.content || document.title;
 /**
- * LastCS Custom Context Menu System
+ * Custom context menu system
  * Provides contextual right-click menus for different elements
  */
 
@@ -522,7 +523,7 @@ function initContextMenu() {
             const postId = element.closest('.forum-post')?.dataset.postId;
             if (postId && navigator.share) {
                 navigator.share({
-                    title: 'LastCS Post',
+                    title: siteName() + ' post',
                     url: `${window.location.origin}/posts/${postId}`
                 });
             } else {
@@ -897,7 +898,7 @@ function initContextMenu() {
 
         bookmarkLink(element) {
             const href = element.href || element.closest('a')?.href;
-            const title = element.title || element.textContent || 'LastCS Link';
+            const title = element.title || element.textContent || siteName();
             
             if (href) {
                 // Try to use the Bookmark API if available
@@ -969,7 +970,7 @@ function initContextMenu() {
             const topicId = element.closest('[data-topic-id]')?.dataset.topicId;
             if (topicId && navigator.share) {
                 navigator.share({
-                    title: 'LastCS Topic',
+                    title: siteName() + ' topic',
                     url: `${window.location.origin}/topics/${topicId}`
                 });
             } else if (topicId) {

@@ -13,7 +13,7 @@
         <meta property="og:url" content="{{ url()->current() }}">
         <meta property="og:title" content="@yield('title', config('product.community.name'))">
         <meta property="og:description" content="@yield('description', config('product.community.name') . ' community')">
-        <meta property="og:image" content="@yield('og_image', asset('images/elitegames-social-card.jpg'))">
+        <meta property="og:image" content="@yield('og_image', $community->socialImageUrl() ?? '')">
         <meta property="og:site_name" content="{{ config('product.community.name') }}">
         
         <!-- Twitter -->
@@ -21,14 +21,15 @@
         <meta property="twitter:url" content="{{ url()->current() }}">
         <meta property="twitter:title" content="@yield('title', config('product.community.name'))">
         <meta property="twitter:description" content="@yield('description', config('product.community.name') . ' community')">
-        <meta property="twitter:image" content="@yield('twitter_image', asset('images/elitegames-social-card.jpg'))">
+        <meta property="twitter:image" content="@yield('twitter_image', $community->socialImageUrl() ?? '')">
         
         <!-- PWA Meta Tags -->
         <meta name="theme-color" content="#10b981">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
         <meta name="apple-mobile-web-app-title" content="{{ config('product.community.name') }}">
-        <link rel="manifest" href="/manifest.json">
+        <link rel="icon" href="{{ $community->faviconUrl() }}">
+        <link rel="manifest" href="{{ route('pwa.manifest') }}">
         <link rel="apple-touch-icon" href="/images/icons/icon-192x192.png">
 
         <!-- Brand Fonts -->
@@ -67,7 +68,7 @@
         <!-- JSON-LD Structured Data -->
         <script type="application/ld+json">
         {
-            "@context": "https://schema.org",
+            "@@context": "https://schema.org",
             "@type": "Organization",
             "name": @json(config('product.community.name')),
             "url": "{{ config('app.url') }}"

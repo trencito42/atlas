@@ -1,296 +1,1045 @@
 parameters:
 	ignoreErrors:
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Forum\\:\\:\\$slug\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$badge_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/ApplyGiftSubscriptionPerks.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$badges\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/ApplyGiftSubscriptionPerks.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$group_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/ApplyGiftSubscriptionPerks.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$groups\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/ApplyGiftSubscriptionPerks.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$individual_xp_multiplier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/ApplyGiftSubscriptionPerks.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Console/Commands/ApplyGiftSubscriptionPerks.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$xp_multiplier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/ApplyGiftSubscriptionPerks.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:badges\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Console/Commands/ApplyGiftSubscriptionPerks.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:groups\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Console/Commands/ApplyGiftSubscriptionPerks.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$badge_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Console/Commands/CheckSubscriptionExpirations.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$group_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Console/Commands/CheckSubscriptionExpirations.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 14
+			path: app/Console/Commands/CheckSubscriptionExpirations.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$xp_multiplier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/CheckSubscriptionExpirations.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:badges\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Console/Commands/CheckSubscriptionExpirations.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:groups\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Console/Commands/CheckSubscriptionExpirations.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:notify\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: app/Console/Commands/CheckSubscriptionExpirations.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:subscriptions\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Console/Commands/CheckSubscriptionExpirations.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Forum\:\:\$slug\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Console/Commands/GenerateSitemap.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$slug\\.$#"
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$slug\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Console/Commands/GenerateSitemap.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$level\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$badge_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/ReapplySubscriptionBenefits.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$group_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/ReapplySubscriptionBenefits.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$xp_multiplier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/ReapplySubscriptionBenefits.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:badges\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Console/Commands/ReapplySubscriptionBenefits.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:groups\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Console/Commands/ReapplySubscriptionBenefits.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:subscriptions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Console/Commands/ReapplySubscriptionBenefits.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$level\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Console/Commands/RecalculateUserXp.php
 
 		-
-			message: "#^Access to an undefined property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$id\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Admin/AdminNotificationController.php
 
 		-
-			message: "#^Method App\\\\Http\\\\Controllers\\\\Admin\\\\AdminNotificationController\\:\\:getUsersForSendTo\\(\\) should return Illuminate\\\\Database\\\\Eloquent\\\\Collection but returns Illuminate\\\\Support\\\\Collection\\<\\(int\\|string\\), mixed\\>\\.$#"
+			message: '#^Method App\\Http\\Controllers\\Admin\\AdminNotificationController\:\:getUsersForSendTo\(\) should return Illuminate\\Database\\Eloquent\\Collection but returns Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\.$#'
+			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/Admin/AdminNotificationController.php
 
 		-
-			message: "#^Call to an undefined method App\\\\Models\\\\Server\\:\\:updateStatus\\(\\)\\.$#"
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:badges\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Http/Controllers/Admin/AdminSubscriptionController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:cancelSubscription\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/AdminSubscriptionController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:groups\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Http/Controllers/Admin/AdminSubscriptionController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:subscriptions\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Http/Controllers/Admin/AdminSubscriptionController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Server\:\:updateStatus\(\)\.$#'
+			identifier: method.notFound
 			count: 1
 			path: app/Http/Controllers/Admin/AdminSystemController.php
 
 		-
-			message: "#^Relation 'user' is not found in App\\\\Models\\\\AuditLog model\\.$#"
+			message: '#^Relation ''user'' is not found in App\\Models\\AuditLog model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Admin/AdminSystemController.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\AdvancedUserLog\\:\\:\\$user\\.$#"
+			message: '#^Access to an undefined property App\\Models\\AdvancedUserLog\:\:\$user\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Admin/AdvancedLogController.php
 
 		-
-			message: "#^Parameter \\$logger of method App\\\\Http\\\\Controllers\\\\Admin\\\\AdvancedLogController\\:\\:__construct\\(\\) has invalid type App\\\\Services\\\\AdvancedLogger\\.$#"
+			message: '#^Parameter \$logger of method App\\Http\\Controllers\\Admin\\AdvancedLogController\:\:__construct\(\) has invalid type App\\Services\\AdvancedLogger\.$#'
+			identifier: class.notFound
 			count: 1
 			path: app/Http/Controllers/Admin/AdvancedLogController.php
 
 		-
-			message: "#^Relation 'user' is not found in App\\\\Models\\\\AdvancedUserLog model\\.$#"
-			count: 5
+			message: '#^Relation ''user'' is not found in App\\Models\\AdvancedUserLog model\.$#'
+			identifier: larastan.relationExistence
+			count: 6
 			path: app/Http/Controllers/Admin/AdvancedLogController.php
 
 		-
-			message: "#^Relation 'level' is not found in App\\\\Models\\\\User model\\.$#"
+			message: '#^Relation ''level'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/AdminController.php
 
 		-
-			message: "#^Parameter \\$logger of method App\\\\Http\\\\Controllers\\\\Api\\\\AdvancedLogController\\:\\:__construct\\(\\) has invalid type App\\\\Services\\\\AdvancedLogger\\.$#"
+			message: '#^Relation ''users'' is not found in App\\Models\\Level model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/AdminController.php
+
+		-
+			message: '#^Parameter \$logger of method App\\Http\\Controllers\\Api\\AdvancedLogController\:\:__construct\(\) has invalid type App\\Services\\AdvancedLogger\.$#'
+			identifier: class.notFound
 			count: 1
 			path: app/Http/Controllers/Api/AdvancedLogController.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$ban_reason\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/ForumStatsController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/ForumStatsController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$latestPost\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/ForumStatsController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/ForumStatsController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Api/ForumStatsController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$avatar_url\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/LinkPreviewController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/LinkPreviewController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_online\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/LinkPreviewController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$map\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/LinkPreviewController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$max_players\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/LinkPreviewController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/LinkPreviewController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$players\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/LinkPreviewController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_online\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/ServerApiController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$map\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/ServerApiController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$max_players\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/ServerApiController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$players\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/ServerApiController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$queried_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/ServerApiController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ban_reason\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/AppealController.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$pivot\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$site_banned_at\.$#'
+			identifier: property.notFound
 			count: 1
-			path: app/Http/Controllers/ConversationController.php
+			path: app/Http/Controllers/AppealController.php
 
 		-
-			message: "#^Relation 'latestMessage' is not found in App\\\\Models\\\\Conversation model\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$site_banned_by\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AppealController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$site_banned_until\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AppealController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:notify\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/AppealController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:participants\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/AttachmentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$best_post_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/BestAnswerController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$forum\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/BestAnswerController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/BestAnswerController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/BestAnswerController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$avatar_frame_style\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$avatar_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$group_color\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Http/Controllers/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$styled_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Http/Controllers/ChatController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:notify\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
 			count: 2
 			path: app/Http/Controllers/ConversationController.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Post\\:\\:\\$feed_type\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Relations\\Pivot\:\:\$left_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ConversationController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:notify\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/ConversationController.php
+
+		-
+			message: '#^Variable \$names in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 3
+			path: app/Http/Controllers/ConversationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Post\:\:\$feed_type\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/DashboardController.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Topic\\:\\:\\$feed_type\\.$#"
+			message: '#^Access to an undefined property App\\Models\\Topic\:\:\$feed_type\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/DashboardController.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\StatusUpdate\\:\\:\\$liked_by_me\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_online\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$children\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/ForumController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ForumController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$forum\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PostController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PostController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:notify\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/PostController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:posts\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/PostController.php
+
+		-
+			message: '#^Variable \$names in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: app/Http/Controllers/PostController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\StatusUpdate\:\:\$liked_by_me\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/ProfilePublicController.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\ServerStat\\:\\:\\$avg_players\\.$#"
+			message: '#^Relation ''level'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ProfilePublicController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/SearchController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ServerStat\:\:\$avg_players\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/ServerController.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\ServerStat\\:\\:\\$online_servers\\.$#"
+			message: '#^Access to an undefined property App\\Models\\ServerStat\:\:\$online_servers\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/ServerController.php
 
 		-
-			message: "#^Variable \\$cs16TopPlayers on left side of \\?\\? always exists and is not nullable\\.$#"
+			message: '#^Variable \$cs16TopPlayers on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
 			count: 1
 			path: app/Http/Controllers/ServerController.php
 
 		-
-			message: "#^Variable \\$cs16TopWeapons on left side of \\?\\? always exists and is not nullable\\.$#"
+			message: '#^Variable \$cs16TopWeapons on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
 			count: 1
 			path: app/Http/Controllers/ServerController.php
 
 		-
-			message: "#^Relation 'attachments' is not found in App\\\\Models\\\\Post model\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/StatusUpdateController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/StatusUpdateController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:addActivityXp\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: app/Http/Controllers/StatusUpdateController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:assignLevel\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: app/Http/Controllers/StatusUpdateController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:notify\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Http/Controllers/StatusUpdateController.php
+
+		-
+			message: '#^Variable \$names in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: app/Http/Controllers/StatusUpdateController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/TopicController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/TopicController.php
 
 		-
-			message: "#^Parameter \\$logger of method App\\\\Http\\\\Middleware\\\\AdvancedLoggingMiddleware\\:\\:__construct\\(\\) has invalid type App\\\\Services\\\\AdvancedLogger\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/TopicController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/TopicController.php
+
+		-
+			message: '#^Variable \$names in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: app/Http/Controllers/TopicController.php
+
+		-
+			message: '#^Parameter \$logger of method App\\Http\\Middleware\\AdvancedLoggingMiddleware\:\:__construct\(\) has invalid type App\\Services\\AdvancedLogger\.$#'
+			identifier: class.notFound
 			count: 1
 			path: app/Http/Middleware/AdvancedLoggingMiddleware.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$followers\\.$#"
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$followers\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Jobs/DetectServerPlayers.php
 
 		-
-			message: "#^Cannot call method notifications\\(\\) on class\\-string\\|object\\.$#"
+			message: '#^Cannot call method notifications\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
 			count: 1
 			path: app/Listeners/BroadcastNotification.php
 
 		-
-			message: "#^Access to an undefined property object\\:\\:\\$action\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
+			identifier: property.notFound
 			count: 1
-			path: app/Models/AuditLog.php
+			path: app/Models/ChatRoom.php
 
 		-
-			message: "#^Access to an undefined property object\\:\\:\\$actor_id\\.$#"
-			count: 1
-			path: app/Models/AuditLog.php
+			message: '#^Method App\\Models\\ChatRoom\:\:addParticipant\(\) should return App\\Models\\ChatRoomParticipant but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 2
+			path: app/Models/ChatRoom.php
 
 		-
-			message: "#^Access to an undefined property object\\:\\:\\$new_values\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$updated_at\.$#'
+			identifier: property.notFound
 			count: 1
-			path: app/Models/AuditLog.php
+			path: app/Models/Forum.php
 
 		-
-			message: "#^Access to an undefined property object\\:\\:\\$target_id\\.$#"
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:getLatestTopicFromAllForums\(\)\.$#'
+			identifier: method.notFound
 			count: 1
-			path: app/Models/AuditLog.php
+			path: app/Models/Forum.php
 
 		-
-			message: "#^Access to an undefined property object\\:\\:\\$target_type\\.$#"
-			count: 1
-			path: app/Models/AuditLog.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\ServerStat\\:\\:\\$count\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$count\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Models/Server.php
 
 		-
-			message: "#^Argument of an invalid type Illuminate\\\\Routing\\\\RouteCollectionInterface supplied for foreach, only iterables are supported\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$map\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Server.php
+
+		-
+			message: '#^Argument of an invalid type Illuminate\\Routing\\RouteCollectionInterface supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
 			count: 1
 			path: app/Models/ShortenedUrl.php
 
 		-
-			message: "#^Deprecated in PHP 8\\.4\\: Parameter \\#1 \\$preferred \\(string\\) is implicitly nullable via default value null\\.$#"
+			message: '#^Property ''likes_count'' is not a computed property, remove from \$appends\.$#'
+			identifier: rules.modelAppends
 			count: 1
-			path: app/Models/ShortenedUrl.php
+			path: app/Models/StatusUpdateReply.php
 
 		-
-			message: "#^PHPDoc type array of property App\\\\Models\\\\StatusUpdateReplyLike\\:\\:\\$fillable is not covariant with PHPDoc type array\\<int, string\\> of overridden property Illuminate\\\\Database\\\\Eloquent\\\\Model\\:\\:\\$fillable\\.$#"
+			message: '#^PHPDoc type array of property App\\Models\\StatusUpdateReplyLike\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
 			count: 1
 			path: app/Models/StatusUpdateReplyLike.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$level\\.$#"
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$level\.$#'
+			identifier: property.notFound
 			count: 2
 			path: app/Models/User.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$styled_name\\.$#"
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$styled_name\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Models/User.php
 
 		-
-			message: "#^Property App\\\\Models\\\\User\\:\\:\\$total_xp \\(float\\) does not accept null\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$badge_id\.$#'
+			identifier: property.notFound
 			count: 2
 			path: app/Models/User.php
 
 		-
-			message: "#^Deprecated in PHP 8\\.4\\: Parameter \\#2 \\$topic \\(App\\\\Models\\\\Topic\\) is implicitly nullable via default value null\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$group_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
 			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$xp_multiplier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:equippedCosmetic\(\) should return App\\Models\\Cosmetic\|null but returns \(Illuminate\\Database\\Eloquent\\Model&object\{pivot\: Illuminate\\Database\\Eloquent\\Relations\\Pivot\}\)\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:primaryGroup\(\) should return App\\Models\\Group\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Property App\\Models\\User\:\:\$total_xp \(float\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Relation ''level'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Notifications/ChatMessageLiked.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/ConversationMessageReceived.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Notifications/ConversationMessageReceived.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/StatusUpdateLiked.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/StatusUpdateReplied.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Notifications/StatusUpdateReplied.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$badge_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/SubscriptionActivated.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$formatted_duration\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/SubscriptionActivated.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$group_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/SubscriptionActivated.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Notifications/SubscriptionActivated.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$xp_multiplier\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Notifications/SubscriptionActivated.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Notifications/SubscriptionCancelled.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Notifications/SubscriptionExpired.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Notifications/SubscriptionExpiringWarning.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Notifications/SubscriptionExpiringWarning.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Notifications/TopicReplied.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Notifications/TopicReplied.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Notifications/TopicReplied.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$forum\.$#'
+			identifier: property.notFound
+			count: 3
 			path: app/Policies/PostPolicy.php
 
 		-
-			message: "#^Deprecated in PHP 8\\.4\\: Parameter \\#2 \\$forum \\(App\\\\Models\\\\Forum\\) is implicitly nullable via default value null\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$forum\.$#'
+			identifier: property.notFound
 			count: 1
-			path: app/Policies/TopicPolicy.php
+			path: app/Providers/AuthServiceProvider.php
 
 		-
-			message: "#^Access to an undefined property object\\:\\:\\$forum\\.$#"
+			message: '#^Property App\\Providers\\EventServiceProvider\:\:\$listen \(array\<class\-string, array\<int, class\-string\>\>\) does not accept default value of type array\<string, list\<string\>\>\.$#'
+			identifier: property.defaultValue
 			count: 1
-			path: app/Providers/BreadcrumbsServiceProvider.php
+			path: app/Providers/EventServiceProvider.php
 
 		-
-			message: "#^Access to an undefined property object\\:\\:\\$name\\.$#"
-			count: 1
-			path: app/Providers/BreadcrumbsServiceProvider.php
-
-		-
-			message: "#^Access to an undefined property object\\:\\:\\$title\\.$#"
-			count: 1
-			path: app/Providers/BreadcrumbsServiceProvider.php
-
-		-
-			message: "#^Cannot access property \\$name on object\\|string\\.$#"
-			count: 4
-			path: app/Providers/BreadcrumbsServiceProvider.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\User\\:\\:\\$xp\\.$#"
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$xp\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Services/AchievementService.php
 
 		-
-			message: "#^Called 'pluck' on Laravel collection, but could have been retrieved as a query\\.$#"
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_online\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/BbcodeService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$map\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/BbcodeService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$max_players\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/BbcodeService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$players\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/BbcodeService.php
+
+		-
+			message: '#^Invalid array key type float\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 1
+			path: app/Services/Plan/PlanDatabaseService.php
+
+		-
+			message: '#^Called ''pluck'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
 			count: 1
 			path: app/helpers.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_database\\.$#"
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$sb_db_database\.$#'
+			identifier: property.notFound
 			count: 1
 			path: modules/SourceBans/Listeners/LiftBanOnAppealApproved.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_host\\.$#"
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$sb_db_host\.$#'
+			identifier: property.notFound
 			count: 1
 			path: modules/SourceBans/Listeners/LiftBanOnAppealApproved.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_password\\.$#"
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$sb_db_password\.$#'
+			identifier: property.notFound
 			count: 1
 			path: modules/SourceBans/Listeners/LiftBanOnAppealApproved.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_port\\.$#"
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$sb_db_port\.$#'
+			identifier: property.notFound
 			count: 1
 			path: modules/SourceBans/Listeners/LiftBanOnAppealApproved.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_prefix\\.$#"
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$sb_db_prefix\.$#'
+			identifier: property.notFound
 			count: 1
 			path: modules/SourceBans/Listeners/LiftBanOnAppealApproved.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_username\\.$#"
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$sb_db_username\.$#'
+			identifier: property.notFound
 			count: 1
 			path: modules/SourceBans/Listeners/LiftBanOnAppealApproved.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_sid\\.$#"
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$sb_sid\.$#'
+			identifier: property.notFound
 			count: 1
 			path: modules/SourceBans/Providers/SourceBansServiceProvider.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_database\\.$#"
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$sb_db_database\.$#'
+			identifier: property.notFound
 			count: 2
 			path: modules/SourceBans/Services/SourcebansRepository.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_host\\.$#"
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$sb_db_host\.$#'
+			identifier: property.notFound
 			count: 2
 			path: modules/SourceBans/Services/SourcebansRepository.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_password\\.$#"
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$sb_db_password\.$#'
+			identifier: property.notFound
 			count: 1
 			path: modules/SourceBans/Services/SourcebansRepository.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_port\\.$#"
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$sb_db_port\.$#'
+			identifier: property.notFound
 			count: 1
 			path: modules/SourceBans/Services/SourcebansRepository.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_prefix\\.$#"
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$sb_db_prefix\.$#'
+			identifier: property.notFound
 			count: 1
 			path: modules/SourceBans/Services/SourcebansRepository.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Server\\:\\:\\$sb_db_username\\.$#"
+			message: '#^Access to an undefined property App\\Models\\Server\:\:\$sb_db_username\.$#'
+			identifier: property.notFound
 			count: 2
 			path: modules/SourceBans/Services/SourcebansRepository.php

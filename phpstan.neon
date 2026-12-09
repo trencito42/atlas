@@ -11,3 +11,7 @@ parameters:
         - modules
     tmpDir: storage/framework/cache/phpstan
     reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        -
+            identifier: larastan.noEnvCallsOutsideOfConfig
+            path: modules/*/config/*

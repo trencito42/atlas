@@ -11,10 +11,10 @@
     <h3>⚠️ Subscription Expiring</h3>
     <p>Your premium access expires on <strong>{{ $subscription->expires_at->format('F j, Y \a\t g:i A') }}</strong></p>
     <p style="margin-top: 10px;">
-        @if($subscription->expires_at->diffInDays(now()) > 1)
-            That's just <strong>{{ $subscription->expires_at->diffInDays(now()) }} days</strong> from now!
-        @elseif($subscription->expires_at->diffInHours(now()) > 1)
-            That's just <strong>{{ $subscription->expires_at->diffInHours(now()) }} hours</strong> from now!
+        @if(now()->diffInDays($subscription->expires_at) > 1)
+            That's just <strong>{{ (int) now()->diffInDays($subscription->expires_at) }} days</strong> from now!
+        @elseif(now()->diffInHours($subscription->expires_at) > 1)
+            That's just <strong>{{ (int) now()->diffInHours($subscription->expires_at) }} hours</strong> from now!
         @else
             That's <strong>very soon</strong>!
         @endif

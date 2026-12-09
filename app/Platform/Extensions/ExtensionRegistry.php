@@ -11,7 +11,7 @@ namespace App\Platform\Extensions;
  *  - Validation rules:    rules('server.form') (same mechanism, merged)
  *  - View slots:          slot('server.form.fields', 'sourcebans::server-fields')
  *
- *                         @extensionSlot('server.form.fields', ['server' => $server])
+ *                         Blade: extensionSlot directive ('server.form.fields', ['server' => $server])
  *  - Navigation:          nav('admin', ['label' => ..., 'route' => ..., 'icon' => ...])
  *
  * Contributions are registered by enabled modules during boot, so a disabled

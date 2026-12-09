@@ -429,6 +429,8 @@ Route::middleware(['auth', 'verified', 'check.banned'])->prefix('attachments')->
 });
 
 // Shortened URL redirects (must be one of the last routes to avoid conflicts)
+Route::get('/manifest.webmanifest', \App\Http\Controllers\WebManifestController::class)->name('pwa.manifest');
+
 Route::get('/{keyword}', [\App\Http\Controllers\UrlRedirectController::class, 'redirect'])
     ->where('keyword', '[a-zA-Z0-9\-_]+')
     ->name('url.redirect');

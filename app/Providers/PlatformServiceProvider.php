@@ -27,6 +27,8 @@ class PlatformServiceProvider extends ServiceProvider
         $this->app->singleton(ExtensionRegistry::class);
         $this->app->bindIf(Entitlements::class, AllowAllEntitlements::class);
         $this->app->singleton(ModuleManager::class);
+        $this->app->singleton(\App\Platform\Settings\SettingsRepository::class);
+        $this->app->singleton(\App\Platform\Settings\CommunitySettings::class);
 
         // Register providers of enabled modules. Composer's PSR-4 entry
         // ("Modules\\" => "modules/") autoloads their classes.
@@ -44,6 +46,11 @@ class PlatformServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $registry = $this->app->make(ModuleRegistry::class);
+
+        // Customer identity from the database overrides the config defaults.
+        $community = $this->app->make(\App\Platform\Settings\CommunitySettings::class);
+        $community->applyToConfig();
+        \Illuminate\Support\Facades\View::share('community', $community);
 
         // Keep schemas of installed modules under `php artisan migrate`.
         $this->loadMigrationsFrom($registry->migrationPaths());

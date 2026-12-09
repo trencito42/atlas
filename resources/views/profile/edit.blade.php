@@ -706,8 +706,8 @@ function profileCosmetics(parentTab) {
             
             try {
                 const endpoint = action === 'equip' ? 
-                    `{{ route('cosmetics.equip', '') }}/${cosmetic_id}` : 
-                    `{{ route('cosmetics.unequip', '') }}/${cosmetic_id}`;
+                    `{{ route('cosmetics.equip', '__ID__') }}`.replace('__ID__', encodeURIComponent(cosmetic_id)) : 
+                    `{{ route('cosmetics.unequip', '__ID__') }}`.replace('__ID__', encodeURIComponent(cosmetic_id));
                     
                 const response = await fetch(endpoint, {
                     method: 'POST',

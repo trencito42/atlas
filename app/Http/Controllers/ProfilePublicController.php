@@ -105,7 +105,7 @@ class ProfilePublicController extends Controller
 
             $years = null;
             if (! empty($summary['timecreated'])) {
-                $years = now()->diffInYears(\Carbon\Carbon::createFromTimestamp($summary['timecreated']));
+                $years = (int) \Carbon\Carbon::createFromTimestamp($summary['timecreated'])->diffInYears(now());
             }
 
             if (! empty($summary) || ! empty($recent) || ! empty($levelXp) || ! empty($ownedSummary) || ! empty($badges)) {

@@ -6,7 +6,7 @@
 @section('structured_data')
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
+  "@@context": "https://schema.org",
   "@type": "WebSite",
   "name": "{{ config('product.community.name') }}",
   "url": "{{ config('app.url') }}",
