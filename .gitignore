@@ -1,0 +1,49 @@
+# Dependencies & build output
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+
+# Environment & secrets (never commit)
+.env
+.env.*
+!.env.example
+auth.json
+/storage/*.key
+*.pem
+*.key
+licenses.json
+
+# Runtime data (directory skeleton kept via .gitkeep)
+/storage/app/**
+!/storage/app/**/
+!/storage/app/**/.gitkeep
+/storage/framework/**
+!/storage/framework/**/
+!/storage/framework/**/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+/storage/app/installed.lock
+
+# Database dumps & backups
+*.sql
+*.sql.gz
+*.sqlite
+*.bak
+*.backup
+/backups
+
+# Tooling
+/.phpunit.cache
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+*.log
+/.fleet
+/.idea
+/.vscode

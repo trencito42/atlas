@@ -1,0 +1,231 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Default body font */
+body {
+  @apply font-brshape;
+}
+
+/* Design system */
+/* Layout */
+.ec-container {
+  @apply max-w-5xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+.ec-section {
+  @apply py-6 sm:py-8;
+}
+
+/* Cards */
+.ec-card {
+  @apply bg-zinc-900/90 border border-zinc-800 rounded-2xl p-6;
+}
+
+.ec-card-hover {
+  @apply transition-colors hover:bg-zinc-900 hover:border-zinc-700;
+}
+
+.ec-card-muted {
+  @apply bg-zinc-900/60 border-zinc-800;
+}
+
+/* Typography */
+.ec-h1 {
+  @apply text-2xl sm:text-3xl font-extrabold text-white tracking-tight;
+}
+
+.ec-h2 {
+  @apply text-xl sm:text-2xl font-bold text-white tracking-tight;
+}
+
+.ec-h3 {
+  @apply text-lg font-semibold text-white;
+}
+
+.ec-h4 {
+  @apply text-base font-semibold text-zinc-200;
+}
+
+.ec-subtle {
+  @apply text-sm text-zinc-400;
+}
+
+.ec-kicker {
+  @apply uppercase tracking-widest text-xs text-zinc-400 font-semibold;
+}
+
+/* Buttons */
+.ec-btn {
+  @apply inline-flex items-center gap-2 font-semibold rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900 disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.ec-btn-sm {
+  @apply px-3 py-1.5 text-sm;
+}
+
+.ec-btn-md {
+  @apply px-4 py-2 text-sm;
+}
+
+.ec-btn-lg {
+  @apply px-5 py-2.5 text-base;
+}
+
+.ec-btn-primary {
+  @apply bg-orange-600 text-white hover:bg-orange-700;
+}
+
+.ec-btn-secondary {
+  @apply bg-zinc-800 text-zinc-100 border border-zinc-600 hover:bg-zinc-700;
+}
+
+.ec-btn-ghost {
+  @apply bg-transparent text-zinc-300 hover:bg-zinc-800;
+}
+
+.ec-btn-danger {
+  @apply bg-red-600 text-white hover:bg-red-700;
+}
+
+/* Form Inputs */
+.ec-input {
+  @apply w-full bg-zinc-800 border border-zinc-600 text-zinc-100 rounded-lg px-3 py-2 placeholder:text-zinc-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500;
+}
+
+.ec-textarea {
+  @apply w-full bg-zinc-800 border border-zinc-600 text-zinc-100 rounded-lg px-3 py-2 placeholder:text-zinc-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500;
+}
+
+.ec-select {
+  @apply w-full bg-zinc-800 border border-zinc-600 text-zinc-100 rounded-lg px-3 py-2 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500;
+}
+.ec-label {
+  @apply block text-sm font-medium text-zinc-300;
+}
+
+.ec-help {
+  @apply text-xs text-zinc-500;
+}
+
+/* Badges & Pills */
+.ec-badge {
+  @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-zinc-800 border border-zinc-600 text-zinc-300;
+}
+
+.ec-pill {
+  @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200;
+}
+
+/* Navigation Links */
+.ec-nav-link {
+  @apply inline-flex items-center text-sm font-semibold text-zinc-400 transition-colors hover:text-white;
+}
+
+.ec-nav-link-active {
+  @apply inline-flex items-center text-sm font-semibold text-orange-400;
+}
+
+/* Empty States */
+.ec-empty {
+  @apply bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 text-center text-zinc-400;
+}
+
+/* Custom Scrollbars */
+.ec-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: theme('colors.zinc.600') theme('colors.zinc.900');
+}
+
+.ec-scrollbar::-webkit-scrollbar {
+  @apply w-1.5 h-1.5;
+}
+
+.ec-scrollbar::-webkit-scrollbar-track {
+  @apply bg-zinc-900 rounded-sm;
+}
+
+.ec-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-zinc-600 rounded-sm transition-colors hover:bg-zinc-500;
+}
+
+.ec-scrollbar::-webkit-scrollbar-corner {
+  @apply bg-zinc-900;
+}
+
+/* BBCode Quote Styling */
+.bb-quote {
+  @apply bg-zinc-800/50 border-l-4 border-l-orange-600 rounded-r-xl p-4 my-4;
+}
+
+.bb-quote p {
+  @apply text-zinc-300 leading-relaxed mb-0;
+}
+
+.bb-quote p:last-child {
+  @apply mb-0;
+}
+
+/* Nested quotes */
+.bb-quote .bb-quote {
+  @apply border-l-zinc-600 bg-zinc-900/50 ml-4;
+}
+
+/* Context Menu Styles */
+.context-menu {
+  @apply fixed bg-zinc-900 border border-zinc-700 rounded-lg shadow-2xl py-1 min-w-[200px] z-[9999] backdrop-blur-sm;
+  background-color: rgba(24, 24, 27, 0.95);
+}
+
+.context-menu-item {
+  @apply flex items-center gap-3 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-800 transition-colors cursor-pointer;
+}
+
+.context-menu-item:hover {
+  @apply text-white;
+}
+
+.context-menu-item.disabled {
+  @apply text-zinc-500 cursor-not-allowed opacity-50;
+}
+
+.context-menu-item.disabled:hover {
+  @apply bg-transparent text-zinc-500;
+}
+
+.context-menu-separator {
+  @apply border-t border-zinc-700 my-1;
+}
+
+.context-menu-icon {
+  @apply text-orange-400 text-base w-5 flex-shrink-0;
+}
+
+.context-menu-shortcut {
+  @apply text-xs text-zinc-400 ml-auto;
+}
+
+/* Context menu animations */
+.context-menu-enter {
+  @apply opacity-0 scale-95;
+}
+
+.context-menu-enter-active {
+  @apply transition-all duration-100 ease-out;
+}
+
+.context-menu-enter-to {
+  @apply opacity-100 scale-100;
+}
+
+.context-menu-leave {
+  @apply opacity-100 scale-100;
+}
+
+.context-menu-leave-active {
+  @apply transition-all duration-75 ease-in;
+}
+
+.context-menu-leave-to {
+  @apply opacity-0 scale-95;
+}

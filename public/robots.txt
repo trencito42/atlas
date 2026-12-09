@@ -1,0 +1,38 @@
+# robots.txt
+# Allow all search engines to crawl public areas
+User-agent: *
+Disallow: /admin/
+Disallow: /login
+Disallow: /register
+Disallow: /logout
+Disallow: /password/
+Disallow: /email/
+Disallow: /user/settings
+Disallow: /dashboard
+Disallow: /api/
+Disallow: /debug/
+Disallow: /storage/
+Disallow: /webhook/
+Disallow: */print$
+Disallow: */search?*
+
+# Allow Googlebot to see everything
+User-agent: Googlebot
+Disallow: /admin/
+Disallow: /login
+Disallow: /register
+Disallow: /logout
+Disallow: /password/
+Disallow: /email/
+
+# Allow Bingbot to see everything
+User-agent: Bingbot
+Disallow: /admin/
+Disallow: /login
+Disallow: /register
+Disallow: /logout
+Disallow: /password/
+Disallow: /email/
+
+# Sitemap location
+

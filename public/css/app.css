@@ -1,0 +1,284 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Default body font */
+body {
+  @apply font-brshape;
+}
+
+/* ELITEGAMES Design System */
+/* Layout */
+.ec-container {
+  @apply max-w-5xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+.ec-section {
+  @apply py-6 sm:py-8;
+}
+
+/* Cards */
+.ec-card {
+  @apply bg-zinc-900/90 border border-zinc-800 rounded-2xl p-6;
+}
+
+.ec-card-hover {
+  @apply transition-colors hover:bg-zinc-900 hover:border-zinc-700;
+}
+
+.ec-card-muted {
+  @apply bg-zinc-900/60 border-zinc-800;
+}
+
+/* Typography */
+.ec-h1 {
+  @apply text-2xl sm:text-3xl font-extrabold text-white tracking-tight;
+}
+
+.ec-h2 {
+  @apply text-xl sm:text-2xl font-bold text-white tracking-tight;
+}
+
+.ec-h3 {
+  @apply text-lg font-semibold text-white;
+}
+
+.ec-h4 {
+  @apply text-base font-semibold text-zinc-200;
+}
+
+.ec-subtle {
+  @apply text-sm text-zinc-400;
+}
+
+.ec-kicker {
+  @apply uppercase tracking-widest text-xs text-zinc-400 font-semibold;
+}
+
+/* Buttons */
+.ec-btn {
+  @apply inline-flex items-center gap-2 font-semibold rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900 disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.ec-btn-sm {
+  @apply px-3 py-1.5 text-sm;
+}
+
+.ec-btn-md {
+  @apply px-4 py-2 text-sm;
+}
+
+.ec-btn-lg {
+  @apply px-5 py-2.5 text-base;
+}
+
+.ec-btn-primary {
+  @apply bg-orange-600 text-white hover:bg-orange-700;
+}
+
+.ec-btn-secondary {
+  @apply bg-zinc-800 text-zinc-100 border border-zinc-600 hover:bg-zinc-700;
+}
+
+.ec-btn-ghost {
+  @apply bg-transparent text-zinc-300 hover:bg-zinc-800;
+}
+
+.ec-btn-danger {
+  @apply bg-red-600 text-white hover:bg-red-700;
+}
+
+/* Inputs */
+.ec-input { 
+  width: 100%; 
+  background-color: #27272a; 
+  border-width: 1px; 
+  border-color: #3f3f46; 
+  color: #f4f4f5; 
+  border-radius: 0.5rem; 
+  padding-left: 0.75rem; 
+  padding-right: 0.75rem; 
+  padding-top: 0.5rem; 
+  padding-bottom: 0.5rem; 
+}
+.ec-input::placeholder { color: #a1a1aa; }
+.ec-input:focus { 
+  border-color: #f97316; 
+  outline: 2px solid transparent; 
+  outline-offset: 2px; 
+  box-shadow: 0 0 0 1px #f97316; 
+}
+
+.ec-textarea { 
+  width: 100%; 
+  background-color: #27272a; 
+  border-width: 1px; 
+  border-color: #3f3f46; 
+  color: #f4f4f5; 
+  border-radius: 0.5rem; 
+  padding-left: 0.75rem; 
+  padding-right: 0.75rem; 
+  padding-top: 0.5rem; 
+  padding-bottom: 0.5rem; 
+}
+.ec-textarea::placeholder { color: #a1a1aa; }
+.ec-textarea:focus { 
+  border-color: #f97316; 
+  outline: 2px solid transparent; 
+  outline-offset: 2px; 
+  box-shadow: 0 0 0 1px #f97316; 
+}
+
+.ec-select { 
+  width: 100%; 
+  background-color: #27272a; 
+  border-width: 1px; 
+  border-color: #3f3f46; 
+  color: #f4f4f5; 
+  border-radius: 0.5rem; 
+  padding-left: 0.75rem; 
+  padding-right: 0.75rem; 
+  padding-top: 0.5rem; 
+  padding-bottom: 0.5rem; 
+}
+.ec-select:focus { 
+  border-color: #f97316; 
+  outline: 2px solid transparent; 
+  outline-offset: 2px; 
+  box-shadow: 0 0 0 1px #f97316; 
+}
+
+.ec-label { display: block; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: #d4d4d8; }
+.ec-help { font-size: 0.75rem; line-height: 1rem; color: #71717a; }
+
+/* Badges & Pills */
+.ec-badge { 
+  display: inline-flex; 
+  align-items: center; 
+  padding-left: 0.5rem; 
+  padding-right: 0.5rem; 
+  padding-top: 0.125rem; 
+  padding-bottom: 0.125rem; 
+  border-radius: 0.25rem; 
+  font-size: 0.6875rem; 
+  font-weight: 600; 
+  background-color: #27272a; 
+  border-width: 1px; 
+  border-color: #3f3f46; 
+  color: #d4d4d8; 
+}
+
+.ec-pill { 
+  display: inline-flex; 
+  align-items: center; 
+  padding-left: 0.625rem; 
+  padding-right: 0.625rem; 
+  padding-top: 0.25rem; 
+  padding-bottom: 0.25rem; 
+  border-radius: 9999px; 
+  font-size: 0.75rem; 
+  line-height: 1rem; 
+  font-weight: 500; 
+  background-color: #27272a; 
+  color: #e4e4e7; 
+}
+
+/* Nav link states */
+.ec-nav-link { 
+  display: inline-flex; 
+  align-items: center; 
+  font-size: 0.875rem; 
+  line-height: 1.25rem; 
+  font-weight: 600; 
+  color: #a1a1aa; 
+  transition-property: color; 
+  transition-duration: 150ms; 
+}
+.ec-nav-link:hover { color: #ffffff; }
+
+.ec-nav-link-active { 
+  display: inline-flex; 
+  align-items: center; 
+  font-size: 0.875rem; 
+  line-height: 1.25rem; 
+  font-weight: 600; 
+  color: #fb923c; 
+}
+
+/* Empty state */
+.ec-empty { 
+  background-color: rgba(24, 24, 27, 0.6); 
+  border-width: 1px; 
+  border-color: #27272a; 
+  border-radius: 1rem; 
+  padding: 1.5rem; 
+  text-align: center; 
+  color: #a1a1aa; 
+}
+
+  /* Custom Scrollbars */
+  .ec-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #52525b #18181b;
+  }
+
+  .ec-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .ec-scrollbar::-webkit-scrollbar-track {
+    background: #18181b;
+    border-radius: 3px;
+  }
+
+  .ec-scrollbar::-webkit-scrollbar-thumb {
+    background: #52525b;
+    border-radius: 3px;
+    transition: background 0.2s ease;
+  }
+
+  .ec-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #71717a;
+  }
+
+  .ec-scrollbar::-webkit-scrollbar-corner {
+    background: #18181b;
+  }
+
+/* Simple BBCode Quote Styling */
+.bb-quote {
+  background-color: rgba(39, 39, 42, 0.5);
+  border-left-width: 4px;
+  border-left-color: #f97316;
+  border-top-right-radius: 0.75rem;
+  border-bottom-right-radius: 0.75rem;
+  padding: 1rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.bb-quote p {
+  color: #d4d4d8;
+  line-height: 1.625;
+  margin-bottom: 0;
+}
+
+.bb-quote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Nested quotes */
+.bb-quote .bb-quote {
+  border-left-color: #52525b;
+  background-color: rgba(24, 24, 27, 0.5);
+  margin-left: 1rem;
+}
+
+/* Force orange focus colors to override any defaults */
+.ec-input:focus {
+  --tw-border-opacity: 1 !important;
+  border-color: rgb(249 115 22 / var(--tw-border-opacity)) !important;
+  --tw-ring-opacity: 1 !important;
+  --tw-ring-color: rgb(249 115 22 / var(--tw-ring-opacity)) !important;
+}
